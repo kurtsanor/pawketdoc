@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * Global styles
+ * Centralized place for application-wide styles and customizations
+ * that complement Tailwind's utility classes.
+ */
+@theme {
+  --font-sans: "Figtree", sans-serif;
+
+  --color-accent: #1d9e75;
+  --color-secondary: #1a3c5e;
+  --color-accent-hover: #1a3c5e;
+  --color-off-white: #f8fafb;
+  --color-text: #2d3748;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  * {
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px; /* Vertical scrollbar width */
+    height: 6px; /* Horizontal scrollbar height */
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent; /* Makes the track invisible */
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 20px; /* Fully rounded handle */
+  }
+}
