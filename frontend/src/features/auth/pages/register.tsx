@@ -18,8 +18,9 @@ export const RegisterPage = () => {
   const [locationQuery, setLocationQuery] = useState("");
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
 
-  const filteredLocations = PHILIPPINE_LOCATION_OPTIONS.filter((cityOrMunicipality) =>
-    cityOrMunicipality.toLowerCase().includes(locationQuery.toLowerCase()),
+  const filteredLocations = PHILIPPINE_LOCATION_OPTIONS.filter(
+    (cityOrMunicipality) =>
+      cityOrMunicipality.toLowerCase().includes(locationQuery.toLowerCase()),
   );
   const [location, setLocation] = useState("");
 
@@ -56,7 +57,9 @@ export const RegisterPage = () => {
       <div
         className="relative mb-4"
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          if (
+            !event.currentTarget.contains(event.relatedTarget as Node | null)
+          ) {
             setIsLocationDropdownOpen(false);
           }
         }}
@@ -185,8 +188,8 @@ export const RegisterPage = () => {
           <div className="bg-warm-amber-50 border border-warm-amber rounded-md p-3 mb-4">
             <p className="text-sm text-warm-amber">
               Your account will be reviewed by an administrator before
-              activation. Please ensure your credentials are accurate and
-              up-to-date.
+              activation. An email will be sent to you once your account is
+              approved.
             </p>
           </div>
         </div>
@@ -212,8 +215,8 @@ export const RegisterPage = () => {
           <div className="bg-warm-amber-50 border border-warm-amber rounded-md p-3 mb-4">
             <p className="text-sm text-warm-amber">
               Your account will be reviewed by an administrator before
-              activation. LGU officers are granted read-only access to
-              aggregated vaccination data within their registered jurisdiction.
+              activation. An email will be sent to you once your account is
+              approved.
             </p>
           </div>
         </div>

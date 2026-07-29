@@ -1,6 +1,9 @@
 import { createBrowserRouter } from "react-router-dom";
 import { LoginPage, RegisterPage } from "./features/auth";
 import { AuthLayout } from "./features/auth/layouts/auth-layout";
+import MainLayout from "./shared/layouts/main-layout";
+import { PetsPage } from "./features/pet";
+import { PetOwnerDashboardPage } from "./features/pet-owner";
 
 /**
  * The router for the application.
@@ -17,6 +20,19 @@ const router = createBrowserRouter([
       {
         path: "register",
         element: <RegisterPage />,
+      },
+    ],
+  },
+  {
+    element: <MainLayout />,
+    children: [
+      {
+        path: "pets",
+        element: <PetsPage />,
+      },
+      {
+        path: "dashboard",
+        element: <PetOwnerDashboardPage />,
       },
     ],
   },

@@ -11,9 +11,9 @@
   --color-accent: #1d9e75;
   --color-secondary: #1a3c5e;
   --color-accent-hover: #1a3c5e;
-  --color-off-white: #f8fafb;
+  --color-off-white: #fafafa;
   --color-warm-amber: #f5a623;
-  --color-text: #2d3748;
+  --color-text: #c1c2c5;
 }
 
 @layer base {
