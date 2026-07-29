@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { IconLogout2, IconUserCircle } from "@tabler/icons-react";
 import { navLinks } from "../constants/navigation";
+import { Topbar } from "./topbar";
 
 const currentUser = {
   name: "John Doe",
@@ -60,9 +61,12 @@ const MainLayout = () => {
         </div>
       </aside>
       {/* Right Side Main Content */}
-      <main className="flex flex-1 rounded-md shadow-md m-4 ml-0 bg-white p-4 justify-center">
-        <Outlet />
-      </main>
+      <div className="flex flex-col flex-1 rounded-md shadow-md m-4 ml-0 bg-white p-6">
+        <Topbar />
+        <main className="flex flex-1 justify-center py-4">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };

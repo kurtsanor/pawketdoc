@@ -5,6 +5,7 @@ import {
   IconVaccine,
   IconFileText,
   IconCalendar,
+  IconArrowRight,
 } from "@tabler/icons-react";
 
 const stats = [
@@ -102,7 +103,7 @@ export const PetOwnerDashboardPage = () => {
                 <div
                   className={`rounded-md bg-neutral-100 p-2 ${stat.iconColor}`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-6 w-6" />
                 </div>
               </div>
               <p className="mt-4 text-sm font-medium opacity-40">
@@ -117,32 +118,35 @@ export const PetOwnerDashboardPage = () => {
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Upcoming Vaccinations */}
         <div className="rounded-md border border-neutral-300 bg-white">
-          <div className="flex items-center gap-2 border-b border-neutral-300 p-4">
-            <IconVaccine className="h-5 w-5 text-accent" />
-            <div>
-              <h2 className="text-lg font-semibold">Upcoming Vaccinations</h2>
-              <p className="text-sm opacity-70">
-                Vaccinations due within the next 30 days.
-              </p>
+          <div className="flex justify-between p-4 items-center">
+            <div className="flex items-center gap-2">
+              <IconVaccine className="h-9 w-9 text-accent" />
+              <div>
+                <h2 className="text-lg font-semibold">Upcoming Vaccinations</h2>
+                <p className="opacity-70">
+                  Vaccinations due within the next 30 days.
+                </p>
+              </div>
             </div>
+            <IconArrowRight />
           </div>
 
-          <div className="divide-y divide-neutral-200">
+          <div className="divide-y divide-gray-300 p-2">
             {upcoming.map((item) => (
               <div
                 key={item.pet}
                 className="flex items-center justify-between p-4 transition-colors hover:bg-[#F8FAFB]"
               >
                 <div>
-                  <p className="text-sm font-semibold">{item.pet}</p>
-                  <p className="text-sm opacity-70">{item.vaccine}</p>
+                  <p className="font-semibold">{item.pet}</p>
+                  <p className="opacity-70">{item.vaccine}</p>
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1 rounded-full border border-neutral-300 px-2.5 py-1 text-sm font-medium ${
                     item.urgent
-                      ? "border border-[#F5A623]/40 bg-[#F5A623]/10 text-[#2D3748]"
-                      : "border border-[#1D9E75]/30 bg-[#1D9E75]/10 text-[#1D9E75]"
+                      ? "bg-[#F5A623]/10 text-[#2D3748]"
+                      : "bg-[#1D9E75]/10 text-[#1D9E75]"
                   }`}
                 >
                   <IconClockHeart className="h-3.5 w-3.5" />
@@ -155,30 +159,29 @@ export const PetOwnerDashboardPage = () => {
 
         {/* Recent Health Records */}
         <div className="rounded-md border border-neutral-300 bg-white">
-          <div className="flex items-center gap-2 border-b border-neutral-300 p-4">
-            <IconFileText className="h-5 w-5 text-[#1D9E75]" />
-            <div>
-              <h2 className="text-lg font-semibold">Recent Health Records</h2>
-              <p className="text-sm opacity-70">
-                Latest visits and vaccinations.
-              </p>
+          <div className="flex justify-between p-4 items-center">
+            <div className="flex items-center gap-2">
+              <IconFileText className="h-9 w-9 text-accent" />
+              <div>
+                <h2 className="text-lg font-semibold">Recent Health Records</h2>
+                <p className="opacity-70">Latest visits and vaccinations.</p>
+              </div>
             </div>
+            <IconArrowRight />
           </div>
 
-          <div className="divide-y divide-neutral-200">
+          <div className="divide-y divide-gray-300 p-2">
             {records.map((record) => (
               <div
                 key={`${record.pet}-${record.action}`}
                 className="flex items-center justify-between p-4 transition-colors hover:bg-[#F8FAFB]"
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#2D3748]">
-                    {record.pet}
-                  </p>
-                  <p className="text-sm opacity-70">{record.action}</p>
+                  <p className="font-semibold">{record.pet}</p>
+                  <p className="opacity-70">{record.action}</p>
                 </div>
 
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#1A3C5E]/10 px-2.5 py-1 text-xs font-medium text-[#1A3C5E]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-[#1A3C5E]/10 px-2.5 py-1 text-sm font-medium">
                   <IconCalendar className="h-3.5 w-3.5" />
                   {record.date}
                 </span>
