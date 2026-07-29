@@ -76,8 +76,8 @@ export const PetOwnerDashboardPage = () => {
     <div className="w-full max-w-5xl">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="opacity-80">
+        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <p className="opacity-80 text-lg">
           Welcome back! Here's an overview of your pets' health records.
         </p>
       </div>

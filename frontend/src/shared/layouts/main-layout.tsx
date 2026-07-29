@@ -31,7 +31,7 @@ const MainLayout = () => {
   ));
 
   return (
-    <div className="flex min-h-screen bg-off-white">
+    <div className="flex min-h-screen bg-off-white max-h-screen overflow-hidden">
       {/* // Sidebar */}
       <aside className="flex w-52 flex-col p-3">
         <div className="absolute -top-7 -ml-2">
@@ -61,9 +61,9 @@ const MainLayout = () => {
         </div>
       </aside>
       {/* Right Side Main Content */}
-      <div className="flex flex-col flex-1 rounded-md shadow-md m-4 ml-0 bg-white p-6">
+      <div className="flex flex-col flex-1 rounded-md shadow-md m-4 ml-0 bg-white">
         <Topbar />
-        <main className="flex flex-1 justify-center py-4">
+        <main className="flex flex-1 justify-center overflow-auto my-5">
           <Outlet />
         </main>
       </div>

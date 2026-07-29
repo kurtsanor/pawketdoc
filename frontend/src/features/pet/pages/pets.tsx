@@ -7,8 +7,8 @@ export const PetsPage = () => {
 
   return (
     <div className="w-full max-w-5xl">
-      <h1 className="text-2xl font-bold">My Pets</h1>
-      <p>Manage your pets' information and records.</p>
+      <h1 className="text-3xl font-bold">My Pets</h1>
+      <p className="text-lg">Manage your pets' information and records.</p>
       <div className="flex justify-between items-center mt-5">
         <div className="relative max-w-xs w-full">
           {/* Search Icon Container */}
