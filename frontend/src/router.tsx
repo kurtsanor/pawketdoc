@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
-import { LoginPage } from "./features/auth";
+import { LoginPage, RegisterPage } from "./features/auth";
+import { AuthLayout } from "./features/auth/layouts/auth-layout";
 
 /**
  * The router for the application.
@@ -7,11 +8,15 @@ import { LoginPage } from "./features/auth";
  */
 const router = createBrowserRouter([
   {
-    path: "/",
+    element: <AuthLayout />,
     children: [
       {
         path: "login",
         element: <LoginPage />,
+      },
+      {
+        path: "register",
+        element: <RegisterPage />,
       },
     ],
   },
