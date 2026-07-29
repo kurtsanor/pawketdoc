@@ -33,16 +33,16 @@ const MainLayout = () => {
     <div className="flex min-h-screen bg-off-white">
       {/* // Sidebar */}
       <aside className="flex w-52 flex-col p-3">
-        <div className="absolute -top-9 -ml-2">
+        <div className="absolute -top-7 -ml-2">
           <img src="src/assets/doc.webp" alt="Logo" className="h-35 w-40" />
         </div>
-        <nav className="mt-20 flex-1">
+        <nav className="mt-20 flex-1 z-999">
           <ul className="flex flex-col">{navigationItems}</ul>
         </nav>
         <div className="mt-4 rounded-md mb-1">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-              <IconUserCircle size={22} />
+              <IconUserCircle size={30} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-neutral-900">
@@ -59,7 +59,8 @@ const MainLayout = () => {
           </button>
         </div>
       </aside>
-      <main className="flex-1 rounded-md shadow-md m-4 ml-0 bg-white p-4">
+      {/* Right Side Main Content */}
+      <main className="flex flex-1 rounded-md shadow-md m-4 ml-0 bg-white p-4 justify-center">
         <Outlet />
       </main>
     </div>
