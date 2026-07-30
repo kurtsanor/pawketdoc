@@ -8,8 +8,6 @@ import {
   IconEdit,
   IconCopy,
   IconCheck,
-  IconChevronRight,
-  IconHomeFilled,
 } from "@tabler/icons-react";
 
 // Mock Pet Data

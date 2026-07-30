@@ -10,6 +10,7 @@ const currentUser = {
 
 const MainLayout = () => {
   const pathnames = useLocation().pathname.split("/").filter(Boolean);
+  const inMainSections = pathnames[0] !== "pets" || pathnames.length === 1;
 
   const navigationItems = navLinks.map((link) => {
     const isActive = pathnames.includes(link.normalizedPath);
@@ -66,7 +67,9 @@ const MainLayout = () => {
       {/* Right Side Main Content */}
       <div className="flex flex-col flex-1 rounded-md shadow-md m-4 ml-0 bg-white">
         <Topbar />
-        <main className="flex flex-1 overflow-auto mb-0">
+        <main
+          className={`flex flex-1 overflow-auto ${inMainSections ? "mb-5" : "mb-0"}`}
+        >
           <Outlet />
         </main>
       </div>
