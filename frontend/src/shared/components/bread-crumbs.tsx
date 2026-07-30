@@ -1,4 +1,5 @@
 import { IconChevronRight, IconHomeFilled } from "@tabler/icons-react";
+import { Link } from "react-router-dom";
 
 /**
  * @param {Object[]} items - Array of breadcrumb objects (excluding Home).
@@ -28,15 +29,15 @@ export const Breadcrumbs = ({
             </span>
           ) : (
             /* Home Link Button */
-            <a
-              href={homeHref}
+            <Link
+              to={homeHref}
               aria-label="Home"
               className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-gray-300"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white shadow-sm">
                 <IconHomeFilled className="h-5 w-5 fill-white" />
               </span>
-            </a>
+            </Link>
           )}
         </li>
 
@@ -62,12 +63,12 @@ export const Breadcrumbs = ({
                 </span>
               ) : (
                 /* Intermediate Page Link */
-                <a
-                  href={item.href || "#"}
+                <Link
+                  to={item.href || "#"}
                   className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
                 >
                   <span>{item.label}</span>
-                </a>
+                </Link>
               )}
             </li>
           );

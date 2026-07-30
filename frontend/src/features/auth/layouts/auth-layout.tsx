@@ -29,7 +29,7 @@ export const AuthLayout = () => {
       <main className="w-full md:w-7/10 flex flex-col bg-white p-6 md:p-8 justify-center">
         {/* Add the logo from assets put it in the uppder left side of the right column */}
         <div className="absolute -top-7">
-          <img src="src/assets/doc.webp" alt="Logo" className="h-40 w-40" />
+          <img src="/doc.webp" alt="Logo" className="h-40 w-40" />
         </div>
         {/* Inner Container */}
         <div className="flex justify-center">

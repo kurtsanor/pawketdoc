@@ -9,33 +9,36 @@ const currentUser = {
 };
 
 const MainLayout = () => {
-  const pathname = useLocation().pathname;
+  const pathnames = useLocation().pathname.split("/").filter(Boolean);
 
-  const navigationItems = navLinks.map((link) => (
-    <li key={link.name}>
-      <Link
-        to={link.path}
-        className={`group mb-1 flex items-center rounded-md p-1.5 transition-colors hover:bg-neutral-100 ${pathname === link.path ? "bg-neutral-100" : ""}`}
-      >
-        <link.icon
-          size={20}
-          className={`mr-2 transition-colors text-accent fill-accent ${pathname === link.path ? "text-accent fill-accent" : "text-neutral-500 fill-none"}`}
-        />
-        <span
-          className={`font-medium ${pathname === link.path ? "text-accent" : "text-neutral-500"} transition-colors`}
+  const navigationItems = navLinks.map((link) => {
+    const isActive = pathnames.includes(link.normalizedPath);
+    return (
+      <li key={link.name}>
+        <Link
+          to={link.path}
+          className={`group mb-1 flex items-center rounded-md p-2 transition-colors hover:bg-neutral-100 ${isActive ? "bg-neutral-100" : ""}`}
         >
-          {link.name}
-        </span>
-      </Link>
-    </li>
-  ));
+          <link.icon
+            size={20}
+            className={`mr-2 transition-colors text-accent fill-accent ${isActive ? "text-accent fill-accent" : "text-neutral-500 fill-none"}`}
+          />
+          <span
+            className={`font-medium ${isActive ? "text-accent" : "text-neutral-500"} transition-colors`}
+          >
+            {link.name}
+          </span>
+        </Link>
+      </li>
+    );
+  });
 
   return (
     <div className="flex min-h-screen bg-off-white max-h-screen overflow-hidden">
       {/* // Sidebar */}
-      <aside className="flex w-52 flex-col p-3">
+      <aside className="flex w-56 flex-col p-3">
         <div className="absolute -top-7 -ml-2">
-          <img src="src/assets/doc.webp" alt="Logo" className="h-35 w-40" />
+          <img src="/doc.webp" alt="Logo" className="h-35 w-40" />
         </div>
         <nav className="mt-20 flex-1 z-999">
           <ul className="flex flex-col">{navigationItems}</ul>
@@ -63,7 +66,7 @@ const MainLayout = () => {
       {/* Right Side Main Content */}
       <div className="flex flex-col flex-1 rounded-md shadow-md m-4 ml-0 bg-white">
         <Topbar />
-        <main className="flex flex-1 justify-center overflow-auto my-5">
+        <main className="flex flex-1 overflow-auto mb-0">
           <Outlet />
         </main>
       </div>

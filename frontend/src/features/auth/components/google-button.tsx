@@ -1,6 +1,6 @@
 const GoogleButton = () => {
   return (
-    <button className="flex w-full items-center justify-center gap-3 rounded-md border border-gray-300 bg-white px-4 py-2 transition hover:bg-gray-50">
+    <button className="flex w-full items-center justify-center gap-3 rounded-md border border-gray-200 bg-white px-4 py-2 transition hover:bg-gray-50">
       <svg
         className="h-5 w-5 shrink-0"
         viewBox="0 0 48 48"

@@ -14,7 +14,7 @@ export default function ListGrid({ mode, onChange }: LayoutSwitchProps) {
       <button
         type="button"
         onClick={() => onChange("grid")}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-sm transition-all duration-200 ${
+        className={`inline-flex items-center gap-1.5 px-3 py-2 font-medium rounded-sm transition-all duration-200 ${
           mode === "grid"
             ? "bg-white text-gray-900 shadow-sm"
             : "text-gray-500 hover:text-gray-900"

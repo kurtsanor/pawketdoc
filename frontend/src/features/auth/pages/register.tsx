@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { PHILIPPINE_LOCATION_OPTIONS } from "../constants/philippine-locations";
+import { Link } from "react-router-dom";
 
 const ROLE_OPTIONS = [
   { value: "pet-owner", label: "Pet Owner" },
@@ -29,16 +30,16 @@ export const RegisterPage = () => {
       <h1 className="text-2xl font-semibold mb-2">Create an account</h1>
       <h2 className="text-zinc-500 mb-5">
         Already have an account?{" "}
-        <a className="text-black font-semibold" href="/login">
+        <Link className="text-black font-semibold" to="/login">
           Sign in
-        </a>
+        </Link>
       </h2>
 
       {/* Role Selection */}
       <div className="mb-4">
         <label className="block font-medium mb-1">Join as a...</label>
         <select
-          className="w-full border border-gray-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+          className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
           value={role}
           onChange={(e) =>
             setRole(e.target.value as (typeof ROLE_OPTIONS)[number]["value"])
@@ -68,7 +69,7 @@ export const RegisterPage = () => {
         <div className="relative">
           <input
             type="text"
-            className="w-full border border-gray-300 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+            className="w-full border border-neutral-200 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-accent-hover"
             placeholder="Search city or municipality"
             value={isLocationDropdownOpen ? locationQuery : location}
             onFocus={() => {
@@ -95,7 +96,7 @@ export const RegisterPage = () => {
         </div>
 
         {isLocationDropdownOpen && (
-          <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-gray-300 bg-white shadow-lg">
+          <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-neutral-200 bg-white shadow-lg">
             {filteredLocations.length > 0 ? (
               filteredLocations.map((cityOrMunicipality) => (
                 <button
@@ -127,7 +128,7 @@ export const RegisterPage = () => {
           <label className="block font-medium mb-1">First Name</label>
           <input
             type="text"
-            className="border w-full border-gray-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
             placeholder="John"
           />
         </div>
@@ -135,7 +136,7 @@ export const RegisterPage = () => {
           <label className="block font-medium mb-1">Last Name</label>
           <input
             type="text"
-            className="border w-full border-gray-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
             placeholder="Doe"
           />
         </div>
@@ -144,14 +145,14 @@ export const RegisterPage = () => {
       <label className="block font-medium mb-1">Email</label>
       <input
         type="email"
-        className="border border-gray-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
         placeholder="you@example.com"
       />
 
       <label className="block font-medium mb-1">Password</label>
       <input
         type="password"
-        className="border border-gray-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
         placeholder="••••••••"
       />
 
@@ -161,14 +162,14 @@ export const RegisterPage = () => {
           <label className="block font-medium mb-1">PRC License Number</label>
           <input
             type="text"
-            className="border border-gray-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
             placeholder="PRC-12345"
           />
 
           <label className="block font-medium mb-1">Clinic Name</label>
           <input
             type="text"
-            className="border border-gray-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
             placeholder="Animal Care Clinic"
           />
 
@@ -182,7 +183,7 @@ export const RegisterPage = () => {
           <input
             type="file"
             accept=".jpg,.jpeg,.png,.pdf"
-            className="border border-gray-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
           />
 
           <div className="bg-warm-amber-50 border border-warm-amber rounded-md p-3 mb-4">
@@ -209,7 +210,7 @@ export const RegisterPage = () => {
           <input
             type="file"
             accept=".jpg,.jpeg,.png,.pdf"
-            className="border border-gray-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
           />
 
           <div className="bg-warm-amber-50 border border-warm-amber rounded-md p-3 mb-4">

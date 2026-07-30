@@ -11,7 +11,7 @@ export const Topbar = () => {
     return { label, href };
   });
 
-  console.log("pathnames: ", pathnames);
+  // console.log("pathnames: ", pathnames);
 
   return (
     <div className="p-4">
