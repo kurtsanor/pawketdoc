@@ -154,13 +154,13 @@ export const PetDocumentsPage = () => {
           No documents found. Upload the first document for Mikado.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1">
           {documents.map((doc) => {
             const config = fileTypeConfig[doc.fileType];
             return (
               <div
                 key={doc.id}
-                className="border border-neutral-200 rounded-md p-4 flex items-center gap-4 hover:shadow-sm transition-shadow"
+                className="border mb-4 border-neutral-200 rounded-md p-4 flex items-center gap-4 hover:shadow-sm transition-shadow"
               >
                 {/* File Icon */}
                 <div className="shrink-0 w-12 h-12 bg-zinc-50 border border-zinc-200 rounded-md flex items-center justify-center">
