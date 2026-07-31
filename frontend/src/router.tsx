@@ -2,17 +2,13 @@ import { createBrowserRouter } from "react-router-dom";
 import { LoginPage, RegisterPage } from "./features/auth";
 import { AuthLayout } from "./features/auth/layouts/auth-layout";
 import MainLayout from "./shared/layouts/main-layout";
-import {
-  PetDocumentsPage,
-  PetOverviewPage,
-  PetRecordsPage,
-  PetsPage,
-  PetVaccinationsPage,
-} from "./features/pet";
+import { PetDocumentsPage, PetOverviewPage, PetsPage } from "./features/pet";
 import { PetOwnerDashboardPage } from "./features/pet-owner";
 import { UserProfilePage } from "./shared/pages/user-profile";
 import PetLayout from "./features/pet/layouts/pet-layout";
 import { PetProfilePage } from "./features/pet/pages/pet-profile";
+import { PetRecordsPage } from "./features/record";
+import { PetVaccinationsPage } from "./features/vaccination";
 
 /**
  * The router for the application.
