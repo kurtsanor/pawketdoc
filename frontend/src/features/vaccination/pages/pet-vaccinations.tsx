@@ -6,18 +6,7 @@ import {
   IconClock,
   IconVaccine,
 } from "@tabler/icons-react";
-
-type VaccinationStatus = "up-to-date" | "due-soon" | "overdue";
-type VerificationStatus = "verified" | "unverified";
-
-interface Vaccination {
-  id: string;
-  vaccineName: string;
-  dateAdministered: string;
-  nextDueDate: string;
-  verificationStatus: VerificationStatus;
-  administeredBy: string;
-}
+import type { VaccinationStatus, Vaccination } from "../types/vaccination";
 
 const getStatus = (nextDueDate: string): VaccinationStatus => {
   const today = new Date();
@@ -113,16 +102,6 @@ export const PetVaccinationsPage = () => {
       administeredBy: "Dr. Juan Reyes",
     },
   ];
-
-  const upToDate = vaccinations.filter(
-    (v) => getStatus(v.nextDueDate) === "up-to-date",
-  ).length;
-  const dueSoon = vaccinations.filter(
-    (v) => getStatus(v.nextDueDate) === "due-soon",
-  ).length;
-  const overdue = vaccinations.filter(
-    (v) => getStatus(v.nextDueDate) === "overdue",
-  ).length;
 
   return (
     <div className="flex flex-col w-full max-w-5xl gap-5 p-4">
