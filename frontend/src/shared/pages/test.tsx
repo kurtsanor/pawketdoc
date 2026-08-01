@@ -267,7 +267,7 @@ export const SharedPetRecordPage = () => {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-medium transition-colors border-b-2 -mb-px flex-1 sm:flex-initial whitespace-nowrap shrink-0 ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-base font-medium transition-colors border-b-2 -mb-px flex-1 sm:flex-initial whitespace-nowrap shrink-0 ${
                   activeTab === tab.key
                     ? "border-accent text-accent"
                     : "border-transparent text-zinc-500 hover:text-zinc-800"
@@ -347,7 +347,7 @@ export const SharedPetRecordPage = () => {
             {/* ── VACCINATIONS TAB ── */}
             {activeTab === "vaccinations" && (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center flex-wrap gap-1.5 text-[11px] sm:text-xs text-zinc-400 mb-1">
+                <div className="flex items-center flex-wrap gap-1.5 text-[11px] sm:text-sm text-zinc-400 mb-1">
                   <div className="flex items-center gap-1">
                     <IconCircleCheck
                       size={13}
@@ -433,7 +433,7 @@ export const SharedPetRecordPage = () => {
             {/* ── HEALTH RECORDS TAB ── */}
             {activeTab === "records" && (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center flex-wrap gap-1.5 text-[11px] sm:text-xs text-zinc-400 mb-1">
+                <div className="flex items-center flex-wrap gap-1.5 text-[11px] sm:text-sm text-zinc-400 mb-1">
                   <div className="flex items-center gap-1">
                     <IconCircleCheck
                       size={13}
@@ -505,7 +505,7 @@ export const SharedPetRecordPage = () => {
                             <div className="flex items-start justify-between gap-2 flex-wrap">
                               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                                 <span
-                                  className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-medium border ${config.bg} ${config.color}`}
+                                  className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-sm sm:text-sm font-medium border ${config.bg} ${config.color}`}
                                 >
                                   {config.icon}
                                   {config.label}
@@ -534,7 +534,7 @@ export const SharedPetRecordPage = () => {
                               </span>
                             </div>
 
-                            <p className="text-xs sm:text-sm leading-relaxed text-zinc-800">
+                            <p className="text-xs sm:text-base leading-relaxed text-zinc-800">
                               {record.description}
                             </p>
 
