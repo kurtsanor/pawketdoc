@@ -41,7 +41,7 @@ const MainLayout = () => {
         <div className="absolute left-1">
           <img src="/pawlogo.png" alt="Logo" className="h-10 w-45" />
         </div>
-        <nav className="mt-15 flex-1 z-999">
+        <nav className="mt-15 flex-1">
           <ul className="flex flex-col">{navigationItems}</ul>
         </nav>
         <div className="mt-4 rounded-md mb-1">

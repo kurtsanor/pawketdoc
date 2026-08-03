@@ -11,6 +11,7 @@ import {
   IconShieldCheck,
   IconEye,
   IconCalendar,
+  IconKey,
 } from "@tabler/icons-react";
 
 type Tab = "overview" | "vaccinations" | "records";
@@ -215,7 +216,7 @@ export const SharedPetRecordPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 antialiased">
       {/* Top Banner */}
       <div className="bg-accent text-white px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium leading-tight">
@@ -234,27 +235,43 @@ export const SharedPetRecordPage = () => {
       <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8 flex flex-col gap-4 sm:gap-5">
         {/* Pet Header Card */}
         <div className="bg-white border border-neutral-200 rounded-md p-4 sm:p-5">
-          <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-3 sm:gap-4">
-            {pet.photoUrl ? (
-              <img
-                src={pet.photoUrl}
-                alt={pet.name}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border border-neutral-200 shrink-0"
-              />
-            ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-lg sm:text-xl font-bold text-zinc-600 shrink-0">
-                {pet.name[0]}
+          <div className="flex flex-col sm:flex-row justify-between text-center sm:text-left gap-4">
+            {/* Left Column: Avatar & Information */}
+            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-3 sm:gap-4">
+              {pet.photoUrl ? (
+                <img
+                  src={pet.photoUrl}
+                  alt={pet.name}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border border-neutral-200 shrink-0"
+                />
+              ) : (
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-lg sm:text-xl font-bold text-zinc-600 shrink-0">
+                  {pet.name[0]}
+                </div>
+              )}
+              <div className="flex flex-col justify-center">
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                    {pet.name}
+                  </h1>
+                </div>
+                <p className="text-zinc-500 text-xs sm:text-sm mt-0.5 sm:mt-0">
+                  {pet.breed}
+                </p>
               </div>
-            )}
-            <div className="flex flex-col justify-center">
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                  {pet.name}
-                </h1>
-              </div>
-              <p className="text-zinc-500 text-xs sm:text-sm mt-0.5 sm:mt-0">
-                {pet.breed}
-              </p>
+            </div>
+
+            {/* Right Column: Request Access Button */}
+            <div className="shrink-0 ">
+              <button
+                onClick={() => {
+                  /* handle request access logic */
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-base font-medium text-white bg-accent hover:opacity-90 active:scale-95 rounded-md transition-all shrink-0 w-full sm:w-auto"
+              >
+                <IconKey size={18} />
+                <span>Request Access</span>
+              </button>
             </div>
           </div>
         </div>
@@ -285,7 +302,7 @@ export const SharedPetRecordPage = () => {
             {activeTab === "overview" && (
               <div className="flex flex-col gap-4 sm:gap-5">
                 {/* Metric Section Highlights */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 border border-neutral-200 rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
+                <div className="grid grid-cols-1 sm:grid-cols-3 border-neutral-200 rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
                   <div className="flex flex-col items-center justify-center p-3 sm:p-4 text-center">
                     <h2 className="text-base sm:text-lg font-bold text-accent">
                       {formatDate(pet.dateOfBirth)}
@@ -463,14 +480,14 @@ export const SharedPetRecordPage = () => {
                         key={record.id}
                         className="flex flex-col sm:flex-row gap-2 sm:gap-0"
                       >
-                        {/* Timeline Date (Desktop Left Column / Mobile Header Inline) */}
+                        {/* Timeline Date */}
                         <div className="hidden sm:flex w-24 shrink-0 flex-col items-end pt-3.5 pr-4">
                           <span className="text-xs font-medium text-zinc-500 text-right leading-tight">
                             {formatShort(record.dateRecorded)}
                           </span>
                         </div>
 
-                        {/* Timeline Dot & Vertical Bar (Desktop Only Axis) */}
+                        {/* Timeline Dot & Vertical Bar */}
                         <div className="hidden sm:flex flex-col items-center shrink-0">
                           <div className="w-4 h-4 rounded-full bg-accent border-2 border-white shadow-md shrink-0 mt-3 z-10" />
                           {!isLast && (
@@ -505,7 +522,7 @@ export const SharedPetRecordPage = () => {
                             <div className="flex items-start justify-between gap-2 flex-wrap">
                               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                                 <span
-                                  className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-sm sm:text-sm font-medium border ${config.bg} ${config.color}`}
+                                  className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-sm font-medium border ${config.bg} ${config.color}`}
                                 >
                                   {config.icon}
                                   {config.label}
