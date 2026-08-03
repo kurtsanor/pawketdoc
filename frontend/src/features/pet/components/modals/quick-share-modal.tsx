@@ -47,10 +47,10 @@ const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
             <IconArrowLeft size={20} />
           </button>
 
-          <h3 className="font-semibold text-zinc-900 text-lg sm:text-xl">
+          <h3 className="font-semibold text-zinc-900 text-lg sm:text-2xl">
             Share via QR code
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-500 max-w-65 mt-1">
+          <p className="text-sm sm:text-base text-zinc-500 max-w-65 mt-1">
             Here is your unique QR code that will direct people to your pet's
             record when scanned.
           </p>
@@ -81,7 +81,7 @@ const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
         <div className="flex items-center justify-between bg-zinc-100/80 rounded-md px-3.5 py-2.5 text-zinc-700">
           <div className="flex items-center gap-2.5 overflow-hidden">
             <IconLink size={18} className="text-zinc-500 shrink-0" />
-            <span className="text-xs sm:text-sm font-medium truncate select-all">
+            <span className="text-sm sm:text-base font-medium truncate select-all">
               {shareableUrl.replace(/^https?:\/\//, "")}
             </span>
           </div>

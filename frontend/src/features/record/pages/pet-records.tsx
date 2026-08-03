@@ -8,6 +8,7 @@ import {
   IconCircleCheck,
   IconAlertCircle,
   IconPaperclip,
+  IconRosetteDiscountCheckFilled,
 } from "@tabler/icons-react";
 
 type RecordType =
@@ -35,44 +36,38 @@ const recordTypeConfig: Record<
     label: string;
     icon: React.ReactNode;
     color: string;
-    bg: string;
     dot: string;
   }
 > = {
   diagnosis: {
     label: "Diagnosis",
-    icon: <IconStethoscope size={14} />,
-    color: "text-blue-700",
-    bg: "bg-blue-50 border-blue-200",
-    dot: "bg-blue-500 border-blue-300",
+    icon: <IconStethoscope size={15} />,
+    color: "text-[#1971C2]",
+    dot: "bg-blue-500",
   },
   treatment: {
     label: "Treatment",
-    icon: <IconVaccine size={14} />,
-    color: "text-purple-700",
-    bg: "bg-purple-50 border-purple-200",
-    dot: "bg-purple-500 border-purple-300",
+    icon: <IconVaccine size={15} />,
+    color: "text-[#6741D9]",
+    dot: "bg-purple-500",
   },
   medication: {
     label: "Medication",
-    icon: <IconPill size={14} />,
-    color: "text-orange-700",
-    bg: "bg-orange-50 border-orange-200",
-    dot: "bg-orange-500 border-orange-300",
+    icon: <IconPill size={15} />,
+    color: "text-[#F08C00]",
+    dot: "bg-orange-500",
   },
   observation: {
     label: "Observation",
-    icon: <IconNotes size={14} />,
-    color: "text-zinc-700",
-    bg: "bg-zinc-50 border-zinc-200",
-    dot: "bg-zinc-400 border-zinc-300",
+    icon: <IconNotes size={15} />,
+    color: "text-zinc-500",
+    dot: "bg-zinc-400",
   },
   note: {
     label: "Note",
-    icon: <IconNotes size={14} />,
-    color: "text-zinc-700",
-    bg: "bg-zinc-50 border-zinc-200",
-    dot: "bg-zinc-400 border-zinc-300",
+    icon: <IconNotes size={15} />,
+    color: "text-zinc-500",
+    dot: "bg-zinc-400",
   },
 };
 
@@ -135,7 +130,7 @@ export const PetRecordsPage = () => {
   ];
 
   return (
-    <div className="flex flex-col w-full max-w-5xl gap-5 p-4">
+    <div className="flex flex-col w-full max-w-5xl gap-5 p-8">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -181,7 +176,7 @@ export const PetRecordsPage = () => {
                 {/* Center — Dot and Line */}
                 <div className="flex flex-col items-center shrink-0">
                   <div
-                    className={`w-4 h-4 rounded-full border-2 border-accent shadow-md shrink-0 mt-3 z-10 bg-accent`}
+                    className={`w-4 h-4 rounded-full border-4 border-accent shadow-md shrink-0 mt-3 z-10 bg-white`}
                   />
                   {!isLast && (
                     <div className="w-0.5 flex-1 bg-neutral-200 mt-1" />
@@ -190,45 +185,34 @@ export const PetRecordsPage = () => {
 
                 {/* Right — Card */}
                 <div className="flex-1 pl-4 pb-6">
-                  <div className="border border-neutral-200 rounded-md p-4 flex flex-col gap-3 hover:shadow-sm transition-shadow">
-                    {/* Card Header */}
-                    <div className="flex items-start justify-between gap-4 flex-wrap">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {/* Record Type Badge */}
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-medium border ${config.bg} ${config.color}`}
-                        >
-                          {config.icon}
+                  <div className="border border-neutral-200 rounded-md p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow">
+                    {/* Record Type — plain bold header */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`${config.color}`}>{config.icon}</span>
+                        <h3 className={`font-bold text-base ${config.color}`}>
                           {config.label}
-                        </span>
-
-                        {/* Category Tag */}
+                        </h3>
                         {record.category && (
-                          <span className="text-sm text-zinc-400 bg-zinc-100 px-2 py-0.5 rounded-full border border-zinc-200">
-                            {record.category}
+                          <span className="text-xs text-zinc-400">
+                            · {record.category}
                           </span>
                         )}
                       </div>
 
-                      {/* Verification Badge */}
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border shrink-0 ${
-                          isVerified
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-yellow-50 text-yellow-700 border-yellow-200"
-                        }`}
-                      >
-                        {isVerified ? (
-                          <IconCircleCheck size={13} />
-                        ) : (
-                          <IconAlertCircle size={13} />
-                        )}
-                        {isVerified ? "Verified" : "Unverified"}
-                      </span>
+                      {/* Verified badge */}
+                      {isVerified && (
+                        <span className="inline-flex items-center gap-1 text-sm font-medium text-sky-600 shrink-0">
+                          <IconRosetteDiscountCheckFilled size={16} />
+                          Verified
+                        </span>
+                      )}
                     </div>
 
                     {/* Description */}
-                    <p className="leading-relaxed">{record.description}</p>
+                    <p className="leading-relaxed text-zinc-700">
+                      {record.description}
+                    </p>
 
                     {/* Attachment */}
                     {record.attachmentUrl && (
@@ -245,11 +229,17 @@ export const PetRecordsPage = () => {
 
                     {/* Footer */}
                     <div className="flex items-center justify-between text-sm text-zinc-400 pt-2 border-t border-neutral-100">
-                      <span>
-                        Entered by{" "}
+                      <span className="flex items-center gap-1.5">
+                        Created by{" "}
                         <span className="font-medium text-zinc-600">
                           {record.enteredBy}
                         </span>
+                        {isVerified && (
+                          <IconRosetteDiscountCheckFilled
+                            size={14}
+                            className="text-sky-600"
+                          />
+                        )}
                       </span>
                     </div>
                   </div>

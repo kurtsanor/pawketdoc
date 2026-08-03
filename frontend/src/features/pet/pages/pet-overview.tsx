@@ -5,10 +5,12 @@ import {
   IconChevronDown,
   IconLink,
   IconStethoscope,
-  IconX,
-  IconCheck,
-  IconSearch,
-  IconBuildingHospital,
+  IconGenderMale,
+  IconGenderFemale,
+  IconWeight,
+  IconMapPin,
+  IconPaw,
+  IconDroplet,
 } from "@tabler/icons-react";
 import QuickShareModal from "../components/modals/quick-share-modal";
 import GrantAccessModal from "../components/modals/grant-access-modal";
@@ -18,16 +20,8 @@ export const PetOverviewPage = () => {
   const [isQuickShareOpen, setIsQuickShareOpen] = useState(false);
   const [isGrantVetOpen, setIsGrantVetOpen] = useState(false);
 
-  // Grant Vet State
-  const [vetSearch, setVetSearch] = useState("");
-  const [selectedVet, setSelectedVet] = useState<string | null>(null);
-  const [accessDuration, setAccessDuration] = useState("30days");
-  const [canAddRecords, setCanAddRecords] = useState(true);
-  const [canViewHistory, setCanViewHistory] = useState(true);
-
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -37,19 +31,66 @@ export const PetOverviewPage = () => {
         setIsShareDropdownOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const dummyVets = [
-    { id: "1", name: "Dr. Maria Santos", clinic: "City Vet Animal Clinic" },
-    { id: "2", name: "Dr. Aris Thorne", clinic: "Companion Care Hospital" },
-    { id: "3", name: "Metro Veterinary Clinic", clinic: "Central Branch" },
+  // Mock pet details — replace with actual data from backend
+  const pet = {
+    name: "Mikado",
+    breed: "British Shorthair",
+    birthdate: "October 9, 2022",
+    species: "Cat",
+    gender: "Male",
+    isNeutered: true,
+    weight: "4.2 kg",
+    bloodType: "DEA 1.1+",
+    color: "Golden tabby",
+    cityMunicipality: "Makati City, Metro Manila",
+    biography:
+      "Mikado is a friendly and curious cat who loves to play and explore.",
+  };
+
+  const basicDetails = [
+    {
+      label: "Sex",
+      value: pet.gender,
+      icon:
+        pet.gender === "Male" ? (
+          <IconGenderMale size={16} className="text-blue-500" />
+        ) : (
+          <IconGenderFemale size={16} className="text-pink-500" />
+        ),
+    },
+    {
+      label: "Neutered / Spayed",
+      value: pet.isNeutered ? "Yes" : "No",
+      icon: <IconPaw size={16} className="text-accent" />,
+    },
+    {
+      label: "Weight",
+      value: pet.weight,
+      icon: <IconWeight size={16} className="text-zinc-500" />,
+    },
+    {
+      label: "Blood Type",
+      value: pet.bloodType,
+      icon: <IconDroplet size={16} className="text-red-400" />,
+    },
+    {
+      label: "Color / Markings",
+      value: pet.color,
+      icon: <IconPaw size={16} className="text-amber-500" />,
+    },
+    {
+      label: "City / Municipality",
+      value: pet.cityMunicipality,
+      icon: <IconMapPin size={16} className="text-zinc-500" />,
+    },
   ];
 
   return (
-    <div className="flex flex-col w-full max-w-5xl p-4 gap-5">
+    <div className="flex flex-col w-full max-w-5xl p-8 gap-5">
       <div className="flex flex-col gap-8 rounded-md border border-neutral-200 p-4">
         {/* Header */}
         <header className="flex items-start justify-between">
@@ -60,8 +101,8 @@ export const PetOverviewPage = () => {
               className="w-20 h-20 object-cover rounded-full"
             />
             <div className="flex flex-col justify-center">
-              <h1 className="text-3xl font-bold">Mikado</h1>
-              <p className="text-zinc-500">British Shorthair</p>
+              <h1 className="text-3xl font-bold">{pet.name}</h1>
+              <p className="text-zinc-500">{pet.breed}</p>
             </div>
           </div>
 
@@ -88,7 +129,6 @@ export const PetOverviewPage = () => {
                 />
               </button>
 
-              {/* Dropdown Menu */}
               {isShareDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-56 rounded-md bg-white border border-neutral-200 shadow-lg py-1 z-20">
                   <button
@@ -140,38 +180,82 @@ export const PetOverviewPage = () => {
           </div>
         </header>
 
+        {/* Top Stats — Birthdate, Species, Breed */}
         <section className="grid grid-cols-3">
           <div className="flex flex-col items-center justify-center p-4 border-r border-neutral-200">
-            <h2 className="text-lg font-bold text-accent">October 9, 2026</h2>
+            <h2 className="text-lg font-bold text-accent">{pet.birthdate}</h2>
             <p className="text-zinc-500">Birthdate</p>
           </div>
           <div className="flex flex-col items-center justify-center p-4 border-r border-neutral-200">
-            <h2 className="text-lg font-bold text-accent">Cat</h2>
+            <h2 className="text-lg font-bold text-accent">{pet.species}</h2>
             <p className="text-zinc-500">Species</p>
           </div>
           <div className="flex flex-col items-center justify-center p-4">
-            <h2 className="text-lg font-bold text-accent">British Shorthair</h2>
+            <h2 className="text-lg font-bold text-accent">{pet.breed}</h2>
             <p className="text-zinc-500">Breed</p>
           </div>
         </section>
       </div>
 
+      {/* Basic Details Section */}
+      <div className="rounded-md border border-zinc-200 bg-white p-4">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-zinc-900">Basic Details</h2>
+        </div>
+
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Birthdate
+            </dt>
+            <dd className="font-medium text-zinc-900">{pet.birthdate}</dd>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Species
+            </dt>
+            <dd className="font-medium text-zinc-900">{pet.species}</dd>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Breed
+            </dt>
+            <dd className="font-medium text-zinc-900">{pet.breed}</dd>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Sex
+            </dt>
+            <dd className="font-medium text-zinc-900">{pet.gender}</dd>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Neutered / Spayed
+            </dt>
+            <dd className="font-medium text-zinc-900">
+              {pet.isNeutered ? "Yes" : "No"}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Biography */}
       <article className="border border-neutral-200 p-4 rounded-md">
         <h2 className="text-xl font-bold mb-2">Biography</h2>
-        <p className="text-zinc-500">
-          Mikado is a friendly and curious cat who loves to play and explore.
-        </p>
+        <p className="text-zinc-500">{pet.biography}</p>
       </article>
 
-      {/* ── MODAL 1: QUICK SHARE (WITH IMMEDIATE LINK & QR CODE) ── */}
+      {/* Modals */}
       {isQuickShareOpen && (
         <QuickShareModal
           isOpen={isQuickShareOpen}
           onClose={() => setIsQuickShareOpen(false)}
         />
       )}
-
-      {/* ── MODAL 2: GRANT VET ACCESS ── */}
       {isGrantVetOpen && (
         <GrantAccessModal
           isOpen={isGrantVetOpen}

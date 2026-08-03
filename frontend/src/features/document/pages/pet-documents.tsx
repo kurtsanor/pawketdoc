@@ -126,7 +126,7 @@ export const PetDocumentsPage = () => {
   ];
 
   return (
-    <div className="flex flex-col w-full max-w-5xl gap-5 p-4">
+    <div className="flex flex-col w-full max-w-5xl gap-5 p-8">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>

@@ -31,7 +31,7 @@ const PetLayout = () => {
         </nav>
       </div>
       {/* Main Content */}
-      <div className="flex flex-1 overflow-auto justify-center">
+      <div className="flex flex-1 overflow-auto justify-center mb-8">
         <Outlet />
       </div>
     </div>

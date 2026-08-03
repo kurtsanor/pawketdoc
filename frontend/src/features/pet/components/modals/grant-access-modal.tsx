@@ -153,14 +153,10 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
             <IconArrowLeft size={20} />
           </button>
 
-          <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center mb-2">
-            <IconStethoscope size={22} />
-          </div>
-
-          <h3 className="font-semibold text-zinc-900 text-lg sm:text-xl">
+          <h3 className="font-semibold text-zinc-900 text-lg sm:text-2xl">
             Veterinary Access
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-500 max-w-65 mt-1">
+          <p className="text-xs sm:text-base text-zinc-500 max-w-65 mt-1">
             Add doctors or clinics to grant read access to this pet's record.
           </p>
         </div>
@@ -273,7 +269,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
         {/* Done / Save Button */}
         <button
           onClick={handleClose}
-          className="w-full py-2 rounded-md font-medium text-xs sm:text-sm bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer mt-1"
+          className="w-full py-2 rounded-md font-medium text-sm sm:text-base bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer mt-1"
         >
           Done
         </button>

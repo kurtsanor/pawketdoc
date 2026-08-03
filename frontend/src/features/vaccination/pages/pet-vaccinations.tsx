@@ -104,7 +104,7 @@ export const PetVaccinationsPage = () => {
   ];
 
   return (
-    <div className="flex flex-col w-full max-w-5xl gap-5 p-4">
+    <div className="flex flex-col w-full max-w-5xl gap-5 p-8">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -151,7 +151,7 @@ export const PetVaccinationsPage = () => {
                 {/* Center — Dot and Line */}
                 <div className="flex flex-col items-center shrink-0">
                   <div
-                    className={`w-4 h-4 rounded-full border-2 border-none shadow-md shrink-0 mt-3 z-10 ${sc.dot}`}
+                    className={`w-4 h-4 rounded-full border-5 border-red-500 shadow-md shrink-0 mt-3 z-10 bg-white `}
                   />
                   {!isLast && (
                     <div className="w-0.5 flex-1 bg-neutral-200 mt-1" />
