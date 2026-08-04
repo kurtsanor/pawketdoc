@@ -5,8 +5,6 @@ import {
   IconVaccine,
   IconNotes,
   IconPill,
-  IconCircleCheck,
-  IconAlertCircle,
   IconPaperclip,
   IconRosetteDiscountCheckFilled,
 } from "@tabler/icons-react";

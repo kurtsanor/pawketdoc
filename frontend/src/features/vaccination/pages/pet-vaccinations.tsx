@@ -151,7 +151,7 @@ export const PetVaccinationsPage = () => {
                 {/* Center — Dot and Line */}
                 <div className="flex flex-col items-center shrink-0">
                   <div
-                    className={`w-4 h-4 rounded-full border-5 border-red-500 shadow-md shrink-0 mt-3 z-10 bg-white `}
+                    className={`w-4 h-4 rounded-full border-4 border-red-500 shadow-md shrink-0 mt-3 z-10 bg-white `}
                   />
                   {!isLast && (
                     <div className="w-0.5 flex-1 bg-neutral-200 mt-1" />

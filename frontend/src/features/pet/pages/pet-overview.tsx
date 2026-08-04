@@ -5,12 +5,12 @@ import {
   IconChevronDown,
   IconLink,
   IconStethoscope,
-  IconGenderMale,
-  IconGenderFemale,
-  IconWeight,
-  IconMapPin,
   IconPaw,
-  IconDroplet,
+  IconCalendar,
+  IconCat,
+  IconCheck,
+  IconMars,
+  IconVenus,
 } from "@tabler/icons-react";
 import QuickShareModal from "../components/modals/quick-share-modal";
 import GrantAccessModal from "../components/modals/grant-access-modal";
@@ -50,44 +50,6 @@ export const PetOverviewPage = () => {
     biography:
       "Mikado is a friendly and curious cat who loves to play and explore.",
   };
-
-  const basicDetails = [
-    {
-      label: "Sex",
-      value: pet.gender,
-      icon:
-        pet.gender === "Male" ? (
-          <IconGenderMale size={16} className="text-blue-500" />
-        ) : (
-          <IconGenderFemale size={16} className="text-pink-500" />
-        ),
-    },
-    {
-      label: "Neutered / Spayed",
-      value: pet.isNeutered ? "Yes" : "No",
-      icon: <IconPaw size={16} className="text-accent" />,
-    },
-    {
-      label: "Weight",
-      value: pet.weight,
-      icon: <IconWeight size={16} className="text-zinc-500" />,
-    },
-    {
-      label: "Blood Type",
-      value: pet.bloodType,
-      icon: <IconDroplet size={16} className="text-red-400" />,
-    },
-    {
-      label: "Color / Markings",
-      value: pet.color,
-      icon: <IconPaw size={16} className="text-amber-500" />,
-    },
-    {
-      label: "City / Municipality",
-      value: pet.cityMunicipality,
-      icon: <IconMapPin size={16} className="text-zinc-500" />,
-    },
-  ];
 
   return (
     <div className="flex flex-col w-full max-w-5xl p-8 gap-5">
@@ -204,41 +166,76 @@ export const PetOverviewPage = () => {
         </div>
 
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-              Birthdate
-            </dt>
-            <dd className="font-medium text-zinc-900">{pet.birthdate}</dd>
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconCalendar size={22} />
+            </div>
+            <div className="flex flex-col gap-0.5 pt-0.5">
+              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                Birthdate
+              </dt>
+              <dd className="text-sm font-medium text-zinc-900">
+                {pet.birthdate}
+              </dd>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-              Species
-            </dt>
-            <dd className="font-medium text-zinc-900">{pet.species}</dd>
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconPaw size={22} />
+            </div>
+            <div className="flex flex-col gap-0.5 pt-0.5">
+              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                Species
+              </dt>
+              <dd className="text-sm font-medium text-zinc-900">
+                {pet.species}
+              </dd>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-              Breed
-            </dt>
-            <dd className="font-medium text-zinc-900">{pet.breed}</dd>
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconCat size={22} />
+            </div>
+            <div className="flex flex-col gap-0.5 pt-0.5">
+              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                Breed
+              </dt>
+              <dd className="text-sm font-medium text-zinc-900">{pet.breed}</dd>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-              Sex
-            </dt>
-            <dd className="font-medium text-zinc-900">{pet.gender}</dd>
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              {pet.gender === "Male" ? (
+                <IconMars size={22} />
+              ) : (
+                <IconVenus size={22} />
+              )}
+            </div>
+            <div className="flex flex-col gap-0.5 pt-0.5">
+              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                Sex
+              </dt>
+              <dd className="text-sm font-medium text-zinc-900">
+                {pet.gender}
+              </dd>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-              Neutered / Spayed
-            </dt>
-            <dd className="font-medium text-zinc-900">
-              {pet.isNeutered ? "Yes" : "No"}
-            </dd>
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconCheck size={22} />
+            </div>
+            <div className="flex flex-col gap-0.5 pt-0.5">
+              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                Neutered / Spayed
+              </dt>
+              <dd className="text-sm font-medium text-zinc-900">
+                {pet.isNeutered ? "Yes" : "No"}
+              </dd>
+            </div>
           </div>
         </dl>
       </div>

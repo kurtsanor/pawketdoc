@@ -10,7 +10,7 @@ import { PetProfilePage } from "./features/pet/pages/pet-profile";
 import { PetRecordsPage } from "./features/record";
 import { PetVaccinationsPage } from "./features/vaccination";
 import { PetDocumentsPage } from "./features/document";
-import { SharedPetRecordPage } from "./shared/pages/test";
+import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 
 /**
  * The router for the application.
@@ -73,7 +73,7 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: "/shared",
+    path: "/share/:shareId",
     element: <SharedPetRecordPage />,
   },
 ]);
