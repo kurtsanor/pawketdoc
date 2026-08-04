@@ -8,6 +8,7 @@ import {
   IconPaperclip,
   IconRosetteDiscountCheckFilled,
 } from "@tabler/icons-react";
+import { Link } from "react-router-dom";
 
 type RecordType =
   | "diagnosis"
@@ -163,7 +164,11 @@ export const PetRecordsPage = () => {
             const isLast = index === records.length - 1;
 
             return (
-              <div key={record.id} className="flex gap-0">
+              <Link
+                to={`/pets/1/records/${record.id}`}
+                key={record.id}
+                className="flex gap-0"
+              >
                 {/* Left — Date */}
                 <div className="w-24 shrink-0 flex flex-col items-end pt-3.5 pr-4">
                   <span className="text-xs font-medium text-zinc-500 text-right leading-tight">
@@ -242,7 +247,7 @@ export const PetRecordsPage = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

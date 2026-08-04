@@ -429,7 +429,7 @@ export const SharedPetRecordPage = () => {
 
             {activeTab === "vaccinations" && (
               <div className="flex flex-col gap-3">
-                <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 sm:text-sm">
+                {/* <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 sm:text-sm">
                   <div className="flex items-center gap-1">
                     <IconCircleCheck
                       size={13}
@@ -445,7 +445,7 @@ export const SharedPetRecordPage = () => {
                     />
                     <span>Owner-entered / Unverified</span>
                   </div>
-                </div>
+                </div> */}
 
                 {vaccinations.map((v) => {
                   const status = getVaccinationStatus(v.nextDueDate);
@@ -517,7 +517,7 @@ export const SharedPetRecordPage = () => {
 
             {activeTab === "records" && (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 sm:text-sm">
+                {/* <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 sm:text-sm">
                   <IconCircleCheck
                     size={13}
                     className="shrink-0 text-emerald-500"
@@ -529,7 +529,7 @@ export const SharedPetRecordPage = () => {
                     className="ml-1 shrink-0 text-yellow-500"
                   />
                   <span>Owner-entered / Unverified</span>
-                </div>
+                </div> */}
 
                 {records.length === 0 ? (
                   <div className="rounded-md border border-neutral-200 p-10 text-center text-zinc-400 text-sm">

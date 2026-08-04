@@ -17,7 +17,7 @@ export const UserProfilePage = () => {
     phone: "+63 912 345 6789",
     location: "Makati City, Metro Manila",
     joinedAt: "2024-08-15",
-    avatarUrl: "/src/assets/user.jpg",
+    avatarUrl: "/src/assets/cat.jpg",
     bio: "Simple profile for managing account details and pet access.",
   };
 

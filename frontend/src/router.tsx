@@ -11,6 +11,7 @@ import { PetRecordsPage } from "./features/record";
 import { PetVaccinationsPage } from "./features/vaccination";
 import { PetDocumentsPage } from "./features/document";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
+import { RecordDetailPage } from "./features/record/pages/record-detail";
 
 /**
  * The router for the application.
@@ -67,6 +68,10 @@ const router = createBrowserRouter([
           {
             path: "pets/:petId/documents",
             element: <PetDocumentsPage />,
+          },
+          {
+            path: "pets/:petId/records/:recordId",
+            element: <RecordDetailPage />,
           },
         ],
       },
