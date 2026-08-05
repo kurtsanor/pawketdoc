@@ -30,7 +30,7 @@ export const RegisterPage = () => {
       <h1 className="text-2xl font-semibold mb-2">Create an account</h1>
       <h2 className="text-zinc-500 mb-5">
         Already have an account?{" "}
-        <Link className="text-black font-semibold" to="/login">
+        <Link className="text-black underline" to="/login">
           Sign in
         </Link>
       </h2>

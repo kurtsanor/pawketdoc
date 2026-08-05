@@ -6,7 +6,7 @@ export const AuthLayout = () => {
     <div className="flex min-h-screen w-full">
       {/* Left Column - 30% Width */}
       <aside
-        className="relative hidden md:flex md:w-3/10 flex-col justify-center bg-cover bg-center overflow-hidden p-12 text-white"
+        className="sticky hidden md:flex md:w-3/10 flex-col justify-end bg-cover bg-center overflow-hidden p-8 text-white max-h-screen top-0"
         style={{ backgroundImage: `url(${cover})` }}
       >
         {/* Dark overlay */}
@@ -32,18 +32,18 @@ export const AuthLayout = () => {
           <img src="/pawlogo.png" alt="Logo" className="h-10 w-45" />
         </div>
         {/* Inner Container */}
-        <div className="flex justify-center">
+        <div className="flex justify-center flex-1 items-center">
           <div className="w-full max-w-md">
             {/* LoginForm component */}
             <Outlet />
             {/* Terms and Privacy */}
             <p className="mt-6 text-sm text-zinc-500 text-center">
               By continuing, you agree to our{" "}
-              <a className="font-semibold underline" href="/terms">
+              <a className="underline" href="/terms">
                 Terms of Service
               </a>{" "}
               and{" "}
-              <a className="font-semibold underline" href="/privacy">
+              <a className="underline" href="/privacy">
                 Privacy Policy
               </a>
               .

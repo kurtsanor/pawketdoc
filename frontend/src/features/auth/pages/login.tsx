@@ -10,7 +10,7 @@ export const LoginPage = () => {
       <h1 className="text-2xl font-semibold mb-2">Login to your account</h1>
       <h2 className="text-zinc-500 mb-5">
         Dont have an account?{" "}
-        <Link to="/register" className="text-black font-semibold">
+        <Link to="/register" className="text-black underline">
           Sign up
         </Link>
       </h2>
