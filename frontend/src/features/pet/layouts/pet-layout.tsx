@@ -1,37 +1,39 @@
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { petNavLinks } from "../constants/navigations";
 
 const PetLayout = () => {
-  const pathnames = useLocation().pathname.split("/").filter(Boolean);
-
-  const navigationItems = petNavLinks("1").map((link) => {
-    const isActive = pathnames.includes(link.normalizedPath);
-    return (
-      <li key={link.name}>
-        <Link
-          to={link.path}
-          className={`group mb-1 flex items-center rounded-md p-2 transition-colors hover:bg-neutral-100 ${isActive ? "bg-neutral-100" : ""}`}
-        >
+  const navigationItems = petNavLinks("1").map((link) => (
+    <li key={link.name}>
+      <NavLink
+        to={link.path}
+        end={link.path === "."}
+        className={({ isActive }) =>
+          `group mb-1 flex items-center rounded-md p-2 transition-colors hover:bg-neutral-100 ${
+            isActive ? "bg-neutral-100" : ""
+          }`
+        }
+      >
+        {({ isActive }) => (
           <span
-            className={`font-medium ${isActive ? "text-accent" : "text-neutral-500"} transition-colors`}
+            className={`font-medium transition-colors ${
+              isActive ? "text-accent" : "text-neutral-500"
+            }`}
           >
             {link.name}
           </span>
-        </Link>
-      </li>
-    );
-  });
+        )}
+      </NavLink>
+    </li>
+  ));
 
   return (
     <div className="flex flex-1 border-t border-gray-200">
-      {/* Inner Sidebar */}
       <div className="w-48 shrink-0 border-r border-zinc-200">
         <nav className="p-3">
           <ul className="flex flex-col">{navigationItems}</ul>
         </nav>
       </div>
-      {/* Main Content */}
-      <div className="flex flex-1 overflow-auto justify-center mb-8">
+      <div className="mb-8 flex flex-1 justify-center overflow-auto">
         <Outlet />
       </div>
     </div>

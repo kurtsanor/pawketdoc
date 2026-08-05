@@ -1,7 +1,7 @@
 export const petNavLinks = (petId: string) => [
   {
     name: "Overview",
-    path: `/pets/${petId}/overview`,
+    path: `.`,
     normalizedPath: "overview",
   },
   {
