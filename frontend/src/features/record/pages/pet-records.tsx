@@ -164,7 +164,7 @@ export const PetRecordsPage = () => {
             const isLast = index === records.length - 1;
 
             return (
-              <Link to={`${record.id}`} key={record.id} className="flex gap-0">
+              <div key={record.id} className="flex gap-0">
                 {/* Left — Date */}
                 <div className="w-24 shrink-0 flex flex-col items-end pt-3.5 pr-4">
                   <span className="text-xs font-medium text-zinc-500 text-right leading-tight">
@@ -184,7 +184,10 @@ export const PetRecordsPage = () => {
 
                 {/* Right — Card */}
                 <div className="flex-1 pl-4 pb-6">
-                  <div className="border border-neutral-200 rounded-md p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow">
+                  <Link
+                    to={`${record.id}`}
+                    className="border border-neutral-200 rounded-md p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow"
+                  >
                     {/* Record Type — plain bold header */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
@@ -241,9 +244,9 @@ export const PetRecordsPage = () => {
                         )}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

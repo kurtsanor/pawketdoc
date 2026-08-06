@@ -1,4 +1,4 @@
-import { useLocation, useMatches } from "react-router-dom";
+import { useMatches } from "react-router-dom";
 import { Breadcrumbs } from "../components/bread-crumbs";
 
 interface Match {

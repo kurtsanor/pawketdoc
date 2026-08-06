@@ -1,7 +1,5 @@
 import {
   IconArrowLeft,
-  IconCircleCheck,
-  IconAlertCircle,
   IconStethoscope,
   IconVaccine,
   IconPill,
@@ -9,7 +7,6 @@ import {
   IconPaperclip,
   IconCalendar,
   IconClipboardText,
-  IconWeight,
   IconHeartPause,
   IconActivityHeartbeat,
   IconFileText,

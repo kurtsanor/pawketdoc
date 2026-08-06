@@ -2,9 +2,11 @@ import ListGrid, { type LayoutMode } from "@/shared/components/list-grid";
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { PetFormModal } from "../components/modals/pet-form-modal";
 
 export const PetsPage = () => {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
+  const [isPetModalOpen, setIsPetModalOpen] = useState(false);
 
   return (
     <div className="flex w-full justify-center">
@@ -26,7 +28,10 @@ export const PetsPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <ListGrid mode={layoutMode} onChange={setLayoutMode} />
-            <button className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors">
+            <button
+              onClick={() => setIsPetModalOpen(true)}
+              className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors"
+            >
               New Pet
             </button>
           </div>
@@ -40,6 +45,12 @@ export const PetsPage = () => {
           <PetCard />
         </div>
       </div>
+      {isPetModalOpen && (
+        <PetFormModal
+          isOpen={isPetModalOpen}
+          onClose={() => setIsPetModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

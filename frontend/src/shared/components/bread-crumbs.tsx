@@ -65,7 +65,7 @@ export const Breadcrumbs = ({
                 /* Intermediate Page Link */
                 <Link
                   to={item.href || "#"}
-                  className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                  className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-gray-900"
                 >
                   <span>{item.label}</span>
                 </Link>
