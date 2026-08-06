@@ -8,7 +8,9 @@ import {
   IconPaperclip,
   IconRosetteDiscountCheckFilled,
 } from "@tabler/icons-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { RecordFormModal } from "../components/modals/record-form-modal";
 
 type RecordType =
   | "diagnosis"
@@ -78,6 +80,8 @@ const formatDate = (dateStr: string) =>
   });
 
 export const PetRecordsPage = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const records: HealthRecord[] = [
     {
       id: "1",
@@ -130,6 +134,12 @@ export const PetRecordsPage = () => {
 
   return (
     <div className="flex flex-col w-full max-w-5xl gap-5 p-8">
+      {isModalOpen && (
+        <RecordFormModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+        />
+      )}
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -144,7 +154,10 @@ export const PetRecordsPage = () => {
             <IconFilter size={20} />
             Filter
           </button>
-          <button className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors">
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
+          >
             <IconPlus size={20} />
             Add Record
           </button>
