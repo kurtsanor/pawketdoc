@@ -12,6 +12,7 @@ import { PetVaccinationsPage } from "./features/vaccination";
 import { PetDocumentsPage } from "./features/document";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
+import { SharedWithMePage } from "./features/veterinarian/pages/shared-with-me";
 
 const router = createBrowserRouter([
   {
@@ -80,6 +81,53 @@ const router = createBrowserRouter([
         path: "profile",
         element: <UserProfilePage />,
         handle: { breadcrumb: "Profile" },
+      },
+      {
+        path: "/shared",
+        handle: { breadcrumb: "Shared with me" },
+        children: [
+          {
+            index: true,
+            element: <SharedWithMePage />,
+          },
+          {
+            path: ":petId",
+            element: <PetLayout />,
+            handle: { breadcrumb: "Mikado" },
+            children: [
+              {
+                index: true,
+                element: <PetOverviewPage />,
+                handle: { breadcrumb: "Overview" },
+              },
+              {
+                path: "records",
+                handle: { breadcrumb: "Records" },
+                children: [
+                  {
+                    index: true,
+                    element: <PetRecordsPage />,
+                  },
+                  {
+                    path: ":recordId",
+                    handle: { breadcrumb: "Record Detail" },
+                    element: <RecordDetailPage />,
+                  },
+                ],
+              },
+              {
+                path: "vaccinations",
+                element: <PetVaccinationsPage />,
+                handle: { breadcrumb: "Vaccinations" },
+              },
+              {
+                path: "documents",
+                element: <PetDocumentsPage />,
+                handle: { breadcrumb: "Documents" },
+              },
+            ],
+          },
+        ],
       },
     ],
   },

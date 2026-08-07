@@ -163,7 +163,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
 
         {/* Top Search Input with Floating Dropdown */}
         <div className="relative w-full" ref={dropdownRef}>
-          <div className="flex items-center gap-2 border border-gray-200/80 rounded-md px-3 py-2 text-zinc-700 focus-within:border-accent focus-within:bg-white transition-all">
+          <div className="flex items-center gap-2 border border-gray-200 rounded-md px-3 py-2 text-zinc-700 focus-within:border-accent focus-within:bg-white transition-all">
             <IconSearch size={16} className="text-zinc-400 shrink-0" />
             <input
               type="text"

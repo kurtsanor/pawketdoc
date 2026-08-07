@@ -20,7 +20,7 @@ export const Topbar = () => {
 
   const matches = useMatches() as Match[];
 
-  // console.log(matches);
+  console.log(matches);
 
   const items = matches
     .filter((match) => match.handle?.breadcrumb)
