@@ -213,7 +213,7 @@ const VerificationCardGrid = ({
 
   return (
     <div
-      className="flex flex-col border border-neutral-200 rounded-md overflow-hidden"
+      className="flex flex-col border border-neutral-200 rounded-md overflow-hidden hover:shadow-sm hover:cursor-pointer"
       onClick={onView}
     >
       {/* Top bar with role badge */}

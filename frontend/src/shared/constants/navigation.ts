@@ -1,7 +1,9 @@
 import {
+  IconAdjustmentsAlt,
   IconFolder,
   IconLayoutDashboard,
   IconPaw,
+  IconSettings,
   IconShare,
   IconUser,
 } from "@tabler/icons-react";
@@ -22,10 +24,10 @@ export const navLinks = [
     roles: ["petOwner"],
   },
   {
-    name: "Profile",
-    path: "/profile",
-    icon: IconUser,
-    normalizedPath: "profile",
+    name: "Account",
+    path: "/account",
+    icon: IconAdjustmentsAlt,
+    normalizedPath: "account",
     roles: ["admin", "vet", "petOwner"],
   },
   {
@@ -40,6 +42,13 @@ export const navLinks = [
     path: "/verifications",
     icon: IconFolder,
     normalizedPath: "verifications",
+    roles: ["admin"],
+  },
+  {
+    name: "Users",
+    path: "/users",
+    icon: IconUser,
+    normalizedPath: "users",
     roles: ["admin"],
   },
 ];

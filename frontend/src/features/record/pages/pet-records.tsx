@@ -179,7 +179,7 @@ export const PetRecordsPage = () => {
             return (
               <div key={record.id} className="flex gap-0">
                 {/* Left — Date */}
-                <div className="w-24 shrink-0 flex flex-col items-end pt-3.5 pr-4">
+                <div className="w-24 shrink-0 flex flex-col items-end pt-5 pr-4">
                   <span className="text-xs font-medium text-zinc-500 text-right leading-tight">
                     {formatDate(record.dateRecorded)}
                   </span>
@@ -188,10 +188,10 @@ export const PetRecordsPage = () => {
                 {/* Center — Dot and Line */}
                 <div className="flex flex-col items-center shrink-0">
                   <div
-                    className={`w-4 h-4 rounded-full border-4 border-accent shadow-md shrink-0 mt-3 z-10 bg-white`}
+                    className={`w-4 h-4 rounded-full border-4 border-accent shadow-md shrink-0 mt-5 z-10 bg-white`}
                   />
                   {!isLast && (
-                    <div className="w-0.5 flex-1 bg-neutral-200 mt-1" />
+                    <div className="w-px flex-1 bg-neutral-200 mt-1" />
                   )}
                 </div>
 

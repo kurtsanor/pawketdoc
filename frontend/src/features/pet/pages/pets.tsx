@@ -57,7 +57,10 @@ export const PetsPage = () => {
 
 const PetCard = () => {
   return (
-    <Link className="flex flex-col border border-neutral-200 rounded-md" to="1">
+    <Link
+      className="flex flex-col border border-neutral-200 rounded-md hover:shadow-sm"
+      to="1"
+    >
       <img
         src="src/assets/cat.jpg"
         alt="Pet"
