@@ -1,4 +1,5 @@
 import {
+  IconFolder,
   IconLayoutDashboard,
   IconPaw,
   IconShare,
@@ -33,5 +34,12 @@ export const navLinks = [
     icon: IconShare,
     normalizedPath: "shared",
     roles: ["vet"],
+  },
+  {
+    name: "Verifications",
+    path: "/verifications",
+    icon: IconFolder,
+    normalizedPath: "verifications",
+    roles: ["admin"],
   },
 ];

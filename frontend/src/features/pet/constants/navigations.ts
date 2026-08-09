@@ -6,17 +6,17 @@ export const petNavLinks = (petId: string) => [
   },
   {
     name: "Records",
-    path: `/pets/${petId}/records`,
+    path: `records`,
     normalizedPath: "records",
   },
   {
     name: "Vaccinations",
-    path: `/pets/${petId}/vaccinations`,
+    path: `vaccinations`,
     normalizedPath: "vaccinations",
   },
   {
     name: "Documents",
-    path: `/pets/${petId}/documents`,
+    path: `documents`,
     normalizedPath: "documents",
   },
 ];

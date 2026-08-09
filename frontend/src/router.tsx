@@ -13,6 +13,7 @@ import { PetDocumentsPage } from "./features/document";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
 import { SharedWithMePage } from "./features/veterinarian/pages/shared-with-me";
+import { AdminVerificationPage } from "./features/administration/pages/admin-verification";
 
 const router = createBrowserRouter([
   {
@@ -81,6 +82,11 @@ const router = createBrowserRouter([
         path: "profile",
         element: <UserProfilePage />,
         handle: { breadcrumb: "Profile" },
+      },
+      {
+        path: "verifications",
+        element: <AdminVerificationPage />,
+        handle: { breadcrumb: "Verifications" },
       },
       {
         path: "/shared",
