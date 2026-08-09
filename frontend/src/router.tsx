@@ -12,9 +12,10 @@ import { PetVaccinationsPage } from "./features/vaccination";
 import { PetDocumentsPage } from "./features/document";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
-import { SharedWithMePage } from "./features/veterinarian/pages/shared-with-me";
+
 import { AdminVerificationPage } from "./features/administration";
 import { UserManagementPage } from "./features/administration/pages/user-management";
+import { SharedWithMePage } from "./features/sharing";
 
 const router = createBrowserRouter([
   {

@@ -12,8 +12,8 @@ import {
   IconMars,
   IconVenus,
 } from "@tabler/icons-react";
-import QuickShareModal from "../components/modals/quick-share-modal";
-import GrantAccessModal from "../components/modals/grant-access-modal";
+import QuickShareModal from "../../sharing/components/modals/quick-share-modal";
+import GrantAccessModal from "../../sharing/components/modals/grant-access-modal";
 
 export const PetOverviewPage = () => {
   const [isShareDropdownOpen, setIsShareDropdownOpen] = useState(false);

@@ -3,7 +3,6 @@ import {
   IconFolder,
   IconLayoutDashboard,
   IconPaw,
-  IconSettings,
   IconShare,
   IconUser,
 } from "@tabler/icons-react";
