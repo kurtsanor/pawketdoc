@@ -16,6 +16,13 @@ export const navLinks = [
     roles: ["admin", "vet", "petOwner"],
   },
   {
+    name: "Dashboard",
+    path: "/lgu",
+    icon: IconLayoutDashboard,
+    normalizedPath: "lgu",
+    roles: ["admin", "vet", "petOwner"],
+  },
+  {
     name: "Pets",
     path: "/pets",
     icon: IconPaw,

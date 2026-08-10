@@ -238,16 +238,14 @@ export const RecordDetailPage = () => {
 
             <div className="mt-4 space-y-4">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                <p className="text-sm font-medium tracking-wide text-zinc-400">
                   Full Description
                 </p>
-                <p className="mt-2 leading-relaxed text-zinc-700">
-                  {record.description}
-                </p>
+                <p className="mt-2 leading-relaxed">{record.description}</p>
               </div>
 
               <div className="">
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                <p className="text-sm font-medium text-zinc-400">
                   Clinical Details
                 </p>
 
@@ -258,10 +256,10 @@ export const RecordDetailPage = () => {
                         <IconFileText size={18} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                        <p className="text-sm font-medium text-zinc-400">
                           {item.label}
                         </p>
-                        <p className="mt-1 whitespace-pre-line text-sm font-medium text-zinc-900">
+                        <p className="mt-1 text-zinc-900">
                           {String(item.value)}
                         </p>
                       </div>
@@ -283,14 +281,12 @@ export const RecordDetailPage = () => {
                 href={record.attachmentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex text-sm font-medium text-accent hover:underline"
+                className="mt-4 inline-flex font-medium text-accent hover:underline"
               >
                 View attached document
               </a>
             ) : (
-              <p className="mt-4 text-sm text-zinc-500">
-                No attachment available.
-              </p>
+              <p className="mt-4 text-zinc-500">No attachment available.</p>
             )}
           </div>
         </section>

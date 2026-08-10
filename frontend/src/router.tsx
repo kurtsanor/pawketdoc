@@ -16,6 +16,7 @@ import { RecordDetailPage } from "./features/record/pages/record-detail";
 import { AdminVerificationPage } from "./features/administration";
 import { UserManagementPage } from "./features/administration/pages/user-management";
 import { SharedWithMePage } from "./features/sharing";
+import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
 
 const router = createBrowserRouter([
   {
@@ -94,6 +95,11 @@ const router = createBrowserRouter([
         path: "users",
         element: <UserManagementPage />,
         handle: { breadcrumb: "Users" },
+      },
+      {
+        path: "lgu",
+        handle: { breadcrumb: "LGU" },
+        element: <LGUDashboardPage />,
       },
       {
         path: "/shared",
