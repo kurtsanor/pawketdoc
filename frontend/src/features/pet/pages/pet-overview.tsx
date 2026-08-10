@@ -167,7 +167,7 @@ export const PetOverviewPage = () => {
 
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-start gap-3">
-            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
               <IconCalendar size={24} />
             </div>
             <div className="flex flex-col">
@@ -177,7 +177,7 @@ export const PetOverviewPage = () => {
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
               <IconPaw size={24} />
             </div>
             <div className="flex flex-col">
@@ -187,7 +187,7 @@ export const PetOverviewPage = () => {
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
               <IconCat size={24} />
             </div>
             <div className="flex flex-col">
@@ -197,7 +197,7 @@ export const PetOverviewPage = () => {
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
               {pet.gender === "Male" ? (
                 <IconMars size={24} />
               ) : (
@@ -211,7 +211,7 @@ export const PetOverviewPage = () => {
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
               <IconCheck size={24} />
             </div>
             <div className="flex flex-col">
