@@ -425,29 +425,49 @@ export const SharedPetRecordPage = () => {
                           record.verificationStatus === "verified";
                         const isLast = index === records.length - 1;
                         return (
-                          <div key={record.id} className="flex gap-0">
-                            <div className="w-24 shrink-0 flex flex-col items-end pt-5 pr-4">
-                              <span className="text-xs font-medium text-zinc-500 text-right leading-tight">
+                          <div
+                            key={record.id}
+                            className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 gap-y-3 sm:flex sm:gap-0"
+                          >
+                            <div className="relative flex items-center justify-center sm:hidden">
+                              {!isLast && (
+                                <div className="absolute left-1/2 top-6 -bottom-4 w-px -translate-x-1/2 bg-neutral-200" />
+                              )}
+                              <div className="relative z-10 mt-0.5 h-3 w-3 shrink-0 rounded-full border-4 border-accent bg-white shadow-md" />
+                            </div>
+                            <div className="hidden w-24 shrink-0 flex-col items-end pt-5 pr-4 sm:flex">
+                              <span className="text-right text-xs font-medium leading-tight text-zinc-500">
                                 {formatDate(record.dateRecorded)}
                               </span>
                             </div>
-                            <div className="flex flex-col items-center shrink-0">
-                              <div
-                                className={`w-4 h-4 rounded-full border-4 border-accent shadow-md shrink-0 mt-5 z-10 bg-white`}
-                              />
+                            <div className="hidden w-5 shrink-0 self-stretch flex-col items-center sm:flex">
+                              <div className="mt-5 h-4 w-4 shrink-0 rounded-full border-4 border-accent bg-white shadow-md" />
                               {!isLast && (
-                                <div className="w-0.5 flex-1 bg-neutral-200 mt-1" />
+                                <div className="mt-1 w-0.5 flex-1 bg-neutral-200" />
                               )}
                             </div>
-                            <div className="flex-1 pl-4 pb-6">
-                              <div className="border border-neutral-200 rounded-md p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow">
-                                <div className="flex items-center justify-between gap-2">
-                                  <div className="flex items-center gap-2">
+                            <div className="min-w-0 pb-4 sm:flex-1 sm:pl-4 sm:pb-6">
+                              <div className="flex flex-col gap-2 rounded-md border border-neutral-200 p-4 transition-shadow hover:shadow-sm">
+                                <div className="flex items-start justify-between gap-2 sm:hidden">
+                                  <span className="text-xs font-medium leading-tight text-zinc-500">
+                                    {formatDate(record.dateRecorded)}
+                                  </span>
+                                  {isVerified && (
+                                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-sky-600">
+                                      <IconRosetteDiscountCheckFilled
+                                        size={14}
+                                      />
+                                      Verified
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                  <div className="flex flex-wrap items-center gap-2">
                                     <span className={`${config.color}`}>
                                       {config.icon}
                                     </span>
                                     <h3
-                                      className={`font-bold text-base ${config.color}`}
+                                      className={`text-base font-bold ${config.color}`}
                                     >
                                       {config.label}
                                     </h3>
@@ -458,7 +478,7 @@ export const SharedPetRecordPage = () => {
                                     )}
                                   </div>
                                   {isVerified && (
-                                    <span className="inline-flex items-center gap-1 text-sm font-medium text-sky-600 shrink-0">
+                                    <span className="hidden shrink-0 items-center gap-1 self-start text-sm font-medium text-sky-600 sm:inline-flex sm:self-auto">
                                       <IconRosetteDiscountCheckFilled
                                         size={16}
                                       />
@@ -480,8 +500,8 @@ export const SharedPetRecordPage = () => {
                                     View attached document
                                   </a>
                                 )}
-                                <div className="flex items-center justify-between text-sm text-zinc-400 pt-2 border-t border-neutral-100">
-                                  <span className="flex items-center gap-1.5">
+                                <div className="flex flex-col gap-1 border-t border-neutral-100 pt-2 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                                  <span className="flex flex-wrap items-center gap-1.5">
                                     Created by{" "}
                                     <span className="font-medium text-zinc-600">
                                       {record.enteredBy}
