@@ -60,7 +60,7 @@ export const PetOverviewPage = () => {
             <img
               src="/src/assets/cat.jpg"
               alt="Pet"
-              className="w-20 h-20 object-cover rounded-full"
+              className="w-25 h-16 object-cover rounded-md"
             />
             <div className="flex flex-col justify-center">
               <h1 className="text-3xl font-bold">{pet.name}</h1>
@@ -165,74 +165,58 @@ export const PetOverviewPage = () => {
           <h2 className="text-xl font-bold text-zinc-900">Basic Details</h2>
         </div>
 
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
-              <IconCalendar size={22} />
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconCalendar size={24} />
             </div>
-            <div className="flex flex-col gap-0.5 pt-0.5">
-              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                Birthdate
-              </dt>
-              <dd className="text-sm font-medium text-zinc-900">
-                {pet.birthdate}
-              </dd>
+            <div className="flex flex-col">
+              <dt className="text-sm text-zinc-400">Birthdate</dt>
+              <dd className="text-zinc-900 font-medium">{pet.birthdate}</dd>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
-              <IconPaw size={22} />
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconPaw size={24} />
             </div>
-            <div className="flex flex-col gap-0.5 pt-0.5">
-              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                Species
-              </dt>
-              <dd className="text-sm font-medium text-zinc-900">
-                {pet.species}
-              </dd>
+            <div className="flex flex-col">
+              <dt className="text-sm text-zinc-400">Species</dt>
+              <dd className="text-zinc-900 font-medium">{pet.species}</dd>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
-              <IconCat size={22} />
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconCat size={24} />
             </div>
-            <div className="flex flex-col gap-0.5 pt-0.5">
-              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                Breed
-              </dt>
-              <dd className="text-sm font-medium text-zinc-900">{pet.breed}</dd>
+            <div className="flex flex-col">
+              <dt className="text-sm text-zinc-400">Breed</dt>
+              <dd className="text-zinc-900 font-medium">{pet.breed}</dd>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
               {pet.gender === "Male" ? (
-                <IconMars size={22} />
+                <IconMars size={24} />
               ) : (
-                <IconVenus size={22} />
+                <IconVenus size={24} />
               )}
             </div>
-            <div className="flex flex-col gap-0.5 pt-0.5">
-              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                Sex
-              </dt>
-              <dd className="text-sm font-medium text-zinc-900">
-                {pet.gender}
-              </dd>
+            <div className="flex flex-col">
+              <dt className="text-sm text-zinc-400">Sex</dt>
+              <dd className="font-medium text-zinc-900">{pet.gender}</dd>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 shrink-0">
-              <IconCheck size={22} />
+            <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-zinc-700 shrink-0">
+              <IconCheck size={24} />
             </div>
-            <div className="flex flex-col gap-0.5 pt-0.5">
-              <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                Neutered / Spayed
-              </dt>
-              <dd className="text-sm font-medium text-zinc-900">
+            <div className="flex flex-col">
+              <dt className="text-sm text-zinc-400">Neutered / Spayed</dt>
+              <dd className="font-medium text-zinc-900">
                 {pet.isNeutered ? "Yes" : "No"}
               </dd>
             </div>
