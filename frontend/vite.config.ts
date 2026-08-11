@@ -17,6 +17,9 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       // Maps "@features" to your "src/features" directory
       "@features": fileURLToPath(new URL("./src/features", import.meta.url)),
+      "@shared": fileURLToPath(new URL("./src/shared", import.meta.url)),
+      "@utils": fileURLToPath(new URL("./src/utils", import.meta.url)),
+      "@lib": fileURLToPath(new URL("./src/lib", import.meta.url)),
     },
   },
 });

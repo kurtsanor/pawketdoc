@@ -3,7 +3,6 @@ import QuickShareModal from "../../sharing/components/modals/quick-share-modal";
 import GrantAccessModal from "../../sharing/components/modals/grant-access-modal";
 import { OverviewHeader } from "../components/overview-header";
 import { DetailsGrid } from "../components/details-grid";
-import { PetStats } from "../components/pet-stats";
 
 // Mock pet details
 const pet = {
