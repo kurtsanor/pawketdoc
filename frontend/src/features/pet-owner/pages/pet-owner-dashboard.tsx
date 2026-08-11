@@ -144,8 +144,8 @@ export const PetOwnerDashboardPage = () => {
                   <span
                     className={`inline-flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-1 text-sm font-medium ${
                       item.urgent
-                        ? "bg-[#F5A623]/10 text-[#2D3748]"
-                        : "bg-[#1D9E75]/10 text-[#1D9E75]"
+                        ? "bg-warm-amber/10 text-[#2D3748]"
+                        : "bg-accent/10 text-accent"
                     }`}
                   >
                     <IconClockHeart className="h-3.5 w-3.5" />
