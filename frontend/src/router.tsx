@@ -18,6 +18,10 @@ import { UserManagementPage } from "./features/administration/pages/user-managem
 import { SharedWithMePage } from "./features/sharing";
 import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
 
+/**
+ * Creates a router for the application using React Router.
+ * The router defines the routes and their corresponding components for the application.
+ */
 const router = createBrowserRouter([
   {
     element: <AuthLayout />,

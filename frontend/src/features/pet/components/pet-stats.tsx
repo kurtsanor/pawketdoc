@@ -1,0 +1,31 @@
+interface PetStatsProps {
+  pet: {
+    birthdate: string;
+    species: string;
+    breed: string;
+  };
+}
+
+/**
+ * Renders a grid of stats for a pet.
+ * @param param0 The pet object containing the stats to display.
+ * @returns The rendered pet stats component.
+ */
+export const PetStats = ({ pet }: PetStatsProps) => {
+  return (
+    <section className="grid grid-cols-3">
+      <div className="flex flex-col items-center justify-center p-4 border-r border-neutral-200">
+        <h2 className="text-lg font-bold text-accent">{pet.birthdate}</h2>
+        <p className="text-zinc-500">Birthdate</p>
+      </div>
+      <div className="flex flex-col items-center justify-center p-4 border-r border-neutral-200">
+        <h2 className="text-lg font-bold text-accent">{pet.species}</h2>
+        <p className="text-zinc-500">Species</p>
+      </div>
+      <div className="flex flex-col items-center justify-center p-4">
+        <h2 className="text-lg font-bold text-accent">{pet.breed}</h2>
+        <p className="text-zinc-500">Breed</p>
+      </div>
+    </section>
+  );
+};
