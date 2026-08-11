@@ -1,3 +1,7 @@
+/**
+ * A button that allows users to sign in with their Google account.
+ * @returns The Google button component.
+ */
 const GoogleButton = () => {
   return (
     <button className="flex w-full items-center justify-center gap-3 rounded-md border border-gray-200 bg-white px-4 py-2 transition hover:bg-gray-50">
