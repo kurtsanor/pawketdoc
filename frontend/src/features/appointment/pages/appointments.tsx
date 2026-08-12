@@ -1,18 +1,15 @@
 import { useMemo, useState } from "react";
-import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import {
-  IconCalendarEvent,
   IconChevronLeft,
   IconChevronRight,
   IconClock,
   IconFilter,
   IconMapPin,
-  IconPhone,
   IconPlus,
   IconStethoscope,
-  IconX,
 } from "@tabler/icons-react";
+import { AppointmentModal } from "../components/modals/appointment-modal";
 
 type AppointmentStatus = "upcoming" | "completed" | "cancelled";
 type AppointmentType = "checkup" | "vaccination" | "follow-up" | "consultation";
@@ -300,7 +297,7 @@ export const PetAppointmentsPage = () => {
   };
 
   return (
-    <div className="flex w-full max-w-6xl flex-col gap-5 p-8">
+    <div className="flex w-full max-w-5xl flex-col gap-5 p-8">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-zinc-900">Appointments</h1>
@@ -482,165 +479,16 @@ export const PetAppointmentsPage = () => {
         </div>
       </div>
 
-      {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="relative w-full max-w-xl overflow-hidden rounded-md bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
-              <div>
-                <h3 className="text-xl font-bold text-zinc-900">
-                  Add reminder
-                </h3>
-                <p className="text-sm text-zinc-500">
-                  {formatDate(formState.date)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsFormOpen(false)}
-                className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
-                aria-label="Close appointment form"
-              >
-                <IconX size={18} />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className="max-h-[90vh] space-y-4 overflow-y-auto p-5"
-            >
-              <div className="grid gap-4">
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-zinc-700">
-                    Reminder title
-                  </span>
-                  <input
-                    value={formState.title}
-                    onChange={(event) =>
-                      setFormState((current) => ({
-                        ...current,
-                        title: event.target.value,
-                      }))
-                    }
-                    placeholder="Vaccination checkup"
-                    className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-zinc-800 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
-                  />
-                </label>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium text-zinc-700">
-                      Date
-                    </span>
-                    <DatePicker
-                      selected={
-                        formState.date
-                          ? new Date(`${formState.date}T12:00:00`)
-                          : null
-                      }
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setFormState((current) => ({
-                            ...current,
-                            date: toISODate(date),
-                          }));
-                        }
-                      }}
-                      dateFormat="MMM d, yyyy"
-                      shouldCloseOnSelect
-                      onCalendarClose={() => console.log("closed")}
-                      className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-zinc-800 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
-                      popperPlacement="bottom-start"
-                    />
-                  </label>
-
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium text-zinc-700">
-                      Time
-                    </span>
-                    <DatePicker
-                      selected={
-                        formState.time ? parseTimeValue(formState.time) : null
-                      }
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          const formatted = date.toLocaleTimeString("en-US", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: true,
-                          });
-                          setFormState((current) => ({
-                            ...current,
-                            time: formatted,
-                          }));
-                        }
-                      }}
-                      showTimeSelect
-                      showTimeSelectOnly
-                      timeIntervals={15}
-                      timeCaption="Time"
-                      dateFormat="h:mm aa"
-                      shouldCloseOnSelect
-                      className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-zinc-800 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
-                      popperPlacement="bottom-start"
-                    />
-                  </label>
-                </div>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-zinc-700">
-                    Clinic / vet
-                  </span>
-                  <input
-                    value={formState.clinic}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                      setFormState((current) => ({
-                        ...current,
-                        clinic: event.target.value,
-                      }))
-                    }
-                    placeholder="Pawfect Care Veterinary Clinic"
-                    className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-zinc-800 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-zinc-700">
-                    Notes
-                  </span>
-                  <textarea
-                    value={formState.notes}
-                    onChange={(event) =>
-                      setFormState((current) => ({
-                        ...current,
-                        notes: event.target.value,
-                      }))
-                    }
-                    placeholder="Send reminder email 3 days before the appointment"
-                    rows={4}
-                    className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-zinc-800 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
-                  />
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 border-t border-neutral-200 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsFormOpen(false)}
-                  className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-                >
-                  Save reminder
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <AppointmentModal
+        isOpen={isFormOpen}
+        formState={formState}
+        onClose={() => setIsFormOpen(false)}
+        onFormStateChange={setFormState}
+        onSubmit={handleSubmit}
+        formatDate={formatDate}
+        toISODate={toISODate}
+        parseTimeValue={parseTimeValue}
+      />
     </div>
   );
 };
