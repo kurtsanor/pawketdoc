@@ -30,7 +30,7 @@ export const PetOverviewPage = () => {
 
   return (
     <div className="flex flex-col w-full max-w-5xl p-8 gap-5">
-      <div className="flex flex-col gap-8 rounded-md border border-neutral-200 p-4">
+      <div className="flex flex-col gap-8 rounded-md">
         {/* Header */}
         <OverviewHeader
           pet={pet}

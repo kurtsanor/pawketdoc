@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { LoginPage, RegisterPage } from "./features/auth";
 import { AuthLayout } from "./features/auth/layouts/auth-layout";
 import MainLayout from "./shared/layouts/main-layout";
@@ -23,6 +23,10 @@ import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
  * The router defines the routes and their corresponding components for the application.
  */
 const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Navigate to="/login" replace />,
+  },
   {
     element: <AuthLayout />,
     children: [

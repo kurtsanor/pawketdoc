@@ -12,7 +12,7 @@ export const Header = ({ title, subtitle }: HeaderProps) => {
   return (
     <div>
       <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="text-lg">{subtitle}</p>
+      <p className="text-lg text-zinc-600">{subtitle}</p>
     </div>
   );
 };
