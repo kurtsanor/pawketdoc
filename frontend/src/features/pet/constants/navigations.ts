@@ -1,4 +1,4 @@
-export const petNavLinks = (petId: string) => [
+export const petNavLinks = () => [
   {
     name: "Overview",
     path: `.`,
@@ -10,9 +10,9 @@ export const petNavLinks = (petId: string) => [
     normalizedPath: "records",
   },
   {
-    name: "Vaccinations",
-    path: `vaccinations`,
-    normalizedPath: "vaccinations",
+    name: "Appointments",
+    path: `appointments`,
+    normalizedPath: "appointments",
   },
   {
     name: "Documents",

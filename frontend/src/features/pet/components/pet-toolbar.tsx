@@ -4,7 +4,6 @@ import { IconSearch } from "@tabler/icons-react";
 interface PetToolbarProps {
   layoutMode: "grid" | "list";
   setLayoutMode: (mode: "grid" | "list") => void;
-  isPetModalOpen: boolean;
   setIsPetModalOpen: (isOpen: boolean) => void;
 }
 
@@ -16,7 +15,6 @@ interface PetToolbarProps {
 export const PetToolbar = ({
   layoutMode,
   setLayoutMode,
-  isPetModalOpen,
   setIsPetModalOpen,
 }: PetToolbarProps) => {
   return (

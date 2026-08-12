@@ -1,13 +1,7 @@
 import { useState } from "react";
 import {
   IconPaw,
-  IconVaccine,
   IconStethoscope,
-  IconPill,
-  IconNotes,
-  IconCircleCheck,
-  IconAlertCircle,
-  IconClock,
   IconCalendar,
   IconKey,
 } from "@tabler/icons-react";
@@ -47,101 +41,6 @@ interface SharedHealthRecord {
   category?: string;
   attachmentUrl?: string;
 }
-
-interface SharedVaccination {
-  id: string;
-  vaccineName: string;
-  dateAdministered: string;
-  nextDueDate: string;
-  verificationStatus: VerificationStatus;
-  administeredBy: string;
-}
-
-const recordTypeConfig: Record<
-  RecordType,
-  {
-    label: string;
-    icon: React.ReactNode;
-    color: string;
-    dot: string;
-  }
-> = {
-  diagnosis: {
-    label: "Diagnosis",
-    icon: <IconStethoscope size={15} />,
-    color: "text-[#1971C2]",
-    dot: "bg-blue-500",
-  },
-  treatment: {
-    label: "Treatment",
-    icon: <IconVaccine size={15} />,
-    color: "text-[#6741D9]",
-    dot: "bg-purple-500",
-  },
-  medication: {
-    label: "Medication",
-    icon: <IconPill size={15} />,
-    color: "text-[#F08C00]",
-    dot: "bg-orange-500",
-  },
-  observation: {
-    label: "Observation",
-    icon: <IconNotes size={15} />,
-    color: "text-zinc-500",
-    dot: "bg-zinc-400",
-  },
-  note: {
-    label: "Note",
-    icon: <IconNotes size={15} />,
-    color: "text-zinc-500",
-    dot: "bg-zinc-400",
-  },
-};
-
-const getVaccinationStatus = (nextDueDate: string) => {
-  const today = new Date();
-  const due = new Date(nextDueDate);
-  const daysLeft = Math.ceil(
-    (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-  );
-
-  if (daysLeft < 0)
-    return {
-      label: "Overdue",
-      style: "bg-red-50 text-red-700 border-red-200",
-      icon: <IconAlertCircle size={13} />,
-      daysLabel: `${Math.abs(daysLeft)}d overdue`,
-    };
-
-  if (daysLeft <= 7)
-    return {
-      label: "Due soon",
-      style: "bg-yellow-50 text-yellow-700 border-yellow-200",
-      icon: <IconClock size={13} />,
-      daysLabel: `in ${daysLeft}d`,
-    };
-
-  return {
-    label: "Up to date",
-    style: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    icon: <IconCircleCheck size={13} />,
-    daysLabel: `in ${daysLeft}d`,
-  };
-};
-
-const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
-const formatShort = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 
 export const SharedPetRecordPage = () => {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -187,25 +86,6 @@ export const SharedPetRecordPage = () => {
       verificationStatus: "unverified",
       enteredBy: "Owner",
       category: "Illness",
-    },
-  ];
-
-  const vaccinations: SharedVaccination[] = [
-    {
-      id: "1",
-      vaccineName: "Anti-Rabies Vaccine",
-      dateAdministered: "2025-01-15",
-      nextDueDate: "2026-01-15",
-      verificationStatus: "verified",
-      administeredBy: "Dr. Maria Santos",
-    },
-    {
-      id: "2",
-      vaccineName: "5-in-1 Vaccine (FVRCP)",
-      dateAdministered: "2025-01-15",
-      nextDueDate: "2025-07-25",
-      verificationStatus: "verified",
-      administeredBy: "Dr. Maria Santos",
     },
   ];
 

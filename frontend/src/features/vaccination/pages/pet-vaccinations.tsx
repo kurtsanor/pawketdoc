@@ -135,7 +135,6 @@ export const PetVaccinationsPage = () => {
         <div className="flex flex-col">
           {vaccinations.map((vaccination, index) => {
             const status = getStatus(vaccination.nextDueDate);
-            const sc = statusConfig[status];
             const isVerified = vaccination.verificationStatus === "verified";
             const isLast = index === vaccinations.length - 1;
 

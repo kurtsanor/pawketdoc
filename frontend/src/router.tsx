@@ -10,6 +10,7 @@ import { PetOverviewPage } from "./features/pet";
 import { PetRecordsPage } from "./features/record";
 import { PetVaccinationsPage } from "./features/vaccination";
 import { PetDocumentsPage } from "./features/document";
+import { PetAppointmentsPage } from "./features/appointment";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
 
@@ -71,9 +72,9 @@ const router = createBrowserRouter([
                 ],
               },
               {
-                path: "vaccinations",
-                element: <PetVaccinationsPage />,
-                handle: { breadcrumb: "Vaccinations" },
+                path: "appointments",
+                element: <PetAppointmentsPage />,
+                handle: { breadcrumb: "Appointments" },
               },
               {
                 path: "documents",
@@ -146,6 +147,11 @@ const router = createBrowserRouter([
                 path: "vaccinations",
                 element: <PetVaccinationsPage />,
                 handle: { breadcrumb: "Vaccinations" },
+              },
+              {
+                path: "appointments",
+                element: <PetAppointmentsPage />,
+                handle: { breadcrumb: "Appointments" },
               },
               {
                 path: "documents",

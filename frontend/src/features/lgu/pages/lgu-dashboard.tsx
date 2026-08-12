@@ -3,19 +3,12 @@ import {
   IconVaccine,
   IconAlertCircle,
   IconCircleCheck,
-  IconFilter,
-  IconSearch,
   IconMapPin,
-  IconChevronDown,
 } from "@tabler/icons-react";
-import { useState } from "react";
 
 type VaccinationType = "all" | "anti-rabies" | "5-in-1" | "deworming";
 
 export const LGUDashboardPage = () => {
-  const [selectedVaccine, setSelectedVaccine] =
-    useState<VaccinationType>("all");
-
   const stats = {
     totalPets: 142,
     vaccinated: 98,

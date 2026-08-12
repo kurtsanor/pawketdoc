@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
   IconX,
-  IconPaw,
   IconUpload,
   IconChevronDown,
   IconChevronLeft,
