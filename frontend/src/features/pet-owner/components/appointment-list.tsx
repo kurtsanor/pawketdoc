@@ -1,0 +1,46 @@
+import { IconArrowRight } from "@tabler/icons-react";
+import { AppointmentCard } from "./appointment-card";
+
+interface AppointmentListProps {
+  appointments: {
+    pet: string;
+    type: string;
+    date: string;
+    time: string;
+    urgent: boolean;
+    due: string;
+  }[];
+}
+
+/**
+ * Provides a list of upcoming appointments for display in the pet owner dashboard.
+ * @param param0 The props for the AppointmentList component, including the list of appointments.
+ * @returns The rendered AppointmentList component.
+ */
+export const AppointmentList = ({ appointments }: AppointmentListProps) => {
+  return (
+    <aside className="lg:col-span-1">
+      <div className="h-full rounded-md border border-neutral-200 bg-white p-4">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold">Upcoming events</h2>
+          </div>
+          <button
+            type="button"
+            aria-label="View all appointments"
+            className="rounded p-1 transition-colors hover:bg-neutral-100"
+          >
+            <IconArrowRight className="h-5 w-5 opacity-70" />
+          </button>
+        </div>
+
+        {/* Clean Outline Cards List */}
+        <div className="space-y-3">
+          {appointments.map((item, idx) => (
+            <AppointmentCard appointment={item} idx={idx} />
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+};

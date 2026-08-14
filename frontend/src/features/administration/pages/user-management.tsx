@@ -1,3 +1,4 @@
+import { Header } from "@/shared/components/header";
 import { Pagination } from "@/shared/components/pagination";
 import {
   IconSearch,
@@ -5,17 +6,17 @@ import {
   IconStethoscope,
   IconBuilding,
   IconShieldCheck,
-  IconBan,
   IconCheck,
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { FilterableUserTable } from "../components/filterable-user-table";
 
-type Role = "vet" | "lgu" | "admin" | "owner";
-type Status = "active" | "suspended" | "pending";
+export type Role = "vet" | "lgu" | "admin" | "owner";
+export type Status = "active" | "suspended" | "pending";
 
-interface UserAccount {
+export interface UserAccount {
   id: string;
   name: string;
   email: string;
@@ -91,13 +92,10 @@ const MOCK_USERS: UserAccount[] = [
   },
 ];
 
-const formatDisplayDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
+/**
+ * Page component for managing user accounts, including filtering, searching, and viewing user details. It displays a list of users in a table format with pagination and allows the admin to view detailed information about each user in a modal.
+ * @returns The rendered UserManagementPage component.
+ */
 export const UserManagementPage = () => {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
@@ -129,10 +127,10 @@ export const UserManagementPage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-4">
-        <h1 className="text-3xl font-bold">User Management</h1>
-        <p className="text-lg">
-          Manage vet, LGU, admin, and pet owner accounts.
-        </p>
+        <Header
+          title="User Management"
+          subtitle="Manage vet, LGU, admin, and pet owner accounts."
+        />
 
         {/* Filters */}
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -179,122 +177,7 @@ export const UserManagementPage = () => {
         </div>
 
         {/* Table */}
-        <div className="mt-5 overflow-hidden rounded-md border-neutral-200">
-          <table className="min-w-full">
-            <thead className="bg-off-white">
-              <tr>
-                <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-                  User
-                </th>
-                <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-                  Role
-                </th>
-                <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-                  Status
-                </th>
-                <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-                  Organization / Office
-                </th>
-                <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-                  Joined on
-                </th>
-                <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 bg-white">
-              {paginated.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-10 text-center text-sm text-zinc-500"
-                  >
-                    No users found.
-                  </td>
-                </tr>
-              ) : (
-                paginated.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="hover:bg-off-white cursor-pointer"
-                    onClick={() => setSelected(user)}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-off-white text-zinc-700">
-                          {user.role === "vet" ? (
-                            <IconStethoscope size={22} />
-                          ) : user.role === "lgu" ? (
-                            <IconBuilding size={22} />
-                          ) : user.role === "admin" ? (
-                            <IconShieldCheck size={22} />
-                          ) : (
-                            <IconUser size={22} />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold">{user.name}</p>
-                          <p className="truncate text-sm text-zinc-500">
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm capitalize text-zinc-700">
-                        {user.role}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`text-sm font-medium capitalize ${
-                          user.status === "active"
-                            ? "text-emerald-700"
-                            : user.status === "suspended"
-                              ? "text-red-700"
-                              : "text-amber-700"
-                        }`}
-                      >
-                        {user.status}
-                      </span>
-                    </td>
-                    <td className="hidden px-4 py-3 text-sm text-zinc-600 sm:table-cell">
-                      {user.organization ?? user.lguOffice ?? "—"}
-                    </td>
-                    <td className="hidden px-4 py-3 text-sm text-zinc-600 md:table-cell">
-                      {formatDisplayDate(user.lastActive)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          className="rounded-md p-1 text-red-800 transition-colors hover:bg-off-white"
-                          title="Suspend"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // suspend logic
-                          }}
-                        >
-                          <IconBan size={18} />
-                        </button>
-                        <button
-                          className="rounded-md p-1 text-emerald-800 transition-colors hover:bg-off-white"
-                          title="Verify"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // verify logic
-                          }}
-                        >
-                          <IconCheck size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <FilterableUserTable paginated={paginated} setSelected={setSelected} />
 
         {/* Pagination */}
         {totalPages > 1 && (

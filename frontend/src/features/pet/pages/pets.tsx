@@ -16,11 +16,13 @@ export const PetsPage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-4">
-        <Header title="Pets" subtitle="Manage your pets here." />
+        <Header
+          title="Pets"
+          subtitle="All your furry family members, all in one place."
+        />
         <PetToolbar
           layoutMode={layoutMode}
           setLayoutMode={setLayoutMode}
-          isPetModalOpen={isPetModalOpen}
           setIsPetModalOpen={setIsPetModalOpen}
         />
         <PetGrid />

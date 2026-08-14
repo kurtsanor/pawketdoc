@@ -144,6 +144,12 @@ const initialAppointments: Appointment[] = [
 
 const localizer = momentLocalizer(moment);
 
+/**
+ * The PetAppointmentsPage component renders the appointments page for pet owners,
+ * allowing them to view, add, and manage their pet's appointments.
+ *
+ * @returns The rendered PetAppointmentsPage component.
+ */
 export const PetAppointmentsPage = () => {
   const [appointments, setAppointments] =
     useState<Appointment[]>(initialAppointments);

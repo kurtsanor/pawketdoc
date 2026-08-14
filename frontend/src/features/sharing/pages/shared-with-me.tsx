@@ -1,9 +1,10 @@
 import ListGrid, { type LayoutMode } from "@/shared/components/list-grid";
-import { IconSearch, IconEye, IconUser } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { ToggleableDisplay } from "../components/toggleable-display";
+import { Header } from "@/shared/components/header";
 
-interface SharedPet {
+export interface SharedPet {
   id: string;
   name: string;
   species: "dog" | "cat";
@@ -70,6 +71,10 @@ const MOCK_PETS: SharedPet[] = [
   },
 ];
 
+/**
+ * The SharedWithMePage component renders a page displaying pets whose health records have been shared with the vet.
+ * @returns The rendered component.
+ */
 export const SharedWithMePage = () => {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
   const [search, setSearch] = useState("");
@@ -84,10 +89,10 @@ export const SharedWithMePage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-4">
-        <h1 className="text-3xl font-bold">Shared with me</h1>
-        <p className="text-lg">
-          Pets whose health records have been shared with you for review.
-        </p>
+        <Header
+          title="Shared with me"
+          subtitle="Here are the pets that have been shared with you for review."
+        />
 
         <div className="flex justify-between items-center mt-5">
           <div className="relative max-w-xs w-full">
@@ -112,79 +117,12 @@ export const SharedWithMePage = () => {
             No shared pets found. Adjust your search query.
           </div>
         ) : (
-          <div
-            className={`mt-5 ${
-              layoutMode === "grid"
-                ? "grid grid-cols-3 gap-4"
-                : "flex flex-col gap-3"
-            }`}
-          >
-            {filteredPets.map((pet) =>
-              layoutMode === "grid" ? (
-                <SharedPetCardGrid key={pet.id} pet={pet} />
-              ) : (
-                <SharedPetCardList key={pet.id} pet={pet} />
-              ),
-            )}
-          </div>
+          <ToggleableDisplay
+            layoutMode={layoutMode}
+            filteredPets={filteredPets}
+          />
         )}
       </div>
     </div>
-  );
-};
-
-const SharedPetCardGrid = ({ pet }: { pet: SharedPet }) => {
-  return (
-    <Link
-      className="flex flex-col border border-neutral-200 rounded-md overflow-hidden"
-      to={`${pet.id}`}
-    >
-      <div className="relative">
-        <img
-          src={pet.photoUrl || "/src/assets/cat.jpg"}
-          alt={pet.name}
-          className="w-full h-40 object-cover"
-        />
-      </div>
-      <article className="p-2">
-        <h2 className="text-lg font-semibold">{pet.name}</h2>
-        <p className="text-sm text-zinc-500">{pet.breed}</p>
-        <span className="inline-flex mt-1 text-xs text-zinc-400 items-center gap-1">
-          <IconUser size={14} />
-          {pet.ownerName}
-        </span>
-      </article>
-    </Link>
-  );
-};
-
-const SharedPetCardList = ({ pet }: { pet: SharedPet }) => {
-  return (
-    <Link
-      className="flex items-center gap-3 border border-neutral-200 rounded-md p-3"
-      to={`${pet.id}`}
-    >
-      <img
-        src={pet.photoUrl || "/src/assets/cat.jpg"}
-        alt={pet.name}
-        className="h-16 w-16 rounded-md object-cover"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold">{pet.name}</h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-            <IconEye size={12} />
-            Shared
-          </span>
-        </div>
-        <p className="text-sm text-zinc-500">
-          {pet.breed} · {pet.species}
-        </p>
-        <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-          <IconUser size={14} />
-          {pet.ownerName}
-        </span>
-      </div>
-    </Link>
   );
 };
