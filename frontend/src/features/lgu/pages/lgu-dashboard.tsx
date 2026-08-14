@@ -4,10 +4,6 @@ import {
   IconAlertCircle,
   IconCircleCheck,
   IconMapPin,
-  IconCalendar,
-  IconDog,
-  IconCat,
-  IconShieldCheck,
 } from "@tabler/icons-react";
 
 export const LGUDashboardPage = () => {
@@ -18,7 +14,7 @@ export const LGUDashboardPage = () => {
       trend: "+8.4%",
       trendColor: "text-emerald-500",
       icon: IconPaw,
-      iconColor: "text-blue-500",
+      // iconColor: "text-blue-500",
     },
     {
       title: "Vaccinated Pets",
@@ -42,7 +38,7 @@ export const LGUDashboardPage = () => {
       trend: "+3.2%",
       trendColor: "text-emerald-500",
       icon: IconVaccine,
-      iconColor: "text-blue-500",
+      // iconColor: "text-blue-500",
     },
   ];
 
@@ -73,42 +69,9 @@ export const LGUDashboardPage = () => {
     },
   ];
 
-  const recentActivity = [
-    {
-      petName: "Canine",
-      vaccine: "Anti-Rabies",
-      date: "May 1, 2025",
-      status: "vaccinated",
-    },
-    {
-      petName: "Feline",
-      vaccine: "Feline Core Vaccine",
-      date: "Apr 28, 2025",
-      status: "vaccinated",
-    },
-    {
-      petName: "Canine",
-      vaccine: "5-in-1 Booster",
-      date: "Apr 25, 2025",
-      status: "overdue",
-    },
-    {
-      petName: "Canine",
-      vaccine: "Anti-Rabies",
-      date: "Apr 20, 2025",
-      status: "vaccinated",
-    },
-    {
-      petName: "Feline",
-      vaccine: "Routine Deworming",
-      date: "Apr 18, 2025",
-      status: "overdue",
-    },
-  ];
-
   return (
-    <div className="flex w-full justify-center min-h-screen">
-      <div className="flex flex-col w-full max-w-5xl p-4 md:p-6 gap-6 pb-12">
+    <div className="flex w-full justify-center">
+      <div className="flex flex-col w-full max-w-5xl m-4 gap-6 pb-12">
         {/* Page Header */}
         <div className="flex items-start justify-between">
           <div>

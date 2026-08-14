@@ -207,6 +207,10 @@ const initialAppointments: Appointment[] = [
   },
 ];
 
+/**
+ * The PetAppointmentsPage component renders the appointments page for a pet, allowing users to view, add, and manage appointments in a calendar format.
+ * @returns The rendered component.
+ */
 export const PetAppointmentsPage = () => {
   const [appointments, setAppointments] =
     useState<Appointment[]>(initialAppointments);

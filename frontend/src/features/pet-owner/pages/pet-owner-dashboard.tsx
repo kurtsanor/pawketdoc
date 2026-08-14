@@ -4,7 +4,6 @@ import {
   IconFileText,
   IconCalendar,
   IconArrowRight,
-  IconCalendarEvent,
 } from "@tabler/icons-react";
 
 const stats = [
@@ -85,7 +84,7 @@ const records = [
 export const PetOwnerDashboardPage = () => {
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-5xl m-4">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold">Dashboard</h1>

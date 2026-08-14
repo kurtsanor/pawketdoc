@@ -76,14 +76,14 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
   const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
   const [calendarYear, setCalendarYear] = useState(new Date().getFullYear());
 
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
+  // Shared / General Fields
+  const [title, setTitle] = useState("");
+  const [notes, setNotes] = useState("");
   const [attachment, setAttachment] = useState<File | null>(null);
 
   // Diagnosis-specific
   const [diagnosisName, setDiagnosisName] = useState("");
   const [severity, setSeverity] = useState("");
-  const [notes, setNotes] = useState("");
 
   // Treatment-specific
   const [treatmentName, setTreatmentName] = useState("");
@@ -295,6 +295,21 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
             </div>
           </div>
 
+          {/* Record Title */}
+          <div>
+            <label className="mb-1 block text-sm font-bold">
+              Title <span className="text-red-400">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Annual Checkup Note, Routine Follow-up"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+            />
+          </div>
+
           {/* Date Recorded */}
           <div>
             <label className="mb-1 block text-sm font-bold">
@@ -364,20 +379,6 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
             </div>
           </div>
 
-          {/* Category (optional) */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Category (optional)
-            </label>
-            <input
-              type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="e.g. Illness, Checkup, Surgery"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-            />
-          </div>
-
           {/* Diagnosis Fields */}
           {recordType === "diagnosis" && (
             <>
@@ -408,19 +409,6 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   <option value="Severe">Severe</option>
                   <option value="Critical">Critical</option>
                 </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-bold">
-                  Clinical Notes
-                </label>
-                <textarea
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Additional clinical observations..."
-                  className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                />
               </div>
             </>
           )}
@@ -611,25 +599,14 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
             </>
           )}
 
-          {/* Note Fields - just description */}
-          {recordType === "note" && (
-            <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
-              For notes, just use the description field below. You can add any
-              general information here.
-            </div>
-          )}
-
-          {/* Description (common for all types) */}
+          {/* Notes (General / Common field for extra details across all types) */}
           <div>
-            <label className="mb-1 block text-sm font-bold">
-              Description <span className="text-red-400">*</span>
-            </label>
+            <label className="mb-1 block text-sm font-bold">Notes</label>
             <textarea
               rows={4}
-              required
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe the diagnosis, treatment, medication, or observation..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Add any general details, clinical notes, or additional observations..."
               className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
             />
           </div>
