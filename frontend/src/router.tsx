@@ -8,7 +8,6 @@ import { UserProfilePage } from "./shared/pages/user-profile";
 import PetLayout from "./features/pet/layouts/pet-layout";
 import { PetOverviewPage } from "./features/pet";
 import { PetRecordsPage } from "./features/record";
-import { PetVaccinationsPage } from "./features/vaccination";
 import { PetDocumentsPage } from "./features/document";
 import { PetAppointmentsPage } from "./features/appointment";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
@@ -142,11 +141,6 @@ const router = createBrowserRouter([
                     element: <RecordDetailPage />,
                   },
                 ],
-              },
-              {
-                path: "vaccinations",
-                element: <PetVaccinationsPage />,
-                handle: { breadcrumb: "Vaccinations" },
               },
               {
                 path: "appointments",

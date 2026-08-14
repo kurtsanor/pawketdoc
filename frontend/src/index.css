@@ -58,3 +58,85 @@
     }
   }
 }
+
+/* Base container & typography */
+.rbc-calendar {
+  font-family: inherit;
+  color: #27272a; /* Tailwind zinc-800 */
+}
+
+/* Header (Day names: Mon, Tue, etc.) */
+.rbc-header {
+  padding: 10px 0;
+  font-weight: 600;
+  color: #5b5255; /* zinc-600 */
+  border-bottom: 1px solid #e4e4e7;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+/* Today cell highlighting */
+.rbc-today {
+  background-color: var(--color-off-white) !important;
+}
+
+/* Center the date cell container */
+.rbc-date-cell {
+  text-align: center !important;
+  padding-right: 0 !important; /* Removes default right padding */
+}
+
+/* 2. Change Today's Number Color (Foreground Layer) */
+.rbc-now,
+.rbc-now .rbc-button-link,
+.rbc-now a {
+  color: var(--color-accent) !important; /* or var(--color-accent) */
+  font-weight: 700 !important;
+}
+
+/* Toolbar Buttons (Month, Week, Day, Next, Back, Today) */
+.rbc-toolbar button {
+  color: #3f3f46;
+  border-radius: 0.375rem;
+  padding: 6px 12px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.rbc-toolbar button:hover {
+  background-color: var(--color-off-white);
+  border-color: #d4d4d8;
+}
+
+.rbc-toolbar button.rbc-active {
+  background-color: var(--color-off-white); /* zinc-900 */
+  color: black;
+  box-shadow: none;
+}
+
+/* Default Event Card */
+.rbc-event {
+  background-color: var(--color-accent);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: none;
+}
+
+.rbc-event:focus {
+  outline: 2px solid #2563eb;
+}
+
+/* Change the background color of off-range date cells */
+.rbc-off-range-bg {
+  background-color: var(
+    --color-off-white
+  ) !important; /* Change from grey to white (or any color) */
+}
+
+/* Change the text color of off-range date numbers (e.g., 26, 27, 28) */
+.rbc-off-range {
+  color: #a1a1aa !important; /* Tailwind zinc-400 */
+}
