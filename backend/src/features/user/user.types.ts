@@ -1,0 +1,47 @@
+import { Document } from "mongoose";
+
+export type BaseUser = Document & {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  location: string;
+  role: "OWNER" | "VETERINARIAN" | "ADMIN" | "LGU";
+  enabled: boolean;
+};
+
+export type VetUser = Document &
+  BaseUser & {
+    clinicName: string;
+    veterinaryLicenseNumber: string;
+    isVerified: boolean;
+  };
+
+export type LguUser = Document &
+  BaseUser & {
+    isVerified: boolean;
+  };
+
+type BaseCreateUserDto = {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  location: string;
+};
+
+export type CreateUserDto =
+  | (BaseCreateUserDto & {
+      role: "OWNER";
+    })
+  | (BaseCreateUserDto & {
+      role: "VETERINARIAN";
+      clinicName: string;
+      veterinaryLicenseNumber: string;
+    })
+  | (BaseCreateUserDto & {
+      role: "ADMIN";
+    })
+  | (BaseCreateUserDto & {
+      role: "LGU";
+    });
