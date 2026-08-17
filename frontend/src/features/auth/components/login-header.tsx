@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 export const LoginHeader = () => {
   return (
     <>
-      <h1 className="text-2xl font-semibold mb-2">Login to your account</h1>
+      <h1 className="text-2xl font-semibold mb-1">Login to your account</h1>
       <h2 className="text-zinc-500 mb-5">
         Dont have an account?{" "}
         <Link to="/register" className="text-black underline">

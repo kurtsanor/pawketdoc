@@ -1,5 +1,3 @@
-import { Divider } from "@/shared/components/divider";
-import GoogleButton from "../components/google-button";
 import { LoginHeader } from "../components/login-header";
 import { LoginForm } from "../components/login-form";
 
@@ -11,8 +9,6 @@ export const LoginPage = () => {
   return (
     <div className="flex flex-col justify-center">
       <LoginHeader />
-      <GoogleButton />
-      <Divider />
       <LoginForm />
     </div>
   );

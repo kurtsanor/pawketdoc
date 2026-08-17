@@ -26,21 +26,41 @@ export const RegisterForm = () => {
   return (
     <>
       <div className="mb-4">
-        <label className="block font-medium mb-1">Join as a...</label>
+        <label className="block font-medium mb-1">Account Type</label>
         <select
-          className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+          className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
           value={role}
           onChange={(e) =>
             setRole(e.target.value as (typeof ROLE_OPTIONS)[number]["value"])
           }
         >
-          <option value="">Select a role</option>
+          <option value="">Select account</option>
           {ROLE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
         </select>
+      </div>
+
+      {/* Common Fields */}
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block font-medium mb-1">First Name</label>
+          <input
+            type="text"
+            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+            placeholder="John"
+          />
+        </div>
+        <div>
+          <label className="block font-medium mb-1">Last Name</label>
+          <input
+            type="text"
+            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+            placeholder="Doe"
+          />
+        </div>
       </div>
 
       {/* Location Selection */}
@@ -58,7 +78,7 @@ export const RegisterForm = () => {
         <div className="relative">
           <input
             type="text"
-            className="w-full border border-neutral-200 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+            className="w-full border border-neutral-200 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             placeholder="Search city or municipality"
             value={isLocationDropdownOpen ? locationQuery : location}
             onFocus={() => {
@@ -111,37 +131,17 @@ export const RegisterForm = () => {
         )}
       </div>
 
-      {/* Common Fields */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block font-medium mb-1">First Name</label>
-          <input
-            type="text"
-            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
-            placeholder="John"
-          />
-        </div>
-        <div>
-          <label className="block font-medium mb-1">Last Name</label>
-          <input
-            type="text"
-            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
-            placeholder="Doe"
-          />
-        </div>
-      </div>
-
       <label className="block font-medium mb-1">Email</label>
       <input
         type="email"
-        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
         placeholder="you@example.com"
       />
 
       <label className="block font-medium mb-1">Password</label>
       <input
         type="password"
-        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
         placeholder="••••••••"
       />
 
@@ -174,14 +174,6 @@ export const RegisterForm = () => {
             accept=".jpg,.jpeg,.png,.pdf"
             className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
           />
-
-          <div className="bg-warm-amber-50 border border-warm-amber rounded-md p-3 mb-4">
-            <p className="text-sm text-warm-amber">
-              Your account will be reviewed by an administrator before
-              activation. An email will be sent to you once your account is
-              approved.
-            </p>
-          </div>
         </div>
       )}
 
@@ -201,14 +193,6 @@ export const RegisterForm = () => {
             accept=".jpg,.jpeg,.png,.pdf"
             className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
           />
-
-          <div className="bg-warm-amber-50 border border-warm-amber rounded-md p-3 mb-4">
-            <p className="text-sm text-warm-amber">
-              Your account will be reviewed by an administrator before
-              activation. An email will be sent to you once your account is
-              approved.
-            </p>
-          </div>
         </div>
       )}
 

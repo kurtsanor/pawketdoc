@@ -7,6 +7,6 @@ const router = Router();
 // Automatically inject dependencies into the UserController using tsyringe
 const userController = container.resolve(UserController);
 
-router.post("/", userController.create);
+// router.post("/", userController.create);
 
 export default router;

@@ -21,6 +21,4 @@ export type RegisterDto =
       role: "LGU";
     });
 
-export type RegisterResponse = {
-  user: BaseUser | VetUser | LguUser;
-};
+export type RegisterResponse = BaseUser | VetUser | LguUser;

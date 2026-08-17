@@ -16,7 +16,9 @@ export class AuthController {
     const payload: RegisterDto = req.body;
     try {
       const response = await this.authService.register(payload);
-      res.json({ message: "User registered successfully", data: response });
+      res
+        .status(201)
+        .json({ message: "User registered successfully", data: response });
     } catch (error) {
       next(error);
     }

@@ -15,7 +15,7 @@ export const LoginForm = () => {
       <h1>Password</h1>
       <input
         type="password"
-        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
         placeholder="••••••••"
       />
 
