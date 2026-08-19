@@ -89,4 +89,13 @@ export class UserService {
 
     return createdUser;
   }
+
+  /**
+   * Finds a user by their email address.
+   * @param email the email address of the user to find
+   * @returns the user document if found, otherwise null
+   */
+  async findByEmail(email: string) {
+    return await UserModel.findOne({ email });
+  }
 }
