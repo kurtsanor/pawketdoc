@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import {
-  IconX,
   IconUpload,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
+  IconArrowLeft,
 } from "@tabler/icons-react";
 
 interface PetFormModalProps {
@@ -168,29 +168,38 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative z-10 w-full max-w-xl rounded-md bg-white shadow-xl max-h-[90vh] overflow-auto animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-auto"
+      onClick={onClose}
+    >
+      {/* Modal Container */}
+      <div
+        className="relative z-10 w-full max-w-xl rounded-md bg-white p-4 shadow-2xl max-h-[90vh] overflow-auto animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)] flex flex-col gap-5"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-4">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold">Add New Pet</h2>
-          </div>
+        <div className="relative flex flex-col items-center text-center pt-1">
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+            className="absolute left-0 top-0 text-zinc-600 hover:text-zinc-900 rounded-lg p-1 transition-colors"
+            aria-label="Go back"
           >
-            <IconX size={18} />
+            <IconArrowLeft size={20} />
           </button>
+
+          <h3 className="font-semibold text-zinc-900 text-lg sm:text-2xl">
+            Add New Pet
+          </h3>
+          <p className="text-sm sm:text-base text-zinc-500 max-w-sm mt-1">
+            Enter your pet's details below to create their new record.
+          </p>
         </div>
 
-        {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-6 py-5">
+        {/* Modal Body / Form */}
+        <form onSubmit={handleSubmit} className="flex flex-col">
           {/* Photo Upload */}
-          <div className="flex flex-col items-center gap-3">
+          <div className="mb-4 flex flex-col items-center gap-3">
             <div
               onClick={() => fileInputRef.current?.click()}
               className="flex h-30 w-30 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-neutral-300 bg-zinc-50 transition-colors hover:border-accent"
@@ -221,175 +230,180 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
           </div>
 
           {/* Name */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Pet Name <span className="text-red-400">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Mikado"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-            />
-          </div>
+          <label className="mb-1 block text-sm font-semibold">
+            Pet Name <span className="text-red-400">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            placeholder="e.g. Mikado"
+            className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+          />
 
           {/* Species */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Species <span className="text-red-400">*</span>
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              {(["dog", "cat"] as Species[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSpecies(s)}
-                  className={`rounded-md border px-4 py-2 font-medium capitalize transition-colors ${
+          <label className="mb-1 block text-sm font-semibold">
+            Species <span className="text-red-400">*</span>
+          </label>
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {(["dog", "cat"] as Species[]).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSpecies(s)}
+                className={`flex items-center justify-between rounded-md border px-4 py-2 font-medium capitalize transition-all focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 ${
+                  species === s
+                    ? "border-accent bg-accent/[0.03] text-zinc-900 font-semibold"
+                    : "border-neutral-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300"
+                }`}
+              >
+                <span>{s.charAt(0).toUpperCase() + s.slice(1)}</span>
+                <span
+                  className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
                     species === s
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-neutral-300 text-zinc-600 hover:bg-zinc-50"
+                      ? "bg-accent scale-100"
+                      : "bg-transparent scale-0"
                   }`}
-                >
-                  {s === "dog" ? "🐶" : "🐱"}{" "}
-                  {s.charAt(0).toUpperCase() + s.slice(1)}
-                </button>
-              ))}
-            </div>
+                />
+              </button>
+            ))}
           </div>
 
           {/* Breed */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Breed <span className="text-red-400">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. British Shorthair"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:ring-2 focus:ring-accent"
-            />
-          </div>
+          <label className="mb-1 block text-sm font-semibold">
+            Breed <span className="text-red-400">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            placeholder="e.g. British Shorthair"
+            className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+          />
 
-          {/* Date of Birth (Mantine-style dropdown calendar) */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Date of Birth <span className="text-red-400">*</span>
-            </label>
+          {/* Date of Birth */}
+          <label className="mb-1 block text-sm font-semibold">
+            Date of Birth <span className="text-red-400">*</span>
+          </label>
+          <div className="relative mb-4">
+            <button
+              type="button"
+              ref={inputRef}
+              onClick={() => setShowCalendar((s) => !s)}
+              className="flex w-full items-center justify-between border border-neutral-200 rounded-md py-2 px-4 bg-white text-left focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 hover:bg-zinc-50"
+            >
+              <span className={dob ? "text-zinc-900" : "text-zinc-400"}>
+                {dob ? formatDisplayDate(dob) : "Select date"}
+              </span>
+              <IconChevronDown size={16} className="text-zinc-400" />
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                ref={inputRef}
-                onClick={() => setShowCalendar((s) => !s)}
-                className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left outline-none transition hover:bg-zinc-50 focus:border-accent focus:ring-1 focus:ring-accent"
+            {showCalendar && (
+              <div
+                ref={calendarRef}
+                className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-200 bg-white p-3 shadow-lg"
               >
-                <span className={dob ? "text-zinc-900" : "text-zinc-400"}>
-                  {dob ? formatDisplayDate(dob) : "Select date"}
-                </span>
-                <IconChevronDown size={16} className="text-zinc-400" />
-              </button>
+                <div className="mb-2 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={goPrevMonth}
+                    className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
+                  >
+                    <IconChevronLeft size={18} />
+                  </button>
 
-              {showCalendar && (
-                <div
-                  ref={calendarRef}
-                  className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-200 bg-white p-3 shadow-lg"
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={goPrevMonth}
-                      className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-                    >
-                      <IconChevronLeft size={18} />
-                    </button>
-
-                    <div className="text-sm font-semibold text-zinc-800">
-                      {MONTHS[calendarMonth]} {calendarYear}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={goNextMonth}
-                      className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-                    >
-                      <IconChevronRight size={18} />
-                    </button>
+                  <div className="text-sm font-semibold text-zinc-800">
+                    {MONTHS[calendarMonth]} {calendarYear}
                   </div>
 
-                  <div className="mb-1 grid grid-cols-7 gap-1">
-                    {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                      <div
-                        key={d}
-                        className="flex h-9 w-9 items-center justify-center text-xs font-medium text-zinc-400"
-                      >
-                        {d}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-7 gap-1">
-                    {renderCalendarDays()}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={goNextMonth}
+                    className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
+                  >
+                    <IconChevronRight size={18} />
+                  </button>
                 </div>
-              )}
-            </div>
+
+                <div className="mb-1 grid grid-cols-7 gap-1">
+                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                    <div
+                      key={d}
+                      className="flex h-9 w-9 items-center justify-center text-xs font-medium text-zinc-400"
+                    >
+                      {d}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-7 gap-1">
+                  {renderCalendarDays()}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Gender */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Sex <span className="text-red-400">*</span>
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              {(["male", "female"] as Gender[]).map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGender(g)}
-                  className={`rounded-md border px-4 py-2 font-medium capitalize transition-colors ${
+          <label className="mb-1 block text-sm font-semibold">
+            Sex <span className="text-red-400">*</span>
+          </label>
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {(["male", "female"] as Gender[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGender(g)}
+                className={`flex items-center justify-between rounded-md border px-4 py-2 font-medium capitalize transition-all focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 ${
+                  gender === g
+                    ? "border-accent bg-accent/[0.03] text-zinc-900 font-semibold"
+                    : "border-neutral-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300"
+                }`}
+              >
+                <span>{g.charAt(0).toUpperCase() + g.slice(1)}</span>
+                <span
+                  className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
                     gender === g
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-neutral-300 text-zinc-600 hover:bg-zinc-50"
+                      ? "bg-accent scale-100"
+                      : "bg-transparent scale-0"
                   }`}
-                >
-                  {g.charAt(0).toUpperCase() + g.slice(1)}
-                </button>
-              ))}
-            </div>
+                />
+              </button>
+            ))}
           </div>
 
           {/* Neutered / Spayed */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Neutered / Spayed
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              {[true, false].map((val) => (
-                <button
-                  key={String(val)}
-                  type="button"
-                  onClick={() => setIsNeutered(val)}
-                  className={`rounded-md border px-4 py-2 font-medium transition-colors ${
+          <label className="mb-1 block text-sm font-semibold">
+            Neutered / Spayed
+          </label>
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {[true, false].map((val) => (
+              <button
+                key={String(val)}
+                type="button"
+                onClick={() => setIsNeutered(val)}
+                className={`flex items-center justify-between rounded-md border px-4 py-2 font-medium transition-all focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 ${
+                  isNeutered === val
+                    ? "border-accent bg-accent/[0.03] text-zinc-900 font-semibold"
+                    : "border-neutral-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300"
+                }`}
+              >
+                <span>{val ? "Yes" : "No"}</span>
+                <span
+                  className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
                     isNeutered === val
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-neutral-300 text-zinc-600 hover:bg-zinc-50"
+                      ? "bg-accent scale-100"
+                      : "bg-transparent scale-0"
                   }`}
-                >
-                  {val ? "Yes" : "No"}
-                </button>
-              ))}
-            </div>
+                />
+              </button>
+            ))}
           </div>
 
           {/* Biography */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">Biography</label>
-            <textarea
-              rows={3}
-              placeholder="A short description about your pet..."
-              className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-            />
-          </div>
+          <label className="mb-1 block text-sm font-semibold">Biography</label>
+          <textarea
+            rows={3}
+            placeholder="A short description about your pet..."
+            className="w-full resize-none border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+          />
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-2">
