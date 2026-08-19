@@ -13,7 +13,11 @@ export class AuthController {
    * @throws an error if the registration fails
    */
   register = async (req: Request, res: Response, next: NextFunction) => {
-    const payload: RegisterDto = req.body;
+    const filesArray = req.files as Express.Multer.File[] | undefined;
+    const payload: RegisterDto = {
+      ...req.body,
+      files: filesArray ? filesArray.map((file) => file.buffer) : [],
+    };
     try {
       const response = await this.authService.register(payload);
       res

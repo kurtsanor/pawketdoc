@@ -61,28 +61,12 @@ interface GrantAccessProps {
 }
 
 const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
-  const [isRendered, setIsRendered] = useState(isOpen);
-  const [isClosing, setIsClosing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [accessList, setAccessList] =
     useState<VetOption[]>(INITIAL_ACCESS_VETS);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsRendered(true);
-      setIsClosing(false);
-    } else if (isRendered) {
-      setIsClosing(true);
-      const timer = setTimeout(() => {
-        setIsRendered(false);
-        setIsClosing(false);
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -99,10 +83,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
   }, []);
 
   const handleClose = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-    }, 150);
+    onClose();
   };
 
   const handleAddVet = (vet: VetOption) => {
@@ -128,7 +109,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
         vet.clinic.toLowerCase().includes(searchQuery.toLowerCase())),
   );
 
-  if (!isRendered) return null;
+  if (!isOpen) return null;
 
   return (
     <div
@@ -136,11 +117,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
       onClick={handleClose}
     >
       <div
-        className={`bg-white rounded-md shadow-2xl w-full max-w-lg overflow-hidden p-4 flex flex-col gap-5 ${
-          isClosing
-            ? "animate-[modalSlideUp_0.15s_cubic-bezier(0.4,0,1,1)_forwards]"
-            : "animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"
-        }`}
+        className={`bg-white rounded-md shadow-2xl w-full max-w-lg overflow-hidden p-4 flex flex-col gap-5 animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

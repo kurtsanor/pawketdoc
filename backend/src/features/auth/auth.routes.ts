@@ -1,8 +1,12 @@
 import { Router } from "express";
 import { AuthController } from "./auth.controller.js";
 import { container } from "tsyringe";
-import { validateRequest } from "../../middleware/validate.middleware.js";
+import {
+  validateMultipartRequest,
+  validateRequest,
+} from "../../middleware/validate.middleware.js";
 import { registerSchema } from "./auth.schema.js";
+import upload from "../../config/multer.js";
 
 const router = Router();
 
@@ -12,7 +16,8 @@ const authController = container.resolve(AuthController);
 // Register endpoint
 router.post(
   "/register",
-  validateRequest(registerSchema),
+  upload.array("files"), // Handle file uploads for registration
+  validateMultipartRequest(registerSchema),
   authController.register,
 );
 

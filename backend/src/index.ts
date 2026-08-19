@@ -1,3 +1,4 @@
+import "dotenv/config";
 import app from "./app.js"; // Note the explicit .js extension required by NodeNext
 import connectToDatabase from "./config/database.js";
 

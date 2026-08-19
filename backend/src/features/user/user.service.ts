@@ -1,13 +1,21 @@
 import { inject, injectable } from "tsyringe";
-import { LguModel, OwnerModel, UserModel, VetModel } from "./user.model.js";
+import {
+  LguModel,
+  OwnerModel,
+  RegistrationAttachmentModel,
+  UserModel,
+  VetModel,
+} from "./user.model.js";
 import { CreateUserDto } from "./user.types.js";
 import { RegisterResponse } from "../auth/auth.types.js";
 import { PasswordService } from "../../lib/password.service.js";
+import { UploadService } from "../../lib/upload.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserService {
   constructor(
     @inject(PasswordService) private passwordService: PasswordService,
+    @inject(UploadService) private uploadService: UploadService,
   ) {}
 
   /**
@@ -33,30 +41,52 @@ export class UserService {
     const { password } = payload;
     const hashedPassword = await this.passwordService.hashPassword(password);
 
+    let createdUser;
+
     switch (payload.role) {
       case "VETERINARIAN":
-        return await VetModel.create({
-          ...payload,
+        const { files: vetFiles, ...vetData } = payload;
+        createdUser = await VetModel.create({
+          ...vetData,
           password: hashedPassword,
           enabled: false,
         });
+        break;
 
       case "LGU":
-        return await LguModel.create({
-          ...payload,
+        const { files: lguFiles, ...lguData } = payload;
+        createdUser = await LguModel.create({
+          ...lguData,
           password: hashedPassword,
           enabled: false,
         });
+        break;
 
       case "OWNER":
-        return await OwnerModel.create({
+        createdUser = await OwnerModel.create({
           enabled: true,
           ...payload,
           password: hashedPassword,
         });
+        break;
 
       default:
         throw new Error("Invalid role");
     }
+
+    if (payload.role !== "OWNER") {
+      const absoluteBuffer = Buffer.from(payload.files[0]!);
+      const uploadResult = await this.uploadService.uploadFile(absoluteBuffer);
+
+      // Save the uploaded file information to the user document
+      await RegistrationAttachmentModel.create({
+        userId: createdUser._id,
+        fileName: uploadResult.original_filename,
+        fileUrl: uploadResult.secure_url,
+        fileType: uploadResult.format,
+      });
+    }
+
+    return createdUser;
   }
 }

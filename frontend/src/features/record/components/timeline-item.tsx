@@ -30,6 +30,7 @@ type VerificationStatus = "verified" | "unverified";
 
 export interface HealthRecord {
   id: string;
+  title: string;
   recordType: RecordType;
   description: string;
   dateRecorded: string;
@@ -124,15 +125,12 @@ export const TimelineItem = ({
           {/* Record Type — plain bold header */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className={`${config.color}`}>{config.icon}</span>
-              <h3 className={`font-bold text-base ${config.color}`}>
-                {config.label}
-              </h3>
-              {record.category && (
-                <span className="text-xs text-zinc-400">
-                  · {record.category}
-                </span>
-              )}
+              {/* <span className={`${config.color}`}>{config.icon}</span> */}
+              <h3 className={`font-semibold text-lg`}>{record.title}</h3>
+
+              <span className="text-sm text-zinc-400 first-letter:uppercase">
+                {record.recordType}
+              </span>
             </div>
 
             {/* Verified badge */}

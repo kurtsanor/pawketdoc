@@ -16,4 +16,19 @@ app.get("/health", (req, res) => {
 app.use("/auth", authRoutes);
 app.use("/users", userRoutes);
 
+// Global error handler
+app.use(
+  (
+    err: any,
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    console.error(err.stack); // Logs error details for debugging.
+    const statusCode = err.status || 500; // Sets status code (default: 500 Internal Server Error).
+    const message = err.message || "Internal Server Error"; // Sets a generic error message.
+    res.status(statusCode).json({ message: message }); // Sends the error response to the client.
+  },
+);
+
 export default app;

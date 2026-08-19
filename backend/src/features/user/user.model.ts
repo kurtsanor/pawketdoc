@@ -1,5 +1,10 @@
 import mongoose, { Schema } from "mongoose";
-import { BaseUser, LguUser, VetUser } from "./user.types.js";
+import {
+  BaseUser,
+  LguUser,
+  RegistrationAttachment,
+  VetUser,
+} from "./user.types.js";
 
 /**
  * BaseUserSchema defines the structure of the base user document in MongoDB.
@@ -52,3 +57,24 @@ export const LguModel = UserModel.discriminator<LguUser>(
     isVerified: { type: Boolean, default: false }, // Field to track if the LGU is verified
   }),
 );
+
+/**
+ * A schema for the RegistrationAttachment model.
+ */
+const registrationAttachmentSchema = new Schema<RegistrationAttachment>({
+  userId: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+    index: true,
+  },
+  fileName: { type: String, required: true, trim: true },
+  fileUrl: { type: String, required: true },
+  fileType: { type: String, required: true },
+});
+
+export const RegistrationAttachmentModel =
+  mongoose.model<RegistrationAttachment>(
+    "RegistrationAttachment",
+    registrationAttachmentSchema,
+  );

@@ -1,4 +1,4 @@
-import { Document } from "mongoose";
+import { Document, Schema, Types } from "mongoose";
 
 export type BaseUser = Document & {
   email: string;
@@ -38,10 +38,19 @@ export type CreateUserDto =
       role: "VETERINARIAN";
       clinicName: string;
       veterinaryLicenseNumber: string;
+      files: Buffer[];
     })
   | (BaseCreateUserDto & {
       role: "ADMIN";
     })
   | (BaseCreateUserDto & {
       role: "LGU";
+      files: Buffer[];
     });
+
+export interface RegistrationAttachment extends Document {
+  userId: Types.ObjectId;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+}

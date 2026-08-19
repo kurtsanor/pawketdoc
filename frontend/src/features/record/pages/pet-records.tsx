@@ -6,6 +6,7 @@ import { TimelineItem, type HealthRecord } from "../components/timeline-item";
 const records: HealthRecord[] = [
   {
     id: "1",
+    title: "Upper respiratory infection",
     recordType: "diagnosis",
     description:
       "Mild upper respiratory infection. Prescribed antibiotics for 7 days.",
@@ -16,6 +17,7 @@ const records: HealthRecord[] = [
   },
   {
     id: "2",
+    title: "Medication prescription",
     recordType: "medication",
     description: "Amoxicillin 50mg — twice daily for 7 days.",
     dateRecorded: "2025-03-10",
@@ -24,6 +26,7 @@ const records: HealthRecord[] = [
   },
   {
     id: "3",
+    title: "Small observation",
     recordType: "observation",
     description:
       "Noticed sneezing and mild lethargy. No fever detected at home.",
@@ -34,6 +37,7 @@ const records: HealthRecord[] = [
   },
   {
     id: "4",
+    title: "Wound treatment",
     recordType: "treatment",
     description:
       "Post-neuter wound check. Healing well, no signs of infection.",
@@ -44,6 +48,7 @@ const records: HealthRecord[] = [
   },
   {
     id: "5",
+    title: "Short note",
     recordType: "note",
     description:
       "Mikado tends to be anxious during vet visits. Recommend gentle handling.",

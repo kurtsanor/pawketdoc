@@ -16,9 +16,11 @@ export type RegisterDto =
       role: "VETERINARIAN";
       clinicName: string;
       veterinaryLicenseNumber: string;
+      files: Buffer[];
     })
   | (BaseRegisterDto & {
       role: "LGU";
+      files: Buffer[];
     });
 
 export type RegisterResponse = BaseUser | VetUser | LguUser;

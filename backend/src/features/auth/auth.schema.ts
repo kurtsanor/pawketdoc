@@ -1,14 +1,24 @@
 import z from "zod";
 
-/**
- * Schema for validating the registration payload based on the user's role.
- * It uses a discriminated union to differentiate between the different user roles (OWNER, VETERINARIAN, LGU).
- * Each role has its own specific validation requirements.
- */
-export const registerSchema = z.discriminatedUnion("role", [
+const MemoryFileSchema = z.object({
+  originalname: z.string({ error: "Filename is required" }),
+  mimetype: z
+    .string()
+    .refine(
+      (type) =>
+        ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(
+          type,
+        ),
+      { message: "Only PDF, JPEG, PNG, and WebP files are allowed" },
+    ),
+  size: z.number().max(5 * 1024 * 1024, "File size must not exceed 5MB"),
+  buffer: z.any(),
+});
+
+const registerBodySchema = z.discriminatedUnion("role", [
   z.object({
     role: z.literal("OWNER"),
-    email: z.email(),
+    email: z.string().email(),
     password: z.string().min(8),
     firstName: z.string(),
     lastName: z.string(),
@@ -16,7 +26,7 @@ export const registerSchema = z.discriminatedUnion("role", [
   }),
   z.object({
     role: z.literal("VETERINARIAN"),
-    email: z.email(),
+    email: z.string().email(),
     password: z.string().min(8),
     firstName: z.string(),
     lastName: z.string(),
@@ -26,10 +36,38 @@ export const registerSchema = z.discriminatedUnion("role", [
   }),
   z.object({
     role: z.literal("LGU"),
-    email: z.email(),
+    email: z.string().email(),
     password: z.string().min(8),
     firstName: z.string(),
     lastName: z.string(),
     location: z.string(),
   }),
 ]);
+
+// Combine the flat body schema with the files array using an intersection
+export const registerSchema = z
+  .object({
+    files: z.array(MemoryFileSchema).optional(),
+  })
+  .and(registerBodySchema) // Merges them so everything sits flat at the top level
+  .superRefine((data, ctx) => {
+    const userRole = data.role;
+    const uploadedFiles = data.files || [];
+
+    if (userRole === "VETERINARIAN" && uploadedFiles.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["files"],
+        message:
+          "Veterinarians must upload at least one registration proof document.",
+      });
+    }
+
+    if (userRole === "LGU" && uploadedFiles.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["files"],
+        message: "LGU accounts must upload an official authorization document.",
+      });
+    }
+  });
