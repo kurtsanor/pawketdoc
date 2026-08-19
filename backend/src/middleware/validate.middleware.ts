@@ -27,17 +27,17 @@ export const validateRequest =
  */
 export const validateMultipartRequest =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
-    // Merge your flat text fields (req.body) with your uploaded files array (req.files)
+    // Merge flat text fields (req.body) with uploaded files array (req.files)
     const combinedData = {
       ...req.body,
       files: req.files,
     };
 
-    // Validate the unified structure against your Zod intersection schema
+    // Validate the unified structure against the Zod intersection schema
     const result = schema.safeParse(combinedData);
 
     if (!result.success) {
-      // Use your framework's tree formatting for clear field errors
+      // Use tree formatting for clear field errors
       const treeErrors = z.treeifyError(result.error);
 
       return res.status(400).json({

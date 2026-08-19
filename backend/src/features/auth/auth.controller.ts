@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { AuthService } from "./auth.service.js";
-import { RegisterDto } from "./auth.types.js";
+import { LoginDto, RegisterDto } from "./auth.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class AuthController {
@@ -23,6 +23,29 @@ export class AuthController {
       res
         .status(201)
         .json({ message: "User registered successfully", data: response });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Logs in a user based on their email and password.
+   * @returns a message indicating successful login and the access token
+   * @throws an error if the login fails due to invalid credentials
+   */
+  login = async (req: Request, res: Response, next: NextFunction) => {
+    const payload: LoginDto = req.body;
+    try {
+      const response = await this.authService.login(payload);
+
+      res.cookie("accessToken", response.accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      });
+
+      res.json({ message: "User logged in successfully", data: response });
     } catch (error) {
       next(error);
     }

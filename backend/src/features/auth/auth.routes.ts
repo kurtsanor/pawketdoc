@@ -5,7 +5,7 @@ import {
   validateMultipartRequest,
   validateRequest,
 } from "../../middleware/validate.middleware.js";
-import { registerSchema } from "./auth.schema.js";
+import { loginSchema, registerSchema } from "./auth.schema.js";
 import upload from "../../config/multer.js";
 
 const router = Router();
@@ -20,5 +20,7 @@ router.post(
   validateMultipartRequest(registerSchema),
   authController.register,
 );
+
+router.post("/login", validateRequest(loginSchema), authController.login);
 
 export default router;
