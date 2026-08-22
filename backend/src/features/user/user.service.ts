@@ -1,12 +1,13 @@
 import { inject, injectable } from "tsyringe";
 import {
+  AdminModel,
   LguModel,
   OwnerModel,
   RegistrationAttachmentModel,
   UserModel,
   VetModel,
 } from "./user.model.js";
-import { CreateUserDto } from "./user.types.js";
+import { CreateAdminDto, CreateUserDto } from "./user.types.js";
 import { RegisterResponse } from "../auth/auth.types.js";
 import { PasswordService } from "../../lib/password.service.js";
 import { UploadService } from "../../lib/upload.service.js";
@@ -97,5 +98,59 @@ export class UserService {
    */
   async findByEmail(email: string) {
     return await UserModel.findOne({ email });
+  }
+
+  /**
+   * Sets the verification status of a veterinarian to true
+   * @param userId the id of the veterinarian
+   * @returns the updated model of the vet
+   */
+  async verify(userId: string) {
+    return await VetModel.findOneAndUpdate(
+      { _id: userId },
+      { isVerified: true },
+    );
+  }
+
+  /**
+   * Updates the "enabled" status of the user to true
+   * @param userId the id of the user
+   * @returns the updated user model
+   */
+  async enable(userId: string) {
+    return await UserModel.findByIdAndUpdate(
+      { _id: userId },
+      { enabled: true },
+    );
+  }
+
+  /**
+   * Finds all the unverified veterinarians
+   * @returns a list of unverified veterinarians
+   */
+  async findAllUnverified() {
+    return await VetModel.find({ isVerified: true }).select("-password");
+  }
+
+  /**
+   * Initializes an admin account
+   * @returns the created admin model
+   */
+  async initAdminAccount(payload: CreateAdminDto) {
+    /**
+     * Retrieve the password from the payload
+     * then hash it before user creation
+     */
+    const { password } = payload;
+    const hashedPassword = await this.passwordService.hashPassword(password);
+
+    return await AdminModel.create({
+      email: payload.email,
+      password: hashedPassword,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      location: payload.location,
+      enabled: true,
+    });
   }
 }

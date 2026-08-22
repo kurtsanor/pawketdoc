@@ -22,6 +22,8 @@ export type LguUser = Document &
     isVerified: boolean;
   };
 
+export type AdminUser = Document & BaseUser;
+
 type BaseCreateUserDto = {
   email: string;
   password: string;
@@ -54,3 +56,7 @@ export interface RegistrationAttachment extends Document {
   fileUrl: string;
   fileType: string;
 }
+
+export type Roles = "VETERINARIAN" | "LGU" | "ADMIN" | "OWNER";
+
+export type CreateAdminDto = BaseCreateUserDto;

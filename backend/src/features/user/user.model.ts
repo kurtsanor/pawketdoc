@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import {
+  AdminUser,
   BaseUser,
   LguUser,
   RegistrationAttachment,
@@ -56,6 +57,14 @@ export const LguModel = UserModel.discriminator<LguUser>(
   new Schema({
     isVerified: { type: Boolean, default: false }, // Field to track if the LGU is verified
   }),
+);
+
+/**
+ * A subclass of the BaseUser model for the "Admin" role
+ */
+export const AdminModel = UserModel.discriminator<AdminUser>(
+  "ADMIN",
+  new Schema(),
 );
 
 /**

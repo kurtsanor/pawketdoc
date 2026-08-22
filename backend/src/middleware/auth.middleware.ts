@@ -1,14 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { container } from "tsyringe";
 import { TokenService } from "../lib/token.service.js";
+import { Roles } from "../features/user/user.types.js";
 
 declare global {
   namespace Express {
     interface Request {
       user?: {
         userId: string;
-        role: string;
+        role: Roles;
         iat: number;
         exp: number;
       };

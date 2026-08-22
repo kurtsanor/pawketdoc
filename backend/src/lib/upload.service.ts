@@ -38,6 +38,11 @@ export class UploadService {
     });
   }
 
+  /**
+   * Deletes the image/file from cloudinary by its public ID.
+   * @param publicId the public ID of the file/image
+   * @returns void
+   */
   async deleteImageByPublicId(publicId: string): Promise<void> {
     return await cloudinary.uploader.destroy(publicId);
   }
