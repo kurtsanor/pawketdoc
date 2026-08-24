@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 /**
  * The login form component that allows users to enter their email and password to log in.
  * @returns The login form component.
@@ -27,9 +29,12 @@ export const LoginForm = () => {
         <span className="ml-2 text-sm text-zinc-600">Remember me</span>
       </label>
 
-      <button className="mt-4 w-full rounded-md bg-accent py-2 px-4 text-white hover:bg-accent-hover transition">
+      <Link
+        to="/dashboard"
+        className="mt-4 w-full rounded-md bg-accent py-2 px-4 text-center text-white hover:bg-accent-hover transition"
+      >
         Login
-      </button>
+      </Link>
     </>
   );
 };

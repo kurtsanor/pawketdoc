@@ -1,19 +1,39 @@
+import { useState } from "react";
 import {
   IconAt,
   IconBuildingHospital,
   IconCheck,
   IconDownload,
-  IconFileDescription,
   IconId,
   IconMapPin,
-  IconNotes,
   IconUser,
   IconX,
   IconZoomIn,
   IconZoomOut,
 } from "@tabler/icons-react";
+import { Document, Page, pdfjs } from "react-pdf";
+import { DetailRow } from "../components/detail-row";
 
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url,
+).toString();
+
+/**
+ * VerificationDetailPage component displays the full details of a pending account verification.
+ * @returns the rendered VerificationDetailPage component.
+ */
 export const VerificationDetailPage = () => {
+  const [scale, setScale] = useState(0.74);
+
+  const zoomIn = () => {
+    setScale((current) => Math.min(current + 0.1, 2));
+  };
+
+  const zoomOut = () => {
+    setScale((current) => Math.max(current - 0.1, 0.1));
+  };
+
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-4">
@@ -45,7 +65,7 @@ export const VerificationDetailPage = () => {
 
             {/* Application details */}
             <div className="p-4">
-              <div className="mb-4 flex items-center gap-2">
+              <div className="mb-3 flex items-center gap-2">
                 <h2 className="font-bold text-zinc-900">Application Details</h2>
               </div>
 
@@ -135,7 +155,7 @@ export const VerificationDetailPage = () => {
           </aside>
 
           {/* Right panel */}
-          <main className="flex min-h-[680px] flex-col bg-neutral-50">
+          <main className="flex min-h-170 flex-col bg-neutral-50">
             {/* Document header */}
             <header className="flex items-center justify-between gap-4 border-b border-neutral-100 bg-white px-4 py-3">
               <div className="min-w-0">
@@ -159,65 +179,18 @@ export const VerificationDetailPage = () => {
 
             {/* Document viewer */}
             <div className="flex flex-1 items-center justify-center overflow-hidden p-5">
-              <div className="relative h-full max-h-[610px] w-full max-w-[430px] overflow-hidden rounded-sm bg-white shadow-sm ring-1 ring-neutral-200">
-                <div className="h-full overflow-hidden p-10 text-zinc-900">
-                  <div className="border-b border-neutral-400 pb-2">
-                    <p className="text-lg font-semibold">Veterinary License</p>
-
-                    <p className="text-xs text-zinc-500">
-                      Professional Regulation Commission
-                    </p>
-                  </div>
-
-                  <div className="mt-8 space-y-4 text-xs leading-5 text-zinc-700">
-                    <div className="flex justify-between">
-                      <div>
-                        <p className="font-medium text-zinc-900">
-                          Juan Dela Cruz
-                        </p>
-
-                        <p className="text-zinc-500">Veterinarian</p>
-                      </div>
-
-                      <div className="text-right">
-                        <p>License No.</p>
-                        <p className="font-medium text-zinc-900">PRC-1234567</p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-zinc-500">Clinic</p>
-                      <p className="font-medium text-zinc-900">
-                        Happy Paws Veterinary Clinic
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-zinc-500">Location</p>
-                      <p className="font-medium text-zinc-900">Quezon City</p>
-                    </div>
-
-                    <div className="pt-4">
-                      <p className="font-medium text-zinc-900">
-                        Professional License
-                      </p>
-
-                      <p className="mt-2">
-                        This document certifies that the individual identified
-                        above is registered as a veterinary professional.
-                      </p>
-                    </div>
-
-                    <div className="pt-8">
-                      <p className="font-medium text-zinc-900">
-                        Verification Required
-                      </p>
-
-                      <p className="text-zinc-500">
-                        Review the submitted information and document before
-                        approving this application.
-                      </p>
-                    </div>
+              <div className="relative h-full max-h-152.5 w-full max-w-107.5 overflow-hidden rounded-sm bg-white shadow-sm ring-1 ring-neutral-200">
+                {/* PDF scroll area */}
+                <div className="h-full w-full overflow-auto">
+                  <div className="flex min-h-full w-max min-w-full justify-center p-4">
+                    <Document file="https://pdfobject.com/pdf/sample.pdf">
+                      <Page
+                        pageNumber={1}
+                        scale={scale}
+                        renderTextLayer={false}
+                        renderAnnotationLayer={false}
+                      />
+                    </Document>
                   </div>
                 </div>
 
@@ -225,19 +198,23 @@ export const VerificationDetailPage = () => {
                 <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border border-neutral-200 bg-white p-1 shadow-sm">
                   <button
                     type="button"
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-neutral-100 hover:text-zinc-900"
+                    onClick={zoomOut}
+                    disabled={scale <= 0.1}
+                    className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-neutral-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Zoom out"
                   >
                     <IconZoomOut size={16} />
                   </button>
 
-                  <span className="px-2 text-xs font-medium text-zinc-500">
-                    74%
+                  <span className="min-w-12 px-2 text-center text-xs font-medium text-zinc-500">
+                    {Math.round(scale * 100)}%
                   </span>
 
                   <button
                     type="button"
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-neutral-100 hover:text-zinc-900"
+                    onClick={zoomIn}
+                    disabled={scale >= 2}
+                    className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-neutral-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Zoom in"
                   >
                     <IconZoomIn size={16} />
@@ -248,28 +225,6 @@ export const VerificationDetailPage = () => {
           </main>
         </div>
       </div>
-    </div>
-  );
-};
-
-interface DetailRowProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}
-
-const DetailRow = ({ icon, label, value }: DetailRowProps) => {
-  return (
-    <div className="grid grid-cols-[130px_1fr] items-center gap-3">
-      <div className="flex min-w-0 items-center gap-2 text-zinc-400">
-        <span className="shrink-0">{icon}</span>
-
-        <span className="truncate text-sm">{label}</span>
-      </div>
-
-      <p className="truncate text-right text-sm font-semibold text-zinc-900">
-        {value}
-      </p>
     </div>
   );
 };
