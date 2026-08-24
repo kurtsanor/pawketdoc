@@ -13,8 +13,12 @@ import { PetAppointmentsPage } from "./features/appointment";
 import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
 
-import { AdminVerificationPage } from "./features/administration";
-import { UserManagementPage } from "./features/administration/pages/user-management";
+import {
+  AdminVerificationPage,
+  UserManagementPage,
+  VerificationDetailPage,
+} from "./features/administration";
+
 import { SharedWithMePage } from "./features/sharing";
 import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
 
@@ -96,8 +100,18 @@ const router = createBrowserRouter([
       },
       {
         path: "verifications",
-        element: <AdminVerificationPage />,
         handle: { breadcrumb: "Verifications" },
+        children: [
+          {
+            index: true,
+            element: <AdminVerificationPage />,
+          },
+          {
+            path: ":verificationId",
+            element: <VerificationDetailPage />,
+            handle: { breadcrumb: "Verification Detail" },
+          },
+        ],
       },
       {
         path: "users",

@@ -10,9 +10,9 @@ interface HeaderProps {
  */
 export const Header = ({ title, subtitle }: HeaderProps) => {
   return (
-    <div>
+    <div className="text-center">
       <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="text-lg text-zinc-600">{subtitle}</p>
+      <p className="text-lg text-zinc-500">{subtitle}</p>
     </div>
   );
 };

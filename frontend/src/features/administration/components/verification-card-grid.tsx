@@ -1,97 +1,128 @@
 import {
-  IconStethoscope,
-  IconBuilding,
-  IconAlertCircle,
-  IconMail,
-  IconCalendar,
+  IconChevronRight,
   IconFileDescription,
-  IconThumbDown,
-  IconThumbUp,
+  IconUser,
 } from "@tabler/icons-react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import type { PendingAccount } from "../pages/admin-verification";
-import { formatDisplayDate } from "@/utils/dateFormatter";
+import { Link } from "react-router-dom";
 
 interface VerificationCardGridProps {
   account: PendingAccount;
-  onView: () => void;
 }
 
 /**
- * Card component that displays information about a pending account verification in a grid layout, including the account's name, email, role, organization or LGU office, submission date, and number of documents. It also provides buttons for approving or rejecting the account.
- * @param param0 the props for the VerificationCardGrid component, including the pending account details and a callback function for viewing the account.
+ * Card component that displays a pending account verification in a grid layout.
+ * @param param0 the props for the VerificationCardGrid component, including the pending account and a callback function for handling the view action.
  * @returns the rendered VerificationCardGrid component.
  */
 export const VerificationCardGrid = ({
   account,
-  onView,
 }: VerificationCardGridProps) => {
   const isVet = account.role === "vet";
+  const organizationName = isVet ? account.organization : account.lguOffice;
+
+  const documentCount = account.documents.length;
+
+  const handleCardKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+    }
+  };
+
+  const handleViewClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+  };
 
   return (
-    <div
-      className="flex flex-col border border-neutral-200 rounded-md overflow-hidden hover:shadow-sm hover:cursor-pointer"
-      onClick={onView}
+    <Link
+      to={"1"}
+      aria-label={`Review application from ${account.name}`}
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-md
+                 border border-neutral-200 bg-white hover:shadow-sm"
     >
-      {/* Top bar with role badge */}
-      <div
-        className={`flex items-center justify-between px-2 py-2 bg-off-white`}
-      >
-        <div className="flex items-center gap-0">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-700">
-            {isVet ? <IconStethoscope size={18} /> : <IconBuilding size={18} />}
+      <div className="p-4">
+        {/* Top row */}
+        <div className="grid grid-cols-[2fr_1fr] gap-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-saturated-accent text-accent">
+              {isVet ? (
+                <IconUser size={19} aria-hidden="true" />
+              ) : (
+                <IconUser size={19} aria-hidden="true" />
+              )}
+            </div>
+
+            <div>
+              <p className="text-xs text-zinc-500">{"Name"}</p>
+
+              <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
+                {account.name}
+              </h2>
+            </div>
           </div>
-          <span className={`text-xs font-semibold`}>
-            {isVet ? "Veterinarian" : "LGU Officer"}
+
+          <section>
+            <p className="text-xs text-zinc-500 line-clamp-1">Registered</p>
+
+            <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
+              {account.submittedOn}
+            </h2>
+          </section>
+
+          {/* Organization */}
+          <section>
+            <p className="text-xs text-zinc-500 line-clamp-1">Organization</p>
+
+            <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
+              {organizationName}
+            </h2>
+          </section>
+        </div>
+
+        {/* Document summary */}
+        <div className="mt-5 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs text-zinc-500">
+            <IconFileDescription size={15} aria-hidden="true" />
+
+            <span>
+              {documentCount} document
+              {documentCount === 1 ? "" : "s"} submitted
+            </span>
+          </div>
+
+          <span className="text-xs font-medium text-zinc-400">
+            Needs review
           </span>
         </div>
 
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-amber-700">
-          <IconAlertCircle size={14} />
-          Pending
-        </span>
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-col flex-1 p-4">
-        <h2 className="text-lg font-semibold">{account.name}</h2>
-        <p className="text-sm text-zinc-500">
-          {isVet ? account.organization : account.lguOffice}
-        </p>
-
-        <span className="mt-1 inline-flex items-center gap-1 text-sm text-zinc-400">
-          <IconMail size={14} />
-          {account.email}
-        </span>
-
-        <div className="mt-5 flex items-center gap-2 text-xs text-zinc-500">
-          <IconCalendar size={14} />
-          Submitted: {formatDisplayDate(account.submittedOn)}
-        </div>
-
-        <div className="mt-1 flex items-center gap-2 text-xs text-zinc-500">
-          <IconFileDescription size={14} />
-          {account.documents.length} document(s)
+        {/* Simple progress bar */}
+        <div
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100"
+          aria-hidden="true"
+        >
+          <div className="h-full w-1/3 rounded-full bg-accent" />
         </div>
       </div>
 
-      {/* Separator */}
-      <div className="mx-3 border-t border-neutral-200" />
-
-      {/* Actions */}
-      <div className="flex items-center justify-end gap-2 p-2">
+      {/* Action */}
+      <div className="flex items-center justify-end border-t border-neutral-100 px-4 py-3">
         <button
-          className="rounded-md p-1 text-red-800 transition-colors hover:bg-off-white"
-          title="Reject"
+          type="button"
+          onClick={handleViewClick}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1
+                     text-sm font-medium text-teal-700 transition-colors
+                     hover:bg-teal-50 hover:text-teal-800 focus:outline-none
+                     focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
         >
-          <IconThumbDown size={20} />
-        </button>
-        <button
-          className="rounded-md p-1 text-emerald-800 transition-colors hover:bg-off-white"
-          title="Approve"
-        >
-          <IconThumbUp size={20} />
+          Review
+          <IconChevronRight
+            size={16}
+            className="transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </button>
       </div>
-    </div>
+    </Link>
   );
 };

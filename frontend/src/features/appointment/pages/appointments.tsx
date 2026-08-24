@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import { IconFilter, IconPlus } from "@tabler/icons-react";
 import {
   Calendar,
   momentLocalizer,
@@ -10,6 +9,8 @@ import {
 } from "react-big-calendar";
 import { AppointmentModal } from "../components/modals/appointment-modal";
 import moment from "moment";
+import { Header } from "@/shared/components/header";
+import CalendarToolbar from "@/shared/components/calendar-toolbar";
 
 type AppointmentStatus = "upcoming" | "completed" | "cancelled";
 type AppointmentType = "checkup" | "vaccination" | "follow-up" | "consultation";
@@ -212,16 +213,12 @@ export const PetAppointmentsPage = () => {
 
   return (
     <div className="flex w-full max-w-5xl flex-col gap-5 p-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-zinc-900">Appointments</h1>
-          <p className="text-lg text-zinc-500">
-            Viewing appointments for{" "}
-            <span className="font-medium text-zinc-700">Mikado</span>
-          </p>
-        </div>
+      <Header
+        title="Appointments"
+        subtitle="Heres an overview of your upcoming events."
+      />
 
-        <div className="flex gap-2">
+      {/* <div className="flex gap-2">
           <button className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50">
             <IconFilter size={20} />
             Filter
@@ -233,8 +230,7 @@ export const PetAppointmentsPage = () => {
             <IconPlus size={20} />
             Add Reminder
           </button>
-        </div>
-      </div>
+        </div> */}
 
       <div className="min-h-150 w-full bg-white">
         <Calendar
@@ -250,6 +246,9 @@ export const PetAppointmentsPage = () => {
           }}
           startAccessor="start"
           endAccessor="end"
+          components={{
+            toolbar: CalendarToolbar,
+          }}
         />
       </div>
 

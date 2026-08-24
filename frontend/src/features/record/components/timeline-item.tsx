@@ -6,6 +6,7 @@ import {
   IconNotes,
   IconRosetteDiscountCheckFilled,
   IconPaperclip,
+  IconUser,
 } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 
@@ -26,6 +27,7 @@ type RecordType =
   | "medication"
   | "observation"
   | "note";
+
 type VerificationStatus = "verified" | "unverified";
 
 export interface HealthRecord {
@@ -53,38 +55,36 @@ const recordTypeConfig: Record<
     label: "Diagnosis",
     icon: <IconStethoscope size={15} />,
     color: "text-[#1971C2]",
-    dot: "bg-blue-500",
+    dot: "bg-[#315c72]",
   },
   treatment: {
     label: "Treatment",
     icon: <IconVaccine size={15} />,
     color: "text-[#6741D9]",
-    dot: "bg-purple-500",
+    dot: "bg-[#785447]",
   },
   medication: {
     label: "Medication",
     icon: <IconPill size={15} />,
     color: "text-[#F08C00]",
-    dot: "bg-orange-500",
+    dot: "bg-[#96702f]",
   },
   observation: {
     label: "Observation",
     icon: <IconNotes size={15} />,
     color: "text-zinc-500",
-    dot: "bg-zinc-400",
+    dot: "bg-[#61706f]",
   },
   note: {
     label: "Note",
     icon: <IconNotes size={15} />,
     color: "text-zinc-500",
-    dot: "bg-zinc-400",
+    dot: "bg-[#61706f]",
   },
 };
 
 /**
- * Renders a single item in the health records timeline.
- * @param param0 the props containing the health record and its configuration.
- * @returns the rendered timeline item component.
+ * Renders a single health record timeline item.
  */
 export const TimelineItem = ({
   record,
@@ -99,43 +99,52 @@ export const TimelineItem = ({
   return (
     <div key={record.id} className="flex gap-0">
       {/* Left — Date */}
-      <div className="w-24 shrink-0 flex flex-col items-end pt-5.5 pr-4">
-        <span className="text-xs font-medium text-zinc-500 text-right leading-tight">
+      <div className="flex w-24 shrink-0 flex-col items-end pr-4 pt-5.5">
+        <span className="text-right text-xs font-medium leading-tight text-zinc-500">
           {formatDate(record.dateRecorded)}
         </span>
       </div>
 
-      {/* Center — Dot and Line */}
-      <div className="flex flex-col items-center shrink-0">
-        <div className="border border-accent rounded-full shrink-0 mt-5 z-10">
-          <div
-            className={`w-4 h-4 rounded-full border-3 border-white shadow-md bg-accent`}
-          />
-        </div>
+      {/* Timeline column */}
+      <div className="relative flex w-5 shrink-0 justify-center">
+        {/* Continuous vertical line */}
+        <div
+          className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2 bg-[#dfe5e3]"
+          aria-hidden="true"
+        />
 
-        {!isLast && <div className="w-px flex-1 bg-neutral-200 mt-1" />}
+        {/* Horizontal line connecting timeline to card */}
+        <div
+          className={`absolute left-1/2 top-[2.15rem] h-px w-5 ${config.dot} opacity-60`}
+          aria-hidden="true"
+        />
+
+        {/* Event marker */}
+        <div
+          className={`relative z-10 mt-5 h-7 w-1 shrink-0 rounded-full ${config.dot}`}
+          aria-hidden="true"
+        />
       </div>
 
-      {/* Right — Card */}
-      <div className="flex-1 pl-4 pb-6">
+      {/* Right — Existing card */}
+      <div className="flex min-w-0 flex-1 pl-4 pb-6">
         <Link
           to={`${record.id}`}
-          className="border border-neutral-200 rounded-md p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow"
+          className="relative z-10 flex w-full flex-col gap-2 rounded-md border border-neutral-200 bg-white p-4 transition-shadow hover:shadow-sm"
         >
           {/* Record Type — plain bold header */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {/* <span className={`${config.color}`}>{config.icon}</span> */}
-              <h3 className={`font-semibold text-lg`}>{record.title}</h3>
+            <div className="flex min-w-0 items-center gap-2">
+              <h3 className="truncate text-lg font-semibold">{record.title}</h3>
 
-              <span className="text-sm text-zinc-400 first-letter:uppercase">
+              <span className="shrink-0 text-sm text-zinc-400 first-letter:uppercase">
                 {record.recordType}
               </span>
             </div>
 
             {/* Verified badge */}
             {isVerified && (
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-sky-600 shrink-0">
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sky-600">
                 <IconRosetteDiscountCheckFilled size={16} />
                 Verified
               </span>
@@ -159,9 +168,9 @@ export const TimelineItem = ({
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-between text-sm text-zinc-400 pt-2 border-t border-neutral-100">
+          <div className="flex items-center justify-between border-t border-neutral-100 pt-2 text-sm text-zinc-400">
             <span className="flex items-center gap-1.5">
-              Created by{" "}
+              <IconUser size={14} />
               <span className="font-medium text-zinc-600">
                 {record.enteredBy}
               </span>

@@ -5,7 +5,6 @@ import { VerificationCardList } from "./verification-card-list";
 interface VerificationToggleableDisplayProps {
   filtered: PendingAccount[];
   layoutMode: "grid" | "list";
-  setSelected: (account: PendingAccount) => void;
 }
 
 /**
@@ -21,7 +20,6 @@ interface VerificationToggleableDisplayProps {
 export const VerificationToggleableDisplay = ({
   filtered,
   layoutMode,
-  setSelected,
 }: VerificationToggleableDisplayProps) => {
   return (
     <div
@@ -31,17 +29,9 @@ export const VerificationToggleableDisplay = ({
     >
       {filtered.map((acc) =>
         layoutMode === "grid" ? (
-          <VerificationCardGrid
-            key={acc.id}
-            account={acc}
-            onView={() => setSelected(acc)}
-          />
+          <VerificationCardGrid key={acc.id} account={acc} />
         ) : (
-          <VerificationCardList
-            key={acc.id}
-            account={acc}
-            onView={() => setSelected(acc)}
-          />
+          <VerificationCardList key={acc.id} account={acc} />
         ),
       )}
     </div>

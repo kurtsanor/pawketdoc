@@ -1,8 +1,8 @@
 import ListGrid, { type LayoutMode } from "@/shared/components/list-grid";
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import { VerificationDetailModal } from "../components/modals/verification-detail-modal";
 import { VerificationToggleableDisplay } from "../components/verification-toggleable-display";
+import { Header } from "@/shared/components/header";
 
 type Role = "vet" | "lgu";
 
@@ -21,7 +21,7 @@ export interface PendingAccount {
 const MOCK_PENDING: PendingAccount[] = [
   {
     id: "1",
-    name: "Dr. Maria Santos",
+    name: "Dr. Maria Santos Sanor",
     email: "maria.santos@vetclinic.ph",
     role: "vet",
     organization: "City Veterinary Clinic",
@@ -31,7 +31,7 @@ const MOCK_PENDING: PendingAccount[] = [
   },
   {
     id: "2",
-    name: "Dr. John Reyes",
+    name: "John Reyes",
     email: "john.reyes@animalcare.ph",
     role: "vet",
     organization: "Animal Care Center",
@@ -41,7 +41,7 @@ const MOCK_PENDING: PendingAccount[] = [
   },
   {
     id: "3",
-    name: "Ms. Anna Cruz",
+    name: "Anna Cruz",
     email: "anna.cruz@lgu-city.gov.ph",
     role: "lgu",
     lguOffice: "City Agriculture Office",
@@ -50,7 +50,7 @@ const MOCK_PENDING: PendingAccount[] = [
   },
   {
     id: "4",
-    name: "Dr. Paul Dizon",
+    name: "Paul Dizon",
     email: "paul.dizon@petvet.ph",
     role: "vet",
     organization: "PetVet Clinic",
@@ -60,7 +60,7 @@ const MOCK_PENDING: PendingAccount[] = [
   },
   {
     id: "5",
-    name: "Ms. Liza Tan",
+    name: "Liza Tan",
     email: "liza.tan@lgu-city.gov.ph",
     role: "lgu",
     lguOffice: "City Health Office",
@@ -69,7 +69,7 @@ const MOCK_PENDING: PendingAccount[] = [
   },
   {
     id: "6",
-    name: "Dr. Kim Lopez",
+    name: "Kim Lopez",
     email: "kim.lopez@cityvet.ph",
     role: "vet",
     organization: "City Vet Services",
@@ -87,7 +87,6 @@ export const AdminVerificationPage = () => {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
-  const [selected, setSelected] = useState<PendingAccount | null>(null);
 
   const filtered = MOCK_PENDING.filter((acc) => {
     const matchesSearch =
@@ -107,10 +106,10 @@ export const AdminVerificationPage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-4">
-        <h1 className="text-3xl font-bold">Verifications</h1>
-        <p className="text-lg">
-          Review and approve or reject vet and LGU officer accounts.
-        </p>
+        <Header
+          title="Verifications"
+          subtitle="Review and approve or reject vet and LGU officer accounts."
+        />
 
         <div className="flex justify-between items-center mt-5">
           <div className="relative max-w-xs w-full">
@@ -149,19 +148,9 @@ export const AdminVerificationPage = () => {
           <VerificationToggleableDisplay
             filtered={filtered}
             layoutMode={layoutMode}
-            setSelected={setSelected}
           />
         )}
       </div>
-
-      {/* Detail modal */}
-      {selected && (
-        <VerificationDetailModal
-          isOpen={!!selected}
-          onClose={() => setSelected(null)}
-          account={selected}
-        />
-      )}
     </div>
   );
 };

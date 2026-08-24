@@ -10,7 +10,6 @@ import type { PendingAccount } from "../pages/admin-verification";
 
 interface VerificationCardListProps {
   account: PendingAccount;
-  onView: () => void;
 }
 
 /**
@@ -20,15 +19,11 @@ interface VerificationCardListProps {
  */
 export const VerificationCardList = ({
   account,
-  onView,
 }: VerificationCardListProps) => {
   const isVet = account.role === "vet";
 
   return (
-    <div
-      className="flex items-center gap-3 border border-neutral-200 rounded-md p-3"
-      onClick={onView}
-    >
+    <div className="flex items-center gap-3 border border-neutral-200 rounded-md p-3">
       {/* Left section: role icon + basic info */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className="shrink-0">

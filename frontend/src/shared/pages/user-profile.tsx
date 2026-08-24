@@ -8,6 +8,7 @@ import {
   IconPencil,
   IconArrowRight,
 } from "@tabler/icons-react";
+import { Header } from "../components/header";
 
 export const UserProfilePage = () => {
   const user = {
@@ -61,12 +62,10 @@ export const UserProfilePage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-4">
-        <div>
-          <h1 className="text-3xl font-bold">Profile</h1>
-          <p className="text-lg opacity-80">
-            Manage your account details and access information.
-          </p>
-        </div>
+        <Header
+          title="Profile"
+          subtitle="Manage your account details and access information."
+        />
 
         <section className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
           {/* Left profile column */}

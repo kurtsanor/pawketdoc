@@ -25,57 +25,64 @@ interface DetailsGridProps {
 export const DetailsGrid = ({ pet }: DetailsGridProps) => {
   return (
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div className="flex items-start gap-3">
-        <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           <IconCalendar size={24} />
         </div>
+
         <div className="flex flex-col">
-          <dt className="text-sm text-zinc-400">Birthdate</dt>
-          <dd className="text-zinc-900 font-medium">{pet.birthdate}</dd>
+          <dt className="text-base font-medium text-zinc-900">Birthdate</dt>
+          <dd className="text-sm text-zinc-500">{pet.birthdate}</dd>
         </div>
       </div>
 
-      <div className="flex items-start gap-3">
-        <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           <IconPaw size={24} />
         </div>
+
         <div className="flex flex-col">
-          <dt className="text-sm text-zinc-400">Species</dt>
-          <dd className="text-zinc-900 font-medium">{pet.species}</dd>
+          <dt className="text-base font-medium text-zinc-900">Species</dt>
+          <dd className="text-sm text-zinc-500">{pet.species}</dd>
         </div>
       </div>
 
-      <div className="flex items-start gap-3">
-        <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           <IconCat size={24} />
         </div>
+
         <div className="flex flex-col">
-          <dt className="text-sm text-zinc-400">Breed</dt>
-          <dd className="text-zinc-900 font-medium">{pet.breed}</dd>
+          <dt className="text-base font-medium text-zinc-900">Breed</dt>
+          <dd className="text-sm text-zinc-500">{pet.breed}</dd>
         </div>
       </div>
 
-      <div className="flex items-start gap-3">
-        <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           {pet.gender === "Male" ? (
             <IconMars size={24} />
           ) : (
             <IconVenus size={24} />
           )}
         </div>
+
         <div className="flex flex-col">
-          <dt className="text-sm text-zinc-400">Sex</dt>
-          <dd className="font-medium text-zinc-900">{pet.gender}</dd>
+          <dt className="text-base font-medium text-zinc-900">Sex</dt>
+          <dd className="text-sm text-zinc-500">{pet.gender}</dd>
         </div>
       </div>
 
-      <div className="flex items-start gap-3">
-        <div className="bg-off-white mt-0.5 flex h-11 w-11 items-center justify-center rounded-md text-neutral-500 shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           <IconCheck size={24} />
         </div>
+
         <div className="flex flex-col">
-          <dt className="text-sm text-zinc-400">Neutered / Spayed</dt>
-          <dd className="font-medium text-zinc-900">
+          <dt className="text-base font-medium text-zinc-900">
+            Neutered / Spayed
+          </dt>
+          <dd className="text-sm text-zinc-500">
             {pet.isNeutered ? "Yes" : "No"}
           </dd>
         </div>

@@ -1,3 +1,4 @@
+import { Header } from "@/shared/components/header";
 import {
   IconPaw,
   IconVaccine,
@@ -73,17 +74,10 @@ export const LGUDashboardPage = () => {
     <div className="flex w-full justify-center">
       <div className="flex flex-col w-full max-w-5xl m-4 gap-6 pb-12">
         {/* Page Header */}
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-              LGU Dashboard
-            </h1>
-            <div className="flex items-center gap-1.5 text-zinc-500 mt-1 text-sm font-medium">
-              <IconMapPin size={16} className="text-zinc-400" />
-              <span>Makati City, Metro Manila</span>
-            </div>
-          </div>
-        </div>
+        <Header
+          title="LGU Dashboard"
+          subtitle="Overview of your local pet vaccination efforts."
+        />
 
         {/* Metric Cards Row */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

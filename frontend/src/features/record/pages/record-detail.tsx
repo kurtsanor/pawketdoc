@@ -200,7 +200,7 @@ export const RecordDetailPage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-5xl p-8">
-        <button className="mb-4 inline-flex items-center gap-2 font-medium text-zinc-500 hover:text-zinc-800">
+        <button className="mb-4 inline-flex items-center gap-2 font-medium text-accent hover:text-green-700">
           <IconArrowLeft size={18} />
           Back to records
         </button>

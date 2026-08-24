@@ -21,8 +21,8 @@ export const AppointmentCard = ({ appointment, idx }: AppointmentCardProps) => {
   return (
     <div
       key={`${appointment.pet}-${idx}`}
-      className={`rounded-md border bg-white p-3 shadow-sm ${
-        appointment.urgent ? "border-yellow-300" : "border-neutral-200"
+      className={`rounded-md border bg-white p-3 hover:shadow-sm ${
+        appointment.urgent ? "border-yellow-500" : "border-neutral-200"
       }`}
     >
       <div className="flex items-center justify-between">
@@ -32,7 +32,7 @@ export const AppointmentCard = ({ appointment, idx }: AppointmentCardProps) => {
         <span
           className={`inline-flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-xs font-medium ${
             appointment.urgent
-              ? "border-yellow-300 text-yellow-600"
+              ? "border-yellow-500 text-yellow-600"
               : "border-neutral-200 text-neutral-600"
           }`}
         >
