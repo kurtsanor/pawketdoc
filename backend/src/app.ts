@@ -2,11 +2,22 @@ import "reflect-metadata"; // Must be the absolute first import in the applicati
 import express, { Application } from "express";
 import authRoutes from "./features/auth/auth.routes.js";
 import userRoutes from "./features/user/user.routes.js";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 
 const app: Application = express();
 
+// CORS configuration
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    credentials: true,
+  }),
+);
+
 // Standard middleware
 app.use(express.json());
+app.use(cookieParser());
 
 // Base health check route
 app.get("/health", (req, res) => {
