@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { PHILIPPINE_LOCATION_OPTIONS } from "../constants/philippine-locations";
+import type { RegisterPayload } from "../schemas/register.schema";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema } from "../schemas/register.schema";
+import { useRegister } from "../hooks/useRegister";
 
 const ROLE_OPTIONS = [
-  { value: "pet-owner", label: "Pet Owner" },
-  { value: "lgu", label: "Local Government Unit (LGU)" },
-  { value: "veterinarian", label: "Veterinarian" },
+  { value: "OWNER", label: "Pet Owner" },
+  { value: "LGU", label: "Local Government Unit (LGU)" },
+  { value: "VETERINARIAN", label: "Veterinarian" },
 ] as const;
 
 /**
@@ -12,9 +17,57 @@ const ROLE_OPTIONS = [
  * @returns The register form component.
  */
 export const RegisterForm = () => {
-  const [role, setRole] = useState<(typeof ROLE_OPTIONS)[number]["value"] | "">(
-    "",
-  );
+  const { mutate: registerUser } = useRegister();
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<RegisterPayload>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      role: "OWNER", // Fallback base layout configuration
+      firstName: "",
+      lastName: "",
+      location: "",
+      email: "",
+      password: "",
+    },
+  });
+
+  /**
+   * Executes the registration process by creating a FormData object and submitting it.
+   * @param data The registration data.
+   */
+  const executeRegister = (data: RegisterPayload) => {
+    const formData = new FormData();
+    formData.append("role", data.role);
+    formData.append("firstName", data.firstName);
+    formData.append("lastName", data.lastName);
+    formData.append("location", data.location);
+    formData.append("email", data.email);
+    formData.append("password", data.password);
+
+    if (data.role === "VETERINARIAN") {
+      formData.append("veterinaryLicenseNumber", data.prcLicense);
+      formData.append("clinicName", data.clinicName);
+      formData.append("files", data.proofOfRegistration[0]);
+    }
+
+    if (data.role === "LGU") {
+      formData.append("files", data.proofOfAuthorization[0]);
+    }
+
+    registerUser(formData);
+  };
+
+  // Watch the dynamically shifting account role
+  const selectedRole = watch("role");
+  const selectedLocation = watch("location");
+
+  // Dropdown state management only
   const [locationQuery, setLocationQuery] = useState("");
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
 
@@ -22,44 +75,74 @@ export const RegisterForm = () => {
     (cityOrMunicipality) =>
       cityOrMunicipality.toLowerCase().includes(locationQuery.toLowerCase()),
   );
-  const [location, setLocation] = useState("");
+
   return (
-    <>
+    <form onSubmit={handleSubmit((data) => executeRegister(data))}>
       <div className="mb-4">
         <label className="block font-medium mb-1">Account Type</label>
+
         <select
           className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
-          value={role}
+          value={selectedRole}
           onChange={(e) =>
-            setRole(e.target.value as (typeof ROLE_OPTIONS)[number]["value"])
+            setValue(
+              "role",
+              e.target.value as (typeof ROLE_OPTIONS)[number]["value"],
+              {
+                shouldValidate: true,
+                shouldDirty: true,
+              },
+            )
           }
         >
           <option value="">Select account</option>
+
           {ROLE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
         </select>
+
+        {errors.role && (
+          <p className="text-red-error text-sm mt-1">{errors.role.message}</p>
+        )}
       </div>
 
       {/* Common Fields */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 mb-4">
         <div>
           <label className="block font-medium mb-1">First Name</label>
+
           <input
             type="text"
-            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             placeholder="John"
+            {...register("firstName")}
           />
+
+          {errors.firstName && (
+            <p className="text-red-error text-sm mt-1">
+              {errors.firstName.message}
+            </p>
+          )}
         </div>
+
         <div>
           <label className="block font-medium mb-1">Last Name</label>
+
           <input
             type="text"
-            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
+            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             placeholder="Doe"
+            {...register("lastName")}
           />
+
+          {errors.lastName && (
+            <p className="text-red-error text-sm mt-1">
+              {errors.lastName.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -75,28 +158,35 @@ export const RegisterForm = () => {
         }}
       >
         <label className="block font-medium mb-1">City / Municipality</label>
+
         <div className="relative">
           <input
             type="text"
             className="w-full border border-neutral-200 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             placeholder="Search city or municipality"
-            value={isLocationDropdownOpen ? locationQuery : location}
+            value={isLocationDropdownOpen ? locationQuery : selectedLocation}
             onFocus={() => {
               setIsLocationDropdownOpen(true);
-              setLocationQuery(location);
+              setLocationQuery(selectedLocation);
             }}
             onChange={(event) => {
               setLocationQuery(event.target.value);
-              setLocation("");
+
+              setValue("location", event.target.value, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+
               setIsLocationDropdownOpen(true);
             }}
           />
+
           <button
             type="button"
             className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 transition hover:text-zinc-700"
             onClick={() => {
               setIsLocationDropdownOpen((open) => !open);
-              setLocationQuery(location);
+              setLocationQuery(selectedLocation);
             }}
             aria-label="Toggle city and municipality dropdown"
           >
@@ -114,7 +204,11 @@ export const RegisterForm = () => {
                   className="block w-full px-4 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
-                    setLocation(cityOrMunicipality);
+                    setValue("location", cityOrMunicipality, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+
                     setLocationQuery(cityOrMunicipality);
                     setIsLocationDropdownOpen(false);
                   }}
@@ -129,76 +223,145 @@ export const RegisterForm = () => {
             )}
           </div>
         )}
+
+        {errors.location && (
+          <p className="text-red-error text-sm mt-1">
+            {errors.location.message}
+          </p>
+        )}
       </div>
 
-      <label className="block font-medium mb-1">Email</label>
-      <input
-        type="email"
-        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
-        placeholder="you@example.com"
-      />
+      {/* Email */}
+      <div className="flex flex-col mb-4">
+        <label className="block font-medium mb-1">Email</label>
 
-      <label className="block font-medium mb-1">Password</label>
-      <input
-        type="password"
-        className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 mb-4"
-        placeholder="••••••••"
-      />
+        <input
+          type="email"
+          className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          placeholder="you@example.com"
+          {...register("email")}
+        />
+
+        {errors.email && (
+          <p className="text-red-error text-sm mt-1">{errors.email.message}</p>
+        )}
+      </div>
+
+      {/* Password */}
+      <div className="flex flex-col mb-4">
+        <label className="block font-medium mb-1">Password</label>
+
+        <input
+          type="password"
+          className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          placeholder="••••••••"
+          {...register("password")}
+        />
+
+        {errors.password && (
+          <p className="text-red-error text-sm mt-1">
+            {errors.password.message}
+          </p>
+        )}
+      </div>
 
       {/* Veterinarian-Specific Fields */}
-      {role === "veterinarian" && (
-        <div className="animate-fadeIn">
-          <label className="block font-medium mb-1">PRC License Number</label>
-          <input
-            type="text"
-            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
-            placeholder="PRC-12345"
-          />
+      {selectedRole === "VETERINARIAN" && (
+        <>
+          <div className="flex flex-col mb-4">
+            <label className="block font-medium mb-1">PRC License Number</label>
 
-          <label className="block font-medium mb-1">Clinic Name</label>
-          <input
-            type="text"
-            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
-            placeholder="Animal Care Clinic"
-          />
+            <input
+              type="text"
+              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+              placeholder="PRC-12345"
+              {...register("prcLicense")}
+            />
 
-          <label className="block font-medium mb-1">
-            Proof of Registration
-          </label>
-          <p className="text-sm text-zinc-500 mb-2">
-            Upload a clear photo or scan of your PRC ID or Certificate of
-            Registration. Accepted formats: JPG, PNG, PDF (max 5MB).
-          </p>
-          <input
-            type="file"
-            accept=".jpg,.jpeg,.png,.pdf"
-            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
-          />
-        </div>
+            {"prcLicense" in errors && errors.prcLicense && (
+              <p className="text-red-error text-sm mt-1">
+                {errors.prcLicense.message}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col mb-4">
+            <label className="block font-medium mb-1">Clinic Name</label>
+
+            <input
+              type="text"
+              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+              placeholder="Animal Care Clinic"
+              {...register("clinicName")}
+            />
+
+            {"clinicName" in errors && errors.clinicName && (
+              <p className="text-red-error text-sm mt-1">
+                {errors.clinicName.message}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col mb-4">
+            <label className="block font-medium mb-1">
+              Proof of Registration
+            </label>
+
+            <p className="text-sm text-zinc-500 mb-2">
+              Upload a clear photo or scan of your PRC ID or Certificate of
+              Registration. Accepted formats: JPG, PNG, PDF (max 5MB).
+            </p>
+
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.pdf"
+              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+              {...register("proofOfRegistration")}
+            />
+
+            {"proofOfRegistration" in errors && errors.proofOfRegistration && (
+              <p className="text-red-error text-sm mt-1">
+                {errors.proofOfRegistration.message}
+              </p>
+            )}
+          </div>
+        </>
       )}
 
       {/* LGU-Specific Fields */}
-      {role === "lgu" && (
-        <div className="animate-fadeIn">
+      {selectedRole === "LGU" && (
+        <div className="flex flex-col mb-4">
           <label className="block font-medium mb-1">
             Proof of Authorization
           </label>
+
           <p className="text-sm text-zinc-500 mb-2">
             Upload an authorization letter or official government ID confirming
             your role as an LGU veterinary officer. Accepted formats: JPG, PNG,
             PDF (max 5MB).
           </p>
+
           <input
             type="file"
             accept=".jpg,.jpeg,.png,.pdf"
-            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover mb-4"
+            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+            {...register("proofOfAuthorization")}
           />
+
+          {"proofOfAuthorization" in errors && errors.proofOfAuthorization && (
+            <p className="text-red-error text-sm mt-1">
+              {errors.proofOfAuthorization.message}
+            </p>
+          )}
         </div>
       )}
 
-      <button className="mt-4 w-full rounded-md bg-accent py-2 px-4 text-white hover:bg-accent-hover transition">
+      <button
+        type="submit"
+        className="mt-4 w-full rounded-md bg-accent py-2 px-4 text-white hover:bg-accent-hover transition"
+      >
         Register
       </button>
-    </>
+    </form>
   );
 };
