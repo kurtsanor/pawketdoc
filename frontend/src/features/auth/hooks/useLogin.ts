@@ -1,5 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { login } from "../api/login";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 /**
  * Hook to handle user login functionality.
@@ -7,7 +9,16 @@ import { login } from "../api/login";
  * @returns the trigger to the login operation and handle its state (loading, error, success).
  */
 export const useLogin = () => {
+  const navigate = useNavigate();
+
   return useMutation({
     mutationFn: login,
+    onSuccess: () => {
+      toast("Logged in successfully!");
+      navigate("/dashboard");
+    },
+    onError: (error: any) => {
+      toast("Invalid email or password.");
+    },
   });
 };

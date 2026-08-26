@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "../schemas/register.schema";
 import { useRegister } from "../hooks/useRegister";
+import { Button } from "@/shared/components/button";
 
 const ROLE_OPTIONS = [
   { value: "OWNER", label: "Pet Owner" },
@@ -17,18 +18,18 @@ const ROLE_OPTIONS = [
  * @returns The register form component.
  */
 export const RegisterForm = () => {
-  const { mutate: registerUser } = useRegister();
+  const { mutate: registerUser, isPending } = useRegister();
 
   const {
     register,
     handleSubmit,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterPayload>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      role: "OWNER", // Fallback base layout configuration
+      role: "OWNER",
       firstName: "",
       lastName: "",
       location: "",
@@ -43,6 +44,7 @@ export const RegisterForm = () => {
    */
   const executeRegister = (data: RegisterPayload) => {
     const formData = new FormData();
+
     formData.append("role", data.role);
     formData.append("firstName", data.firstName);
     formData.append("lastName", data.lastName);
@@ -77,13 +79,14 @@ export const RegisterForm = () => {
   );
 
   return (
-    <form onSubmit={handleSubmit((data) => executeRegister(data))}>
+    <form onSubmit={handleSubmit(executeRegister)}>
       <div className="mb-4">
         <label className="block font-medium mb-1">Account Type</label>
 
         <select
           className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
           value={selectedRole}
+          disabled={isSubmitting || isPending}
           onChange={(e) =>
             setValue(
               "role",
@@ -119,6 +122,7 @@ export const RegisterForm = () => {
             className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             placeholder="John"
             {...register("firstName")}
+            disabled={isSubmitting || isPending}
           />
 
           {errors.firstName && (
@@ -136,6 +140,7 @@ export const RegisterForm = () => {
             className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             placeholder="Doe"
             {...register("lastName")}
+            disabled={isSubmitting || isPending}
           />
 
           {errors.lastName && (
@@ -154,6 +159,20 @@ export const RegisterForm = () => {
             !event.currentTarget.contains(event.relatedTarget as Node | null)
           ) {
             setIsLocationDropdownOpen(false);
+
+            // If the user typed something without selecting
+            // a valid location, clear the selected location.
+            const isValidLocation = PHILIPPINE_LOCATION_OPTIONS.includes(
+              selectedLocation as (typeof PHILIPPINE_LOCATION_OPTIONS)[number],
+            );
+
+            if (!isValidLocation) {
+              setValue("location", "", {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+              setLocationQuery("");
+            }
           }
         }}
       >
@@ -170,14 +189,17 @@ export const RegisterForm = () => {
               setLocationQuery(selectedLocation);
             }}
             onChange={(event) => {
-              setLocationQuery(event.target.value);
+              const query = event.target.value;
 
-              setValue("location", event.target.value, {
+              setLocationQuery(query);
+              setIsLocationDropdownOpen(true);
+
+              // Clear the actual form location while the user is typing.
+              // The location is only set again when an option is selected.
+              setValue("location", "", {
                 shouldValidate: true,
                 shouldDirty: true,
               });
-
-              setIsLocationDropdownOpen(true);
             }}
           />
 
@@ -203,7 +225,10 @@ export const RegisterForm = () => {
                   type="button"
                   className="block w-full px-4 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100"
                   onMouseDown={(event) => event.preventDefault()}
+                  disabled={isSubmitting || isPending}
                   onClick={() => {
+                    // Only a dropdown selection can set the
+                    // actual form location.
                     setValue("location", cityOrMunicipality, {
                       shouldValidate: true,
                       shouldDirty: true,
@@ -240,6 +265,7 @@ export const RegisterForm = () => {
           className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
           placeholder="you@example.com"
           {...register("email")}
+          disabled={isSubmitting || isPending}
         />
 
         {errors.email && (
@@ -256,6 +282,7 @@ export const RegisterForm = () => {
           className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
           placeholder="••••••••"
           {...register("password")}
+          disabled={isSubmitting || isPending}
         />
 
         {errors.password && (
@@ -276,6 +303,7 @@ export const RegisterForm = () => {
               className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
               placeholder="PRC-12345"
               {...register("prcLicense")}
+              disabled={isSubmitting || isPending}
             />
 
             {"prcLicense" in errors && errors.prcLicense && (
@@ -290,9 +318,10 @@ export const RegisterForm = () => {
 
             <input
               type="text"
-              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent-hover"
               placeholder="Animal Care Clinic"
               {...register("clinicName")}
+              disabled={isSubmitting || isPending}
             />
 
             {"clinicName" in errors && errors.clinicName && (
@@ -317,6 +346,7 @@ export const RegisterForm = () => {
               accept=".jpg,.jpeg,.png,.pdf"
               className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
               {...register("proofOfRegistration")}
+              disabled={isSubmitting || isPending}
             />
 
             {"proofOfRegistration" in errors && errors.proofOfRegistration && (
@@ -346,6 +376,7 @@ export const RegisterForm = () => {
             accept=".jpg,.jpeg,.png,.pdf"
             className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
             {...register("proofOfAuthorization")}
+            disabled={isSubmitting || isPending}
           />
 
           {"proofOfAuthorization" in errors && errors.proofOfAuthorization && (
@@ -356,12 +387,9 @@ export const RegisterForm = () => {
         </div>
       )}
 
-      <button
-        type="submit"
-        className="mt-4 w-full rounded-md bg-accent py-2 px-4 text-white hover:bg-accent-hover transition"
-      >
+      <Button isLoading={isPending} className="w-full mt-5">
         Register
-      </button>
+      </Button>
     </form>
   );
 };

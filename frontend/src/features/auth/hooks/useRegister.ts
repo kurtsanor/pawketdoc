@@ -1,5 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { register } from "../api/register";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 /**
  * Hook to handle user registration functionality.
@@ -7,10 +9,17 @@ import { register } from "../api/register";
  * @returns the trigger to the registration operation and handle its state (loading, error, success).
  */
 export const useRegister = () => {
+  const navigate = useNavigate();
+
   return useMutation({
     mutationFn: register,
+    onSuccess: () => {
+      toast("Registration successful! Please log in.");
+      navigate("/login");
+    },
     onError: (error: any) => {
       console.error("Registration failed:", error.response);
+      toast("Registration failed. Please try again.");
     },
   });
 };
