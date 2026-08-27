@@ -21,6 +21,7 @@ import {
 
 import { SharedWithMePage } from "./features/sharing";
 import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
+import { ProtectedRoute } from "./routes/protected-route";
 
 /**
  * Creates a router for the application using React Router.
@@ -39,132 +40,137 @@ const router = createBrowserRouter([
     ],
   },
   {
-    element: <MainLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        path: "pets",
-        handle: { breadcrumb: "Pets" },
+        element: <MainLayout />,
         children: [
           {
-            index: true,
-            element: <PetsPage />,
-          },
-          {
-            path: ":petId",
-            element: <PetLayout />,
-            handle: { breadcrumb: "Mikado" },
+            path: "pets",
+            handle: { breadcrumb: "Pets" },
             children: [
               {
                 index: true,
-                element: <PetOverviewPage />,
-                handle: { breadcrumb: "Overview" },
+                element: <PetsPage />,
               },
               {
-                path: "records",
-                handle: { breadcrumb: "Records" },
+                path: ":petId",
+                element: <PetLayout />,
+                handle: { breadcrumb: "Mikado" },
                 children: [
                   {
                     index: true,
-                    element: <PetRecordsPage />,
+                    element: <PetOverviewPage />,
+                    handle: { breadcrumb: "Overview" },
                   },
                   {
-                    path: ":recordId",
-                    handle: { breadcrumb: "Record Detail" },
-                    element: <RecordDetailPage />,
+                    path: "records",
+                    handle: { breadcrumb: "Records" },
+                    children: [
+                      {
+                        index: true,
+                        element: <PetRecordsPage />,
+                      },
+                      {
+                        path: ":recordId",
+                        handle: { breadcrumb: "Record Detail" },
+                        element: <RecordDetailPage />,
+                      },
+                    ],
+                  },
+                  {
+                    path: "appointments",
+                    element: <PetAppointmentsPage />,
+                    handle: { breadcrumb: "Appointments" },
+                  },
+                  {
+                    path: "documents",
+                    element: <PetDocumentsPage />,
+                    handle: { breadcrumb: "Documents" },
                   },
                 ],
-              },
-              {
-                path: "appointments",
-                element: <PetAppointmentsPage />,
-                handle: { breadcrumb: "Appointments" },
-              },
-              {
-                path: "documents",
-                element: <PetDocumentsPage />,
-                handle: { breadcrumb: "Documents" },
               },
             ],
           },
-        ],
-      },
-      {
-        path: "dashboard",
-        element: <PetOwnerDashboardPage />,
-        handle: { breadcrumb: "Dashboard" },
-      },
-      {
-        path: "account",
-        element: <UserProfilePage />,
-        handle: { breadcrumb: "Account" },
-      },
-      {
-        path: "verifications",
-        handle: { breadcrumb: "Verifications" },
-        children: [
           {
-            index: true,
-            element: <AdminVerificationPage />,
+            path: "dashboard",
+            element: <PetOwnerDashboardPage />,
+            handle: { breadcrumb: "Dashboard" },
           },
           {
-            path: ":verificationId",
-            element: <VerificationDetailPage />,
-            handle: { breadcrumb: "Verification Detail" },
-          },
-        ],
-      },
-      {
-        path: "users",
-        element: <UserManagementPage />,
-        handle: { breadcrumb: "Users" },
-      },
-      {
-        path: "lgu",
-        handle: { breadcrumb: "LGU" },
-        element: <LGUDashboardPage />,
-      },
-      {
-        path: "/shared",
-        handle: { breadcrumb: "Shared with me" },
-        children: [
-          {
-            index: true,
-            element: <SharedWithMePage />,
+            path: "account",
+            element: <UserProfilePage />,
+            handle: { breadcrumb: "Account" },
           },
           {
-            path: ":petId",
-            element: <PetLayout />,
-            handle: { breadcrumb: "Mikado" },
+            path: "verifications",
+            handle: { breadcrumb: "Verifications" },
             children: [
               {
                 index: true,
-                element: <PetOverviewPage />,
-                handle: { breadcrumb: "Overview" },
+                element: <AdminVerificationPage />,
               },
               {
-                path: "records",
-                handle: { breadcrumb: "Records" },
+                path: ":verificationId",
+                element: <VerificationDetailPage />,
+                handle: { breadcrumb: "Verification Detail" },
+              },
+            ],
+          },
+          {
+            path: "users",
+            element: <UserManagementPage />,
+            handle: { breadcrumb: "Users" },
+          },
+          {
+            path: "lgu",
+            handle: { breadcrumb: "LGU" },
+            element: <LGUDashboardPage />,
+          },
+          {
+            path: "/shared",
+            handle: { breadcrumb: "Shared with me" },
+            children: [
+              {
+                index: true,
+                element: <SharedWithMePage />,
+              },
+              {
+                path: ":petId",
+                element: <PetLayout />,
+                handle: { breadcrumb: "Mikado" },
                 children: [
                   {
                     index: true,
-                    element: <PetRecordsPage />,
+                    element: <PetOverviewPage />,
+                    handle: { breadcrumb: "Overview" },
                   },
                   {
-                    path: ":recordId",
-                    handle: { breadcrumb: "Record Detail" },
-                    element: <RecordDetailPage />,
+                    path: "records",
+                    handle: { breadcrumb: "Records" },
+                    children: [
+                      {
+                        index: true,
+                        element: <PetRecordsPage />,
+                      },
+                      {
+                        path: ":recordId",
+                        handle: { breadcrumb: "Record Detail" },
+                        element: <RecordDetailPage />,
+                      },
+                    ],
+                  },
+                  {
+                    path: "appointments",
+                    element: <PetAppointmentsPage />,
+                    handle: { breadcrumb: "Appointments" },
+                  },
+                  {
+                    path: "documents",
+                    element: <PetDocumentsPage />,
+                    handle: { breadcrumb: "Documents" },
                   },
                 ],
-              },
-              {
-                path: "appointments",
-                element: <PetAppointmentsPage />,
-                handle: { breadcrumb: "Appointments" },
-              },
-              {
-                path: "documents",
-                element: <PetDocumentsPage />,
-                handle: { breadcrumb: "Documents" },
               },
             ],
           },
@@ -172,6 +178,7 @@ const router = createBrowserRouter([
       },
     ],
   },
+
   {
     path: "/share/:shareId",
     element: <SharedPetRecordPage />,

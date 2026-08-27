@@ -3,25 +3,31 @@ import { navLinks } from "../constants/navigation";
 import { NavButton } from "./nav-button";
 import {
   IconUserCircle,
-  IconLogout2,
   IconChevronRight,
   IconChevronsLeft,
 } from "@tabler/icons-react";
-
-const currentUser = {
-  name: "John Doe",
-  role: "Pet Owner",
-};
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 /**
  * The MainSidebar component renders the main sidebar navigation for the application.
  * @returns the rendered MainSidebar component.
  */
 export const MainSidebar = () => {
+  const { data: user, isLoading } = useAuth();
   const pathnames = useLocation().pathname.split("/").filter(Boolean);
+
+  if (isLoading) {
+    return <div>Loading User...</div>;
+  }
 
   const navigationItems = navLinks.map((link) => {
     const isActive = pathnames.includes(link.normalizedPath);
+
+    // if (link.roles.includes(user?.data.role!)) {
+    //   return <NavButton link={link} isActive={isActive} />;
+    // }
+    // return null;
+
     return <NavButton link={link} isActive={isActive} />;
   });
 
@@ -50,10 +56,10 @@ export const MainSidebar = () => {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-neutral-900">
-              {currentUser.name}
+              {user?.data.firstName} {user?.data.lastName}
             </p>
-            <p className="truncate text-sm text-neutral-500">
-              {currentUser.role}
+            <p className="truncate text-sm text-neutral-500 lowercase first-letter:uppercase">
+              {user?.data.role}
             </p>
           </div>
         </div>

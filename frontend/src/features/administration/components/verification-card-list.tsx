@@ -7,9 +7,10 @@ import {
   IconThumbUp,
 } from "@tabler/icons-react";
 import type { PendingAccount } from "../pages/admin-verification";
+import type { UnverifiedUser } from "../types/administration.types";
 
 interface VerificationCardListProps {
-  account: PendingAccount;
+  details: UnverifiedUser;
 }
 
 /**
@@ -18,9 +19,9 @@ interface VerificationCardListProps {
  * @returns the rendered VerificationCardList component.
  */
 export const VerificationCardList = ({
-  account,
+  details,
 }: VerificationCardListProps) => {
-  const isVet = account.role === "vet";
+  const isVet = details.role === "VETERINARIAN";
 
   return (
     <div className="flex items-center gap-3 border border-neutral-200 rounded-md p-3">
@@ -34,18 +35,20 @@ export const VerificationCardList = ({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{account.name}</h2>
+            <h2 className="text-lg font-semibold">
+              {details.firstName} {details.lastName}
+            </h2>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-amber-700">
               <IconAlertCircle size={14} />
               Pending
             </span>
           </div>
           <p className="text-sm text-zinc-500">
-            {isVet ? account.organization : account.lguOffice}
+            {isVet ? details.clinicName : details.clinicName || "N/A"}
           </p>
           <span className="mt-0.5 inline-flex items-center gap-1 text-sm text-zinc-400">
             <IconMail size={14} />
-            {account.email}
+            {details.email}
           </span>
         </div>
       </div>

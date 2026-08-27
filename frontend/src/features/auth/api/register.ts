@@ -7,5 +7,6 @@ import type { RegisterResponse } from "../types/auth.types";
  * @returns the response from the registration API call
  */
 export const register = async (data: FormData): Promise<RegisterResponse> => {
-  return await axiosInstance.post("/api/auth/register", data);
+  const response = await axiosInstance.post("/api/auth/register", data);
+  return response.data;
 };

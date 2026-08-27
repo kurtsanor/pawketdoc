@@ -7,6 +7,7 @@ import {
 } from "../../middleware/validate.middleware.js";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 import upload from "../../config/multer.js";
+import authenticate from "../../middleware/auth.middleware.js";
 
 const router = Router();
 
@@ -22,5 +23,7 @@ router.post(
 );
 
 router.post("/login", validateRequest(loginSchema), authController.login);
+
+router.get("/me", authenticate, authController.me);
 
 export default router;

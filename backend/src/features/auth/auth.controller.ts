@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { AuthService } from "./auth.service.js";
 import { LoginDto, RegisterDto } from "./auth.types.js";
+import { UserModel } from "../user/user.model.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class AuthController {
@@ -46,6 +47,26 @@ export class AuthController {
       });
 
       res.json({ message: "User logged in successfully", data: response });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Retrieves the currently authenticated user's information.
+   * @returns a message indicating successful retrieval and the user data
+   * @throws an error if the retrieval fails
+   */
+  me = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      /**
+       * Fetch the user from the database using the userId from the request object.
+       * Exclude the password field from the returned user data for security.
+       */
+      const user = await UserModel.findById(req.user?.userId).select(
+        "-password",
+      );
+      res.json({ message: "User retrieved successfully", data: user });
     } catch (error) {
       next(error);
     }

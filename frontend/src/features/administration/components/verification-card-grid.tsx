@@ -6,9 +6,10 @@ import {
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { PendingAccount } from "../pages/admin-verification";
 import { Link } from "react-router-dom";
+import type { UnverifiedUser } from "../types/administration.types";
 
 interface VerificationCardGridProps {
-  account: PendingAccount;
+  details: UnverifiedUser;
 }
 
 /**
@@ -17,12 +18,13 @@ interface VerificationCardGridProps {
  * @returns the rendered VerificationCardGrid component.
  */
 export const VerificationCardGrid = ({
-  account,
+  details,
 }: VerificationCardGridProps) => {
-  const isVet = account.role === "vet";
-  const organizationName = isVet ? account.organization : account.lguOffice;
-
-  const documentCount = account.documents.length;
+  const documentCount = 1;
+  const isVet = details.role === "VETERINARIAN";
+  const organizationName = isVet
+    ? details.clinicName
+    : details.clinicName || "N/A";
 
   const handleCardKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -37,7 +39,7 @@ export const VerificationCardGrid = ({
   return (
     <Link
       to={"1"}
-      aria-label={`Review application from ${account.name}`}
+      aria-label={`Review application from ${details.firstName} ${details.lastName}`}
       className="group flex cursor-pointer flex-col overflow-hidden rounded-md
                  border border-neutral-200 bg-white hover:shadow-sm"
     >
@@ -57,7 +59,7 @@ export const VerificationCardGrid = ({
               <p className="text-xs text-zinc-500">{"Name"}</p>
 
               <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
-                {account.name}
+                {details.firstName} {details.lastName}
               </h2>
             </div>
           </div>
@@ -66,7 +68,7 @@ export const VerificationCardGrid = ({
             <p className="text-xs text-zinc-500 line-clamp-1">Registered</p>
 
             <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
-              {account.submittedOn}
+              {new Date(details.createdAt).toLocaleDateString()}
             </h2>
           </section>
 

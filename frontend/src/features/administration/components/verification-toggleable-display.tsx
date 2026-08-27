@@ -1,3 +1,4 @@
+import { useUnverifiedUsers } from "../hooks/useUnverifiedUsers";
 import type { PendingAccount } from "../pages/admin-verification";
 import { VerificationCardGrid } from "./verification-card-grid";
 import { VerificationCardList } from "./verification-card-list";
@@ -18,20 +19,25 @@ interface VerificationToggleableDisplayProps {
  * @returns the rendered VerificationToggleableDisplay component.
  */
 export const VerificationToggleableDisplay = ({
-  filtered,
   layoutMode,
 }: VerificationToggleableDisplayProps) => {
+  const { data, isLoading } = useUnverifiedUsers();
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <div
       className={`mt-5 ${
         layoutMode === "grid" ? "grid grid-cols-3 gap-4" : "flex flex-col gap-3"
       }`}
     >
-      {filtered.map((acc) =>
+      {data?.data?.map((detail) =>
         layoutMode === "grid" ? (
-          <VerificationCardGrid key={acc.id} account={acc} />
+          <VerificationCardGrid key={detail._id} details={detail} />
         ) : (
-          <VerificationCardList key={acc.id} account={acc} />
+          <VerificationCardList key={detail._id} details={detail} />
         ),
       )}
     </div>

@@ -125,11 +125,11 @@ export class UserService {
   }
 
   /**
-   * Finds all the unverified veterinarians
-   * @returns a list of unverified veterinarians
+   * Finds all the unverified veterinarians/lgu
+   * @returns a list of unverified veterinarians/lgu
    */
   async findAllUnverified() {
-    return await VetModel.find({ isVerified: true }).select("-password");
+    return await UserModel.find({ isVerified: false }).select("-password");
   }
 
   /**

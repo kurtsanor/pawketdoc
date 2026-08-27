@@ -7,5 +7,6 @@ import axiosInstance from "@/lib/axios";
  * @returns the response from the login API call
  */
 export const login = async (payload: LoginRequest): Promise<LoginResponse> => {
-  return await axiosInstance.post("/api/auth/login", payload);
+  const response = await axiosInstance.post("/api/auth/login", payload);
+  return response.data;
 };

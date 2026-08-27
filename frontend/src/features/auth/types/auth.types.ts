@@ -19,3 +19,15 @@ export type LoginResponse = {
 export type RegisterResponse = {
   message: string;
 };
+
+export type MeResponse = {
+  message: string;
+  data: {
+    _id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    location: string;
+  };
+};
