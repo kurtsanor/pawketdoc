@@ -85,23 +85,7 @@ const MOCK_PENDING: PendingAccount[] = [
  */
 export const AdminVerificationPage = () => {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
-  const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
-
-  const filtered = MOCK_PENDING.filter((acc) => {
-    const matchesSearch =
-      acc.name.toLowerCase().includes(search.toLowerCase()) ||
-      acc.email.toLowerCase().includes(search.toLowerCase()) ||
-      (acc.organization ?? "").toLowerCase().includes(search.toLowerCase()) ||
-      (acc.lguOffice ?? "").toLowerCase().includes(search.toLowerCase());
-
-    const matchesRole = roleFilter === "all" || acc.role === roleFilter;
-
-    return matchesSearch && matchesRole;
-  }).sort(
-    (a, b) =>
-      new Date(b.submittedOn).getTime() - new Date(a.submittedOn).getTime(),
-  );
 
   return (
     <div className="flex w-full justify-center">
@@ -118,8 +102,6 @@ export const AdminVerificationPage = () => {
             </div>
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
               className="border border-gray-200 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent-hover w-full"
               placeholder="Search name, email, or organization"
             />
@@ -140,16 +122,7 @@ export const AdminVerificationPage = () => {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="mt-8 rounded-md border border-neutral-200 p-8 text-center text-zinc-500">
-            No pending applications found.
-          </div>
-        ) : (
-          <VerificationToggleableDisplay
-            filtered={filtered}
-            layoutMode={layoutMode}
-          />
-        )}
+        <VerificationToggleableDisplay layoutMode={layoutMode} />
       </div>
     </div>
   );

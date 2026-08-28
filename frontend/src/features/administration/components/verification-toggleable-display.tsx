@@ -1,10 +1,8 @@
 import { useUnverifiedUsers } from "../hooks/useUnverifiedUsers";
-import type { PendingAccount } from "../pages/admin-verification";
 import { VerificationCardGrid } from "./verification-card-grid";
 import { VerificationCardList } from "./verification-card-list";
 
 interface VerificationToggleableDisplayProps {
-  filtered: PendingAccount[];
   layoutMode: "grid" | "list";
 }
 
