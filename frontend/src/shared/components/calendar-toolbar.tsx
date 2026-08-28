@@ -4,6 +4,11 @@ import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 type CalendarToolbarProps = ToolbarProps<any, object>;
 
+/**
+ * The CalendarToolbar component renders a custom toolbar for the calendar, including navigation buttons and a view selection dropdown.
+ * @param param0 the props for the CalendarToolbar component, including label, onNavigate, onView, view, and views.
+ * @returns the rendered CalendarToolbar component.
+ */
 export default function CalendarToolbar({
   label,
   onNavigate,

@@ -8,6 +8,11 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
+/**
+ * A pagination component that renders page navigation controls and displays the current range of items being shown.
+ * @param param0 the props for the Pagination component, including currentPage, totalPages, totalItems, pageSize, and onPageChange callback function.
+ * @returns the rendered Pagination component.
+ */
 export const Pagination = ({
   currentPage,
   totalPages,

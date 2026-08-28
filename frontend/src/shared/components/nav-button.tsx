@@ -10,21 +10,36 @@ interface NavButtonProps {
     >;
   };
   isActive: boolean;
+  isCollapsed: boolean;
 }
 
-export const NavButton = ({ link, isActive }: NavButtonProps) => {
+/**
+ * A navigation button component that renders a link with an icon and text.
+ * @param param0 the props for the NavButton component, including the link object, isActive boolean, and isCollapsed boolean.
+ * @returns the rendered NavButton component.
+ */
+export const NavButton = ({ link, isActive, isCollapsed }: NavButtonProps) => {
   return (
     <li key={link.name}>
       <Link
         to={link.path}
-        className={`group mb-1 flex items-center rounded-md p-2 transition-colors hover:bg-neutral-100 ${isActive ? "bg-neutral-100" : ""}`}
+        className={`group flex h-10 items-center rounded-md p-2 transition-colors hover:bg-neutral-100 ${
+          isActive ? "bg-neutral-100" : ""
+        }`}
       >
         <link.icon
           size={20}
-          className={`mr-2 transition-colors text-accent fill-accent ${isActive ? "text-accent fill-accent" : "text-neutral-500 fill-none"}`}
+          className={`shrink-0 transition-all duration-200 ${
+            isCollapsed ? "mr-0" : "mr-2"
+          } ${
+            isActive ? "text-accent fill-accent" : "text-neutral-500 fill-none"
+          }`}
         />
+
         <span
-          className={`font-medium ${isActive ? "text-accent" : "text-neutral-500"} transition-colors`}
+          className={`overflow-hidden whitespace-nowrap font-medium transition-all duration-200 ${
+            isCollapsed ? "max-w-0 opacity-0" : "max-w-50 opacity-100"
+          } ${isActive ? "text-accent" : "text-neutral-500"}`}
         >
           {link.name}
         </span>

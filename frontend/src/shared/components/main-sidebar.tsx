@@ -5,14 +5,17 @@ import {
   IconUserCircle,
   IconChevronRight,
   IconChevronsLeft,
+  IconChevronsRight,
 } from "@tabler/icons-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useState } from "react";
 
 /**
  * The MainSidebar component renders the main sidebar navigation for the application.
  * @returns the rendered MainSidebar component.
  */
 export const MainSidebar = () => {
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const { data: user, isLoading } = useAuth();
   const pathnames = useLocation().pathname.split("/").filter(Boolean);
 
@@ -28,30 +31,47 @@ export const MainSidebar = () => {
     // }
     // return null;
 
-    return <NavButton link={link} isActive={isActive} />;
+    return (
+      <NavButton link={link} isActive={isActive} isCollapsed={isCollapsed} />
+    );
   });
 
   return (
-    <aside className="flex w-56 flex-col p-3">
-      <div className="mt-2 -ml-2 flex flex-col">
-        <div className="justify-end flex">
-          <button className="p-1 rounded md:hover:bg-neutral-100 transition-colors hover:cursor-pointer">
-            <IconChevronsLeft size={20} className="text-neutral-500" />
+    <aside
+      className={`flex flex-col p-3 transition-all duration-300 ${isCollapsed ? "w-16" : "w-56"}`}
+    >
+      <div className={`mt-2 ${isCollapsed ? "" : "-ml-2"} flex flex-col gap-1`}>
+        <div
+          className={`${isCollapsed ? "justify-center" : "justify-end"} flex`}
+        >
+          <button
+            onClick={() => setIsCollapsed((prev) => !prev)}
+            className="p-1 rounded md:hover:bg-neutral-100 transition-colors hover:cursor-pointer"
+          >
+            {isCollapsed ? (
+              <IconChevronsRight size={22} className="text-neutral-500" />
+            ) : (
+              <IconChevronsLeft size={22} className="text-neutral-500" />
+            )}
           </button>
         </div>
-        <img src="/pawlogo.png" alt="Logo" className="h-10 w-45" />
+        <img
+          src={isCollapsed ? "/purelogo.png" : "/pawlogo.png"}
+          alt="Logo"
+          className={isCollapsed ? "h-10 w-10" : "h-10 w-45"}
+        />
       </div>
       <nav className="mt-5 flex-1">
-        <ul className="flex flex-col">{navigationItems}</ul>
+        <ul className="flex flex-col gap-1">{navigationItems}</ul>
       </nav>
 
       {/* User Profile Section */}
-      <div className="mt-4 rounded-md mb-1 flex justify-between items-center hover:bg-neutral-100 p-2 cursor-pointer">
+      <div className="mt-4 rounded-md mb-1 flex justify-between items-center hover:bg-neutral-100 cursor-pointer">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
             <IconUserCircle size={30} />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className={`min-w-0 flex-1 ${isCollapsed ? "hidden" : "block"}`}>
             <p className="truncate font-semibold text-neutral-900">
               {user?.data.firstName} {user?.data.lastName}
             </p>

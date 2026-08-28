@@ -7,6 +7,11 @@ interface LayoutSwitchProps {
   onChange: (mode: LayoutMode) => void;
 }
 
+/**
+ * A layout switch component that allows users to toggle between grid and list views.
+ * @param param0 the props for the ListGrid component, including the current mode and onChange callback function.
+ * @returns the rendered ListGrid component.
+ */
 export default function ListGrid({ mode, onChange }: LayoutSwitchProps) {
   return (
     <div className="inline-flex bg-gray-100 rounded-md border border-gray-200">
