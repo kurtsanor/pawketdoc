@@ -12,33 +12,9 @@ export type Pet = Document & {
 
 
 // Search-related types
-
-// Inclusive date specification (where the specified dates are included in the range).
-// It should be interpreted as a range only if `dateUntil` is provided.
-type DateSpec = {
-  date : Date,
-  dateUntil? : Date,
-};
-
-export type PetGeneticsParametersDto = {
-  // TODO: This union seriously needs some reconsideration. What about "dog" (lowecase),
-  // or "Rabbit", maybe even "Hamster"?
-  expectedSpecies? : "Dog" | "Cat",
-  expectedBreed? : string,
-};
+}
 
 
-export type PetSearchParametersDto = {
-  expectedNamePattern? : string | RegExp,
-  // TODO: Same as last concern, unless users' options are simplified to two buttons for
-  // male and female, rather than typing them out.
-  expectedGender? : "Male" | "Female",
-
-  expectedBirthdateRange? : DateSpec,
-  expectedGenetics? : PetGeneticsParametersDto,
-  // sortingDirection : ??,
-  // sortingBase : ??, // Which data is being sorted.
-};
 
 
 export type PetSearchResultEntryDto = {
