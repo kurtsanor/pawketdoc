@@ -14,15 +14,16 @@ export type Pet = Document & {
 // Search-related types
 
 
-
-export type PetSearchResultEntryDto = {
-  // TODO: Schema doesn't seem to have petId, unlike the documents. Will assume this for
-  // now.
-  petId : Schema.Types.ObjectId,
-  name : string,
-  species : string,
-  breed : string,
-}
+// TODO: Deciding whether the full Pet object should be included, or omit a few
+// fields.
+export type PetSearchResultEntryDto = Pick<Pet,
+  "name"
+  | "species"
+  | "gender"
+  | "breed"
+  | "userId"
+  | "photoUrl"
+>
 
 
 export type PetSearchResultsDto = {
