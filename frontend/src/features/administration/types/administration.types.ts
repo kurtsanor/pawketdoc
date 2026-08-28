@@ -12,4 +12,29 @@ export type UnverifiedUser = {
   clinicName?: string; // Optional, only for VETERINARIAN
   veterinaryLicenseNumber?: string; // Optional, only for VETERINARIAN
   createdAt: string;
+  location: string;
+};
+
+/**
+ * RegistrationDetails type represents the structure of registration details for a specific user.
+ * It includes the user's information and an array of their registration attachments.
+ * This type is used for type-checking and ensuring consistency when working with registration details.
+ */
+export type RegistrationDetails = {
+  user: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    location: string;
+    role: "VETERINARIAN" | "LGU" | "OWNER";
+    clinicName?: string;
+    veterinaryLicenseNumber?: string;
+    email: string;
+    createdAt: string;
+  };
+  attachments: {
+    fileName: string;
+    fileUrl: string;
+    fileType: string;
+  }[];
 };

@@ -35,11 +35,8 @@ export const MainSidebar = () => {
     <aside className="flex w-56 flex-col p-3">
       <div className="mt-2 -ml-2 flex flex-col">
         <div className="justify-end flex">
-          <button className="p-0.5 rounded md:hover:bg-neutral-200">
-            <IconChevronsLeft
-              size={20}
-              className="text-neutral-400 hover:text-neutral-600"
-            />
+          <button className="p-1 rounded md:hover:bg-neutral-100 transition-colors hover:cursor-pointer">
+            <IconChevronsLeft size={20} className="text-neutral-500" />
           </button>
         </div>
         <img src="/pawlogo.png" alt="Logo" className="h-10 w-45" />

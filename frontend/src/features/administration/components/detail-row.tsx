@@ -12,7 +12,7 @@ interface DetailRowProps {
 export const DetailRow = ({ icon, label, value }: DetailRowProps) => {
   return (
     <div className="grid grid-cols-[130px_1fr] items-center gap-3">
-      <div className="flex min-w-0 items-center gap-2 text-zinc-400">
+      <div className="flex min-w-0 items-center gap-2 text-zinc-500">
         <span className="shrink-0">{icon}</span>
 
         <span className="truncate text-sm">{label}</span>

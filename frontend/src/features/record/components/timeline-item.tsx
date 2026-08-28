@@ -5,8 +5,8 @@ import {
   IconPill,
   IconNotes,
   IconRosetteDiscountCheckFilled,
-  IconPaperclip,
   IconUser,
+  IconChevronsRight,
 } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 
@@ -97,7 +97,7 @@ export const TimelineItem = ({
   const isVerified = record.verificationStatus === "verified";
 
   return (
-    <div key={record.id} className="flex gap-0">
+    <div key={record.id} className="flex gap-0 group">
       {/* Left — Date */}
       <div className="flex w-24 shrink-0 flex-col items-end pr-4 pt-5.5">
         <span className="text-right text-xs font-medium leading-tight text-zinc-500">
@@ -106,7 +106,7 @@ export const TimelineItem = ({
       </div>
 
       {/* Timeline column */}
-      <div className="relative flex w-5 shrink-0 justify-center">
+      <div className="relative flex shrink-0 justify-center">
         {/* Continuous vertical line */}
         <div
           className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2 bg-[#dfe5e3]"
@@ -114,15 +114,24 @@ export const TimelineItem = ({
         />
 
         {/* Horizontal line connecting timeline to card */}
-        <div
+        {/* <div
           className={`absolute left-1/2 top-[2.15rem] h-px w-5 ${config.dot} opacity-60`}
           aria-hidden="true"
-        />
+        /> */}
 
         {/* Event marker */}
-        <div
+        {/* <div
           className={`relative z-10 mt-5 h-7 w-1 shrink-0 rounded-full ${config.dot}`}
           aria-hidden="true"
+        /> */}
+        {/* <IconDiamonds
+          className="relative bg-white z-10 mt-4.5 top-px left-1.5 text-neutral-300 group-hover:text-accent transition-colors"
+          size={19}
+          fill="currentColor"
+        /> */}
+        <IconChevronsRight
+          className="relative z-10 mt-3.5 left-1.5 bg-white text-neutral-300 group-hover:text-accent transition-colors"
+          size={30}
         />
       </div>
 
@@ -153,19 +162,6 @@ export const TimelineItem = ({
 
           {/* Description */}
           <p className="leading-relaxed text-zinc-700">{record.description}</p>
-
-          {/* Attachment */}
-          {record.attachmentUrl && (
-            <a
-              href={record.attachmentUrl}
-              className="inline-flex items-center gap-1.5 text-xs text-accent hover:underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <IconPaperclip size={13} />
-              View attached document
-            </a>
-          )}
 
           {/* Footer */}
           <div className="flex items-center justify-between border-t border-neutral-100 pt-2 text-sm text-zinc-400">

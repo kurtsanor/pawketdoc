@@ -54,4 +54,39 @@ export class UserController {
       next(error);
     }
   };
+
+  /**
+   * Finds a user by their ID and retrieves their associated registration attachments.
+   * @returns the user and their registration attachments
+   */
+  findByIdWithAttachments = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const userId: string = req.params.id as string;
+      const response = await this.userService.findByIdWithAttachments(userId);
+      res.status(200).json({
+        message: "User and attachments fetched successfully.",
+        data: response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Removes a user and their associated registration attachments from the database.
+   * @returns a success message indicating that the user has been rejected and removed from the database along with their associated registration attachments.
+   */
+  reject = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId: string = req.params.id as string;
+      await this.userService.reject(userId);
+      res.status(200).json({ message: "User has been rejected" });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

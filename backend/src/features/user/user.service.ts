@@ -7,7 +7,14 @@ import {
   UserModel,
   VetModel,
 } from "./user.model.js";
-import { CreateAdminDto, CreateUserDto } from "./user.types.js";
+import {
+  BaseUser,
+  CreateAdminDto,
+  CreateUserDto,
+  LguUser,
+  RegistrationAttachment,
+  VetUser,
+} from "./user.types.js";
 import { RegisterResponse } from "../auth/auth.types.js";
 import { PasswordService } from "../../lib/password.service.js";
 import { UploadService } from "../../lib/upload.service.js";
@@ -96,7 +103,9 @@ export class UserService {
    * @param email the email address of the user to find
    * @returns the user document if found, otherwise null
    */
-  async findByEmail(email: string) {
+  async findByEmail(
+    email: string,
+  ): Promise<BaseUser | VetUser | LguUser | null> {
     return await UserModel.findOne({ email });
   }
 
@@ -105,7 +114,7 @@ export class UserService {
    * @param userId the id of the veterinarian
    * @returns the updated model of the vet
    */
-  async verify(userId: string) {
+  async verify(userId: string): Promise<VetUser | null> {
     return await VetModel.findOneAndUpdate(
       { _id: userId },
       { isVerified: true },
@@ -117,7 +126,7 @@ export class UserService {
    * @param userId the id of the user
    * @returns the updated user model
    */
-  async enable(userId: string) {
+  async enable(userId: string): Promise<BaseUser | null> {
     return await UserModel.findByIdAndUpdate(
       { _id: userId },
       { enabled: true },
@@ -128,15 +137,40 @@ export class UserService {
    * Finds all the unverified veterinarians/lgu
    * @returns a list of unverified veterinarians/lgu
    */
-  async findAllUnverified() {
+  async findAllUnverified(): Promise<(VetUser | LguUser)[]> {
     return await UserModel.find({ isVerified: false }).select("-password");
   }
 
   /**
+   * Finds a user by their ID and retrieves their associated registration attachments.
+   * @param userId the ID of the user to find
+   * @returns the user and their registration attachments
+   */
+  async findByIdWithAttachments(userId: string): Promise<{
+    user: BaseUser | VetUser | LguUser;
+    attachments: RegistrationAttachment[];
+  }> {
+    const user = await UserModel.findById(userId).select("-password");
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const attachments = await RegistrationAttachmentModel.find({
+      userId: user._id,
+    });
+
+    return {
+      user,
+      attachments,
+    };
+  }
+
+  /**
    * Initializes an admin account
+   * @param payload data containing admin information
    * @returns the created admin model
    */
-  async initAdminAccount(payload: CreateAdminDto) {
+  async initAdminAccount(payload: CreateAdminDto): Promise<BaseUser> {
     /**
      * Retrieve the password from the payload
      * then hash it before user creation
@@ -152,5 +186,15 @@ export class UserService {
       location: payload.location,
       enabled: true,
     });
+  }
+
+  /**
+   * Removes a user and their associated registration attachments from the database.
+   * @param userId the ID of the user to remove
+   * @returns a promise that resolves when the operation is complete
+   */
+  async reject(userId: string): Promise<void> {
+    await UserModel.findByIdAndDelete(userId);
+    await RegistrationAttachmentModel.deleteMany({ userId });
   }
 }

@@ -11,7 +11,7 @@
   --color-accent: #1d9e75;
   --color-saturated-accent: #e8f7f1;
   --color-secondary: #1a3c5e;
-  --color-accent-hover: #1a3c5e;
+  --color-accent-hover: #177f5e;
   --color-off-white: #fafafa;
   --color-warm-amber: #f5a623;
   --color-text: #c1c2c5;
@@ -151,7 +151,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 /* Left side: Today, arrows, and calendar label */
@@ -164,7 +164,7 @@
 .toolbar-arrows {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
 }
 
 .toolbar-label {
@@ -238,21 +238,32 @@
 }
 
 .custom-toolbar .today-button {
-  padding: 6px 10px;
-  border-radius: 0.375rem;
+  padding: 6px 18px;
+  border-radius: 9999px;
   font-weight: 600;
+  background-color: var(--color-accent) !important;
+  color: white !important;
+}
+
+.today-button:hover {
+  background-color: var(--color-accent-hover) !important;
+}
+
+.toolbar-icon-button:hover {
+  background-color: var(--color-neutral-200) !important;
 }
 
 .custom-toolbar .toolbar-icon-button {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 0.375rem;
+  /* width: 32px;
+  height: 32px; */
+  padding: 6px;
+  border-radius: 9999px;
+  background-color: var(--color-gray-100);
 }
 
 /* Slightly thicker Tabler arrow icons */
 .custom-toolbar .toolbar-icon-button svg {
-  stroke-width: 2.4;
+  stroke-width: 2;
 }
 
 /* Accessible hidden label */

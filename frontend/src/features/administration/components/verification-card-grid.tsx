@@ -4,7 +4,6 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import type { KeyboardEvent, MouseEvent } from "react";
-import type { PendingAccount } from "../pages/admin-verification";
 import { Link } from "react-router-dom";
 import type { UnverifiedUser } from "../types/administration.types";
 
@@ -26,19 +25,9 @@ export const VerificationCardGrid = ({
     ? details.clinicName
     : details.clinicName || "N/A";
 
-  const handleCardKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-    }
-  };
-
-  const handleViewClick = (event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-  };
-
   return (
     <Link
-      to={"1"}
+      to={details._id}
       aria-label={`Review application from ${details.firstName} ${details.lastName}`}
       className="group flex cursor-pointer flex-col overflow-hidden rounded-md
                  border border-neutral-200 bg-white hover:shadow-sm"
@@ -111,7 +100,6 @@ export const VerificationCardGrid = ({
       <div className="flex items-center justify-end border-t border-neutral-100 px-4 py-3">
         <button
           type="button"
-          onClick={handleViewClick}
           className="inline-flex items-center gap-1 rounded-md px-2 py-1
                      text-sm font-medium text-teal-700 transition-colors
                      hover:bg-teal-50 hover:text-teal-800 focus:outline-none

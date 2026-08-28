@@ -17,6 +17,13 @@ router.post(
 );
 
 router.post(
+  "/:id/reject",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  userController.reject,
+);
+
+router.post(
   "/:id/enable",
   authenticate,
   authorizeRoles("ADMIN"),
@@ -28,6 +35,13 @@ router.get(
   authenticate,
   authorizeRoles("ADMIN"),
   userController.findAllUnverified,
+);
+
+router.get(
+  "/:id/attachments",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  userController.findByIdWithAttachments,
 );
 
 export default router;
