@@ -12,8 +12,6 @@ export type Pet = Document & {
 
 
 // Search-related types
-}
-
 
 
 
