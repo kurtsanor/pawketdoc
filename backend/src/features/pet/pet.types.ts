@@ -11,6 +11,23 @@ export type Pet = Document & {
 };
 
 
+// DB DTOs
+
+export type NewPetDto = {
+  name : string,
+  gender : "Male" | "Female",
+  birthdate : Date,
+
+  species : "Dog" | "Cat",
+  breed : string,
+
+  photoUrl?: string,
+}
+
+
+export type UpdatePetDto = Partial<NewPetDto>
+
+
 // Search-related types
 
 
