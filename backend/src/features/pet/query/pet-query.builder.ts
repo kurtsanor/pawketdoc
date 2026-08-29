@@ -8,7 +8,7 @@ export class PetQueryBuilder {
 
 
     private static assert_dateIsOld(date : Date, message : string = `Date assertion failed (given : ${date})`) {
-        if (date.valueOf() > Date.now().valueOf()) {
+        if (date > new Date()) {
             throw Error(`${message}`)
         }
     }
