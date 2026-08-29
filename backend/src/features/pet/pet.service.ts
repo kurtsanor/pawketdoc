@@ -13,11 +13,25 @@ export class PetService {
     parameters : QueryFilter<Pet>,
     entryCount : number = 20,
     pageSize : number = 1,
+    verbosity : "names" | "profile" | "full" = "full"
   ) : Promise<PetSearchResultEntryDto[]> {
+    var fieldSelection
+
+    switch (verbosity) {
+      case "full" :
+        return await PetModel.find(parameters)
+          .skip(entryCount * (pageSize - 1))
+          .limit(pageSize)
+          .lean()
+      
+      case "names" : fieldSelection = "userId name"
+      case "profile" : fieldSelection = "userId name gender photoUrl"
+    }
+    
     return await PetModel.find(parameters)
-        .select("userId name species breed gender")
-        .skip(entryCount * (pageSize - 1))
-        .limit(pageSize)
-        .lean()
+      .select(fieldSelection)
+      .skip(entryCount * (pageSize - 1))
+      .limit(pageSize)
+      .lean()
   }
 }
