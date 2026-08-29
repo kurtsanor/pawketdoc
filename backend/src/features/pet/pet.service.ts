@@ -2,31 +2,20 @@ import { injectable } from "tsyringe";
 import { PetModel } from "./pet.model.js";
 import { QueryFilter } from "mongoose";
 import { Pet, PetSearchResultEntryDto, NewPetDto, UpdatePetDto } from "./pet.types.js";
+import { PetSchema, NewPetDtoSchema, UpdatePetDtoSchema } from "./pet.schema.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
   constructor() {}
 
   public async create(payload : NewPetDto) {
-    if (payload.birthdate > new Date()) {
-      throw new Error(`Birth dates cannot be in the future (given: ${payload.birthdate}`)
+    const safePayload = PetSchema.safeParse(payload)
 
-    // TODO: Is there specific treatment to each of these fields?
-    } else if (!payload.breed.trim()) {
-      throw new Error(`Given breed is empty`)
-
-    } else if (!payload.name.trim()) {
-      throw new Error(`Given name is empty`)
-
-    // TODO: Do we limit the length of these string fields? 
-    } else if (payload.name.length > 256) {
-      throw new Error(`Given name exceeds 256 characters`)
-
-    } else if (payload.breed.length > 256) { // TODO: Surely this shouldn't be limited, right?
-      throw new Error(`Given species exceeds 256 characters`)
+    if (!safePayload.success) {
+      throw new Error(`Schema failure: ${safePayload.error.message}`)
     }
 
-    return await PetModel.create(payload)
+    return await PetModel.create(safePayload.data)
   }
 
 
@@ -35,8 +24,14 @@ export class PetService {
       // Callers should handle this Error instead of relying on some default value.
       throw new Error("Nothing to update.")
     }
+
+    var safePayload = UpdatePetDtoSchema.safeParse(payload)
+
+    if (!safePayload.success) {
+      throw new Error(`Pet update schema failure: ${safePayload.error.message}`)
+    }
     
-    var petDocument = await PetModel.findByIdAndUpdate(petId, payload)
+    var petDocument = await PetModel.findByIdAndUpdate(petId, safePayload.data)
     
     if (petDocument == null) {
       throw new Error(`Pet of ID ${petId} is not recognized in the database.`)
