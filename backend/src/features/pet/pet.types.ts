@@ -1,4 +1,4 @@
-import { Document, Schema } from "mongoose";
+import { Document, QueryFilter, Types } from "mongoose";
 
 
 export type BasePet = {
@@ -14,7 +14,7 @@ export type BasePet = {
 
 
 export type Pet = Document & BasePet & {
-  userId: Schema.Types.ObjectId;
+  userId: Types.ObjectId;
   // name: string;
   // species: "Dog" | "Cat";
   // breed: string;
@@ -28,6 +28,8 @@ export type Pet = Document & BasePet & {
 
 export type NewPetDto = BasePet // Contextual alias
 export type UpdatePetDto = Partial<BasePet>
+
+export type SearchPetDto = QueryFilter<Pet>
 
 
 // Search-related types
