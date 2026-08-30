@@ -27,7 +27,9 @@ const baseRecordSchema = new Schema<BaseRecord>(
         {
           publicId: { type: String, required: true },
           fileName: { type: String, required: true },
-          fileType: { type: String, required: true },
+          mimeType: { type: String, required: true },
+          resourceType: { type: String, required: true },
+          format: { type: String, required: true },
         },
       ],
       default: [],

@@ -84,7 +84,10 @@ export class UserService {
 
     if (payload.role !== "OWNER") {
       const absoluteBuffer = Buffer.from(payload.files[0]!);
-      const uploadResult = await this.uploadService.uploadFile(absoluteBuffer);
+      const uploadResult = await this.uploadService.uploadFile(
+        absoluteBuffer,
+        "pawketdoc/register_attachments",
+      );
 
       // Save the uploaded file information to the user document
       await RegistrationAttachmentModel.create({

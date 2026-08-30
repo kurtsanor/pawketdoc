@@ -15,7 +15,10 @@ export type RecordType = (typeof RECORD_TYPES)[number];
 export type RecordAttachment = {
   publicId: string;
   fileName: string;
-  fileType: string;
+  mimeType: string;
+  resourceType: string;
+  format: string;
+  _id?: Types.ObjectId;
 };
 
 /**
@@ -39,7 +42,6 @@ export type CreateRecordDto = {
   title: string;
   recordDate: Date;
   notes: string;
-  attachments?: RecordAttachment[];
 } & Record<string, unknown>;
 
 export type UpdateRecordDto = Record<string, unknown>;

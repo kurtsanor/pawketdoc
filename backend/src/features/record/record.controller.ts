@@ -71,4 +71,60 @@ export class RecordController {
       next(error);
     }
   };
+
+  addAttachments = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const record = await this.recordService.addAttachments(
+        String(req.params.recordId),
+        (req.files as Express.Multer.File[] | undefined) ?? [],
+        req.user!,
+      );
+      res
+        .status(201)
+        .json({ message: "Attachments uploaded successfully", data: record });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getAttachment = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const attachment = await this.recordService.getAttachmentDownloadUrl(
+        String(req.params.recordId),
+        String(req.params.attachmentId),
+        req.user!,
+      );
+      res.json({
+        message: "Attachment download URL generated successfully",
+        data: attachment,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  removeAttachment = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      await this.recordService.removeAttachment(
+        String(req.params.recordId),
+        String(req.params.attachmentId),
+        req.user!,
+      );
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
 }

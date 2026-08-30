@@ -4,18 +4,11 @@ import { RECORD_TYPES } from "./record.types.js";
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid ObjectId");
 const nonEmptyString = z.string().trim().min(1);
 
-const attachmentSchema = z.object({
-  publicId: nonEmptyString,
-  fileName: nonEmptyString,
-  fileType: nonEmptyString,
-});
-
 const baseRecordSchema = z.object({
   petId: objectId,
   title: nonEmptyString,
   recordDate: z.coerce.date(),
   notes: nonEmptyString,
-  attachments: z.array(attachmentSchema).optional(),
 });
 
 export const createRecordSchema = z.discriminatedUnion("type", [
@@ -79,7 +72,6 @@ export const updateRecordSchema = z
     title: nonEmptyString.optional(),
     recordDate: z.coerce.date().optional(),
     notes: nonEmptyString.optional(),
-    attachments: z.array(attachmentSchema).optional(),
     vaccineName: nonEmptyString.optional(),
     manufacturer: nonEmptyString.optional(),
     batchNumber: nonEmptyString.optional(),
