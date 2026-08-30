@@ -2,6 +2,7 @@ import "reflect-metadata"; // Must be the absolute first import in the applicati
 import express, { Application } from "express";
 import authRoutes from "./features/auth/auth.routes.js";
 import userRoutes from "./features/user/user.routes.js";
+import petRoutes from "./features/pet/pet.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
@@ -26,6 +27,7 @@ app.get("/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/pets", petRoutes);
 
 // Global error handler
 app.use(
