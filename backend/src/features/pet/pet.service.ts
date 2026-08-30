@@ -1,7 +1,7 @@
 import { injectable } from "tsyringe";
 import { PetModel } from "./pet.model.js";
-import { QueryFilter } from "mongoose";
-import { Pet, PetSearchResultEntryDto, NewPetDto, UpdatePetDto } from "./pet.types.js";
+import { QueryFilter, Types } from "mongoose";
+import { Pet, PetSearchResultEntryDto, NewPetDto, UpdatePetDto, SearchPetDto } from "./pet.types.js";
 import { PetSchema, NewPetDtoSchema, UpdatePetDtoSchema } from "./pet.schema.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
@@ -47,12 +47,14 @@ export class PetService {
 
 
   public async search(
-    parameters : QueryFilter<Pet>,
+    parameters : SearchPetDto,
     entryCount : number = 20,
     pageSize : number = 1,
     verbosity : "names" | "profile" | "full" = "full"
   ) : Promise<PetSearchResultEntryDto[]> {
     var fieldSelection
+
+    console.log(parameters.userId)
 
     switch (verbosity) {
       case "full" :
