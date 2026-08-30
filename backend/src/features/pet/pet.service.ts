@@ -42,7 +42,15 @@ export class PetService {
 
 
   public async remove(petId : string) {
-    return await PetModel.findByIdAndDelete(petId)
+    console.log (petId)
+    const removedDocument = await PetModel.findByIdAndDelete(petId)
+
+    // Don't silently handle this. I had to figure out why pet docs are not deleted for half an hour.
+    if (!removedDocument) {
+      throw new Error("Pet document does not exist.")
+    }
+
+    return removedDocument;
   }
 
 
