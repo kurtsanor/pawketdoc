@@ -2,6 +2,8 @@ import { Document, QueryFilter, Types } from "mongoose";
 
 
 export type BasePet = {
+  userId: Types.ObjectId;
+
   name : string,
   gender : "Male" | "Female",
   birthdate : Date,
@@ -13,15 +15,7 @@ export type BasePet = {
 }
 
 
-export type Pet = Document & BasePet & {
-  userId: Types.ObjectId;
-  // name: string;
-  // species: "Dog" | "Cat";
-  // breed: string;
-  // birthdate: Date;
-  // gender: "Male" | "Female";
-  // photoUrl?: string; // Optional field for the pet's photo URL
-};
+export type Pet = Document & BasePet
 
 
 // DB DTOs
