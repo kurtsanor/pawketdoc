@@ -81,6 +81,12 @@ export class PetQueryBuilder {
     }
 
 
+    public ownedBy(user : string) {
+        var userId = new Types.ObjectId(user)
+        this.query.userId = userId
+    }
+
+
     public get() : QueryFilter<Pet> {
         return this.query
     }
