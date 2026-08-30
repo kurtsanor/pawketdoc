@@ -19,9 +19,9 @@ const baseRecordSchema = new Schema<BaseRecord>(
   {
     petId: { type: Schema.Types.ObjectId, ref: "Pet", required: true },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    title: { type: String, required: true },
+    title: { type: String, required: true, trim: true },
     recordDate: { type: Date, required: true },
-    notes: { type: String, required: true },
+    notes: { type: String, required: true, trim: true },
     attachments: {
       type: [
         {
@@ -38,6 +38,10 @@ const baseRecordSchema = new Schema<BaseRecord>(
     discriminatorKey: "type", // Allows for different types of records to be stored in the same collection
   },
 );
+
+baseRecordSchema.index({ petId: 1, recordDate: -1 });
+baseRecordSchema.index({ petId: 1, type: 1, recordDate: -1 });
+baseRecordSchema.index({ userId: 1 });
 
 export const RecordModel = mongoose.model("Record", baseRecordSchema);
 

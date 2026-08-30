@@ -1,5 +1,23 @@
 import { Document, Types } from "mongoose";
 
+export const RECORD_TYPES = [
+  "Vaccination",
+  "Medical Examination",
+  "Treatment",
+  "Medication",
+  "Laboratory Test",
+  "Procedure",
+  "Observation",
+] as const;
+
+export type RecordType = (typeof RECORD_TYPES)[number];
+
+export type RecordAttachment = {
+  publicId: string;
+  fileName: string;
+  fileType: string;
+};
+
 /**
  * BaseRecord represents the common structure for all types of records in the system.
  * It includes fields for the pet ID, user ID, title, record date, notes, and attachments.
@@ -8,14 +26,33 @@ import { Document, Types } from "mongoose";
 export type BaseRecord = Document & {
   petId: Types.ObjectId;
   userId: Types.ObjectId;
+  type: RecordType;
   title: string;
   recordDate: Date;
   notes: string;
-  attachments: {
-    publicId: string;
-    fileName: string;
-    fileType: string;
-  }[];
+  attachments: RecordAttachment[];
+};
+
+export type CreateRecordDto = {
+  petId: string;
+  type: RecordType;
+  title: string;
+  recordDate: Date;
+  notes: string;
+  attachments?: RecordAttachment[];
+} & Record<string, unknown>;
+
+export type UpdateRecordDto = Record<string, unknown>;
+
+export type RecordFilters = {
+  type?: RecordType;
+  createdBy?: string;
+  fromDate?: Date;
+  toDate?: Date;
+  search?: string;
+  page: number;
+  limit: number;
+  sortOrder: "asc" | "desc";
 };
 
 /**
