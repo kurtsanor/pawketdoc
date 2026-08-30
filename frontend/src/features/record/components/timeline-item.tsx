@@ -146,7 +146,7 @@ export const TimelineItem = ({
             <div className="flex min-w-0 items-center gap-2">
               <h3 className="truncate text-lg font-semibold">{record.title}</h3>
 
-              <span className="shrink-0 text-sm text-zinc-400 first-letter:uppercase">
+              <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm first-letter:uppercase">
                 {record.recordType}
               </span>
             </div>

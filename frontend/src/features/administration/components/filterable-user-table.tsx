@@ -20,22 +20,22 @@ export const FilterableUserTable = ({
       <table className="min-w-full">
         <thead className="bg-off-white">
           <tr>
-            <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
+            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
               User
             </th>
-            <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
+            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
               Role
             </th>
-            <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
+            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
               Status
             </th>
-            <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
-              Organization / Office
+            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
+              Clinic / Office
             </th>
-            <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
+            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
               Joined on
             </th>
-            <th className="px-4 py-5 text-left text-sm font-semibold text-zinc-500">
+            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
               Actions
             </th>
           </tr>
