@@ -1,10 +1,12 @@
 import "reflect-metadata"; // Must be the absolute first import in the application
 import express, { Application } from "express";
 import authRoutes from "./features/auth/auth.routes.js";
+import documentRoutes from "./features/document/document.routes.js";
 import recordRoutes from "./features/record/record.routes.js";
 import userRoutes from "./features/user/user.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import multer from "multer";
 
 const app: Application = express();
 
@@ -26,6 +28,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/documents", documentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/records", recordRoutes);
 
@@ -38,7 +41,7 @@ app.use(
     next: express.NextFunction,
   ) => {
     console.error(err.stack); // Logs error details for debugging.
-    const statusCode = err.status || 500; // Sets status code (default: 500 Internal Server Error).
+    const statusCode = err instanceof multer.MulterError ? 400 : err.status || 500;
     const message = err.message || "Internal Server Error"; // Sets a generic error message.
     res.status(statusCode).json({ message: message }); // Sends the error response to the client.
   },
