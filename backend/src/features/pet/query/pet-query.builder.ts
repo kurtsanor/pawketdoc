@@ -1,10 +1,10 @@
-import { QueryFilter } from "mongoose";
+import { QueryFilter, Types } from "mongoose";
 
-import { Pet } from "../pet.types.js";
+import { Pet, SearchPetDto } from "../pet.types.js";
 
 
 export class PetQueryBuilder {
-    private query : QueryFilter<Pet> = {};
+    private query : SearchPetDto = {};
 
 
     private static assert_dateIsOld(date : Date, message : string = `Date assertion failed (given : ${date})`) {
@@ -78,6 +78,12 @@ export class PetQueryBuilder {
         this.query.breed = (breed == null || !breed.trim())
             ? "Unknown" // TODO: Default string?
             : breed // TODO: String limit?
+    }
+
+
+    public ownedBy(user : string) {
+        var userId = new Types.ObjectId(user)
+        this.query.userId = userId
     }
 
 

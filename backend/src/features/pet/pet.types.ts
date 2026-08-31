@@ -1,7 +1,9 @@
-import { Document, Schema } from "mongoose";
+import { Document, QueryFilter, Types } from "mongoose";
 
 
 export type BasePet = {
+  userId: Types.ObjectId;
+
   name : string,
   gender : "Male" | "Female",
   birthdate : Date,
@@ -13,21 +15,15 @@ export type BasePet = {
 }
 
 
-export type Pet = Document & BasePet & {
-  userId: Schema.Types.ObjectId;
-  // name: string;
-  // species: "Dog" | "Cat";
-  // breed: string;
-  // birthdate: Date;
-  // gender: "Male" | "Female";
-  // photoUrl?: string; // Optional field for the pet's photo URL
-};
+export type Pet = Document & BasePet
 
 
 // DB DTOs
 
 export type NewPetDto = BasePet // Contextual alias
 export type UpdatePetDto = Partial<BasePet>
+
+export type SearchPetDto = QueryFilter<Pet>
 
 
 // Search-related types

@@ -1,13 +1,19 @@
+import { isValidObjectId } from "mongoose";
 import z, { date } from "zod";
 
 
 export const PetSchema = z.object({
+    userId : z.string().refine(
+        isValidObjectId,
+        { message: "Invalid ObjectId" }
+    ),
+
     name : z.string()
         .max(256)
         .nonoptional(),
         
     gender : z.enum(["Male", "Female"]),
-    birthdate : z.date()
+    birthdate : z.coerce.date()
         .refine(
             date => date <= new Date(),
             { message : "Birthdate cannot be in the future." }
