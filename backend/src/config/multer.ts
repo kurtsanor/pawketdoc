@@ -18,8 +18,11 @@ const upload = multer({
     allowed.includes(file.mimetype)
       ? cb(null, true)
       : cb(
-          new Error(
-            "Invalid file type. Only JPEG, PNG, PDF, and WebP images are accepted.",
+          Object.assign(
+            new Error(
+              "Invalid file type. Only JPEG, PNG, PDF, and WebP files are accepted.",
+            ),
+            { status: 400 },
           ),
         );
   },
