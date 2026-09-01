@@ -8,6 +8,12 @@ export const PetSchema = z.object({
   }),
   species: z.enum(["Dog", "Cat"]),
   breed: z.string().max(512).nonempty(),
+  biography: z.string().max(1024).optional(),
+  isNeutered: z.preprocess((value) => {
+    if (value === "true") return true;
+    if (value === "false") return false;
+    return value;
+  }, z.boolean()),
 });
 
 export const NewPetDtoSchema = PetSchema; // Contextual alias

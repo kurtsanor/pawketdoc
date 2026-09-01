@@ -3,7 +3,7 @@ import { Pet } from "./pet.types.js";
 
 /**
  * PetSchema defines the structure of the pet document in MongoDB.
- * It includes fields like userId, name, species, breed, birthdate, gender, and an optional photoUrl.
+ * It includes fields like userId, name, species, breed, birthdate, gender, biography, and an optional photoUrl.
  * The userId field is a reference to the User model, establishing a relationship between pets and their owners.
  * The timestamps option automatically adds createdAt and updatedAt fields to the schema.
  */
@@ -15,6 +15,8 @@ const petSchema = new Schema<Pet>(
     breed: { type: String, required: true },
     birthdate: { type: Date, required: true },
     gender: { type: String, enum: ["Male", "Female"], required: true },
+    isNeutered: { type: Boolean, required: true },
+    biography: { type: String, required: false }, // Optional field for the pet's biography
     photoUrl: { type: String, required: false }, // Optional field for the pet's photo URL
   },
   {

@@ -41,6 +41,7 @@ export class PetService {
       species: payload.species,
       breed: payload.breed,
       photoUrl: url?.secure_url,
+      isNeutered: payload.isNeutered,
     });
   }
 

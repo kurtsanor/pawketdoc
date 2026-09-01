@@ -2,10 +2,18 @@ export type Pet = {
   _id: string;
   name: string;
   species: string;
+  gender: "Male" | "Female";
   breed: string;
-  birthdate: string;
+  birthdate: Date;
+  isNeutered: boolean;
+  biography?: string; // Optional field for the pet's biography
   photoUrl?: string; // Optional field for the pet's photo URL
   userId: string; // ID of the user who owns the pet
   createdAt: string;
   updatedAt: string;
 };
+
+// export type CreatePetRequest = Omit<
+//   Pet,
+//   "_id" | "createdAt" | "updatedAt" | "photoUrl" | "userId"
+// > & {};
