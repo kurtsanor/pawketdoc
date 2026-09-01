@@ -17,6 +17,13 @@ const petController = container.resolve(PetController);
 router.get("/", authenticate, petController.findAllByUserId);
 
 /**
+ * Finds a pet by its ID and ensures that the requester is the owner of the pet.
+ * @route GET api/pets/:petId
+ * @param petId the ID of the pet to be retrieved.
+ */
+router.get("/:petId", authenticate, petController.findByIdOwnedBy);
+
+/**
  * Creates a new pet for the authenticated user.
  * @route POST api/pets
  */

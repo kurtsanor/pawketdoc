@@ -1,5 +1,5 @@
-export const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-PH", {
+export const formatDate = (date: Date) =>
+  new Date(date).toLocaleDateString("en-PH", {
     year: "numeric",
     month: "short",
     day: "numeric",

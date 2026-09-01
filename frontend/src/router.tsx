@@ -22,6 +22,10 @@ import {
 import { SharedWithMePage } from "./features/sharing";
 import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
 import { ProtectedRoute } from "./routes/protected-route";
+import { findPetById } from "./features/pet/api/find-pet";
+import { queryClient } from "./lib/query-client";
+import type { ApiResponse } from "./shared/types/api-response";
+import type { Pet } from "./features/pet/types/pet.types";
 
 /**
  * Creates a router for the application using React Router.
@@ -56,7 +60,17 @@ const router = createBrowserRouter([
               {
                 path: ":petId",
                 element: <PetLayout />,
-                handle: { breadcrumb: "Mikado" },
+                id: "pet-detail",
+                loader: async ({ params }) => {
+                  return queryClient.ensureQueryData({
+                    queryKey: ["pet", params.petId],
+                    queryFn: () => findPetById(params.petId!),
+                  });
+                },
+                handle: {
+                  breadcrumb: (data: ApiResponse<Pet>) =>
+                    data.data?.name || "Pet name",
+                },
                 children: [
                   {
                     index: true,
@@ -143,6 +157,7 @@ const router = createBrowserRouter([
                   {
                     index: true,
                     element: <PetOverviewPage />,
+
                     handle: { breadcrumb: "Overview" },
                   },
                   {

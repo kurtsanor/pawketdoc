@@ -51,6 +51,28 @@ export class PetController {
   };
 
   /**
+   * Finds a pet by its ID and ensures that the requester is the owner of the pet.
+   * @returns a success message and the pet document if found and owned by the user.
+   */
+  findByIdOwnedBy = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const petId = req.params.petId as string;
+      const userId = req.user?.userId as string;
+      const response = await this.petService.findByIdOwnedBy(petId, userId);
+      if (!response) {
+        return res
+          .status(404)
+          .json({ message: "Pet not found or not owned by the user" });
+      }
+      res
+        .status(200)
+        .json({ message: "Pet fetched successfully", data: response });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Updates an existing pet's information.
    * @returns a success message and the updated pet document.
    * @throws an error if the pet update fails, which is passed to the next middleware for handling.

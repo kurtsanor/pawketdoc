@@ -6,15 +6,11 @@ import {
   IconVenus,
   IconCheck,
 } from "@tabler/icons-react";
+import type { Pet } from "../types/pet.types";
+import { formatDate } from "@/utils/dateFormatter";
 
 interface DetailsGridProps {
-  pet: {
-    birthdate: string;
-    species: string;
-    breed: string;
-    gender: "Male" | "Female";
-    isNeutered: boolean;
-  };
+  pet: Pet;
 }
 
 /**
@@ -32,7 +28,9 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
 
         <div className="flex flex-col">
           <dt className="text-base font-medium text-zinc-900">Birthdate</dt>
-          <dd className="text-sm text-zinc-500">{pet.birthdate}</dd>
+          <dd className="text-sm text-zinc-500">
+            {pet?.birthdate && formatDate(pet.birthdate)}
+          </dd>
         </div>
       </div>
 
@@ -43,7 +41,7 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
 
         <div className="flex flex-col">
           <dt className="text-base font-medium text-zinc-900">Species</dt>
-          <dd className="text-sm text-zinc-500">{pet.species}</dd>
+          <dd className="text-sm text-zinc-500">{pet?.species}</dd>
         </div>
       </div>
 
@@ -54,7 +52,7 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
 
         <div className="flex flex-col">
           <dt className="text-base font-medium text-zinc-900">Breed</dt>
-          <dd className="text-sm text-zinc-500">{pet.breed}</dd>
+          <dd className="text-sm text-zinc-500">{pet?.breed}</dd>
         </div>
       </div>
 
@@ -69,7 +67,7 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
 
         <div className="flex flex-col">
           <dt className="text-base font-medium text-zinc-900">Sex</dt>
-          <dd className="text-sm text-zinc-500">{pet.gender}</dd>
+          <dd className="text-sm text-zinc-500">{pet?.gender}</dd>
         </div>
       </div>
 
@@ -83,7 +81,7 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
             Neutered / Spayed
           </dt>
           <dd className="text-sm text-zinc-500">
-            {pet.isNeutered ? "Yes" : "No"}
+            {pet?.isNeutered ? "Yes" : "No"}
           </dd>
         </div>
       </div>

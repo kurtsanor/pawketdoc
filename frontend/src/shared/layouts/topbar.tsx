@@ -1,35 +1,29 @@
-import { useMatches } from "react-router-dom";
+import { useMatches, type UIMatch } from "react-router-dom";
 import { Breadcrumbs } from "../components/bread-crumbs";
 
-interface Match {
-  handle?: {
-    breadcrumb?: string;
-  };
-  pathname: string;
+interface CustomHandle {
+  breadcrumb?: ((data: any) => React.ReactNode) | React.ReactNode;
 }
 
 export const Topbar = () => {
-  // const pathnames = useLocation().pathname.split("/").filter(Boolean);
-
-  // //Map the pathnames to the breadcrumb format
-  // const items = pathnames.map((segment, index) => {
-  //   const href = `/${pathnames.slice(0, index + 1).join("/")}`;
-  //   const label = segment.charAt(0).toUpperCase() + segment.slice(1);
-  //   return { label, href };
-  // });
-
-  const matches = useMatches() as Match[];
-
-  console.log(matches);
+  const matches = useMatches() as UIMatch<unknown, CustomHandle>[];
 
   const items = matches
     .filter((match) => match.handle?.breadcrumb)
-    .map((match: any) => ({
-      label: match.handle.breadcrumb,
-      href: match.pathname,
-    }));
+    .map((match) => {
+      const breadcrumb = match.handle!.breadcrumb;
 
-  // console.log("items: ", items);
+      // Safely check if breadcrumb is a function or a static value
+      const label =
+        typeof breadcrumb === "function"
+          ? breadcrumb(match.loaderData)
+          : breadcrumb;
+
+      return {
+        label,
+        href: match.pathname,
+      };
+    });
 
   return (
     <div className="p-4">

@@ -11,7 +11,7 @@ export const Breadcrumbs = ({
   items = [],
   homeHref = "/",
 }: {
-  items?: Array<{ label: string; href?: string }>;
+  items?: Array<{ label: React.ReactNode; href?: string }>;
   homeHref?: string;
 }) => {
   return (
@@ -46,7 +46,7 @@ export const Breadcrumbs = ({
           const isLast = index === items.length - 1;
 
           return (
-            <li key={item.label} className="flex items-center gap-2">
+            <li key={item.href} className="flex items-center gap-2">
               {/* Chevron Separator before every item */}
               <IconChevronRight
                 className="h-4 w-4 shrink-0 text-gray-400"

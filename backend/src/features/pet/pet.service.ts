@@ -42,6 +42,7 @@ export class PetService {
       breed: payload.breed,
       photoUrl: url?.secure_url,
       isNeutered: payload.isNeutered,
+      biography: payload.biography,
     });
   }
 
@@ -157,5 +158,15 @@ export class PetService {
    */
   async findAllByUserId(userId: string): Promise<Pet[] | null> {
     return await PetModel.find({ userId }).lean();
+  }
+
+  /**
+   * Finds a pet by its ID and ensures that the requester is the owner of the pet.
+   * @param petId the ID of the pet to find
+   * @param userId the ID of the user making the request
+   * @returns the pet document if found and owned by the user, or null if not found or not owned by the user
+   */
+  async findByIdOwnedBy(petId: string, userId: string): Promise<Pet | null> {
+    return await PetModel.findOne({ _id: petId, userId }).lean();
   }
 }

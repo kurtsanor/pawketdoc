@@ -7,14 +7,10 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { PetStats } from "./pet-stats";
+import type { Pet } from "../types/pet.types";
 
 interface OverviewHeaderProps {
-  pet: {
-    name: string;
-    breed: string;
-    birthdate: string;
-    species: string;
-  };
+  pet: Pet;
   setIsQuickShareOpen: (isOpen: boolean) => void;
   setIsGrantVetOpen: (isOpen: boolean) => void;
 }
@@ -50,13 +46,13 @@ export const OverviewHeader = ({
       <header className="flex items-start justify-between">
         <div className="flex gap-4">
           <img
-            src="/src/assets/cat.jpg"
+            src={pet.photoUrl || "/src/assets/cat.jpg"}
             alt="Pet"
             className="w-25 h-16 object-cover rounded-md"
           />
           <div className="flex flex-col justify-center">
-            <h1 className="text-3xl font-bold">{pet.name}</h1>
-            <p className="text-zinc-500">{pet.breed}</p>
+            <h1 className="text-3xl font-bold tracking-tight">{pet?.name}</h1>
+            <p className="text-zinc-500">{pet?.breed}</p>
           </div>
         </div>
 

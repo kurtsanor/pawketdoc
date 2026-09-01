@@ -32,7 +32,12 @@ export const MainSidebar = () => {
     // return null;
 
     return (
-      <NavButton link={link} isActive={isActive} isCollapsed={isCollapsed} />
+      <NavButton
+        key={link.path}
+        link={link}
+        isActive={isActive}
+        isCollapsed={isCollapsed}
+      />
     );
   });
 
