@@ -1,4 +1,4 @@
-import { injectable } from "tsyringe";
+import { inject, injectable } from "tsyringe";
 import { PetModel } from "./pet.model.js";
 import {
   Pet,
@@ -7,47 +7,95 @@ import {
   UpdatePetDto,
   SearchPetDto,
 } from "./pet.types.js";
-import {
-  PetSchema,
-  NewPetDtoSchema,
-  UpdatePetDtoSchema,
-} from "./pet.schema.js";
+import { UploadService } from "../../lib/upload.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
-  constructor() {}
+  constructor(@inject(UploadService) private uploadService: UploadService) {}
 
-  async create(payload: NewPetDto) {
-    const safePayload = PetSchema.safeParse(payload);
+  /**
+   * Creates a new pet.
+   * @param payload the data for the new pet, adhering to the NewPetDto structure.
+   * @returns a promise resolving to the created pet document.
+   */
+  async create(payload: NewPetDto): Promise<Pet> {
+    let url;
 
-    if (!safePayload.success) {
-      throw new Error(`Schema failure: ${safePayload.error.message}`);
+    /**
+     * If a photo is provided in the payload,
+     * upload it to the cloud storage and retrieve the URL.
+     */
+    if (payload.photo) {
+      // Upload the photo and get the URL
+      url = await this.uploadService.uploadFile(
+        payload.photo,
+        "pawketdoc/pet_profiles",
+      );
     }
 
-    return await PetModel.create(safePayload.data);
+    return await PetModel.create({
+      name: payload.name,
+      userId: payload.userId,
+      gender: payload.gender,
+      birthdate: payload.birthdate,
+      species: payload.species,
+      breed: payload.breed,
+      photoUrl: url?.secure_url,
+    });
   }
 
+  /**
+   * Updates an existing pet's information.
+   * @param petId the ID of the pet to be updated.
+   * @param payload the data to update the pet with, adhering to the UpdatePetDto structure.
+   * @returns the updated pet document.
+   */
   async update(petId: string, payload: UpdatePetDto) {
     if (Object.keys(payload).length === 0) {
       // Callers should handle this Error instead of relying on some default value.
       throw new Error("Nothing to update.");
     }
 
-    var safePayload = UpdatePetDtoSchema.safeParse(payload);
+    /**
+     * Check if the pet document exists and if the requester is the owner of the pet.
+     */
+    const existingPet = await PetModel.findById(petId);
+    if (!existingPet) {
+      throw new Error("Pet document does not exist.");
+    }
 
-    if (!safePayload.success) {
-      throw new Error(
-        `Pet update schema failure: ${safePayload.error.message}`,
+    if (existingPet.userId.toString() !== payload.userId?.toString()) {
+      throw new Error("Unauthorized: You are not the owner of this pet.");
+    }
+
+    /**
+     * If a new photo is provided in the payload,
+     * upload it to the cloud storage and update the pet's photoUrl.
+     * Otherwise, retain the existing photoUrl.
+     */
+    let updatedPhoto;
+    if (payload.photo) {
+      // Upload the new photo and get the URL
+      const url = await this.uploadService.uploadFile(
+        payload.photo,
+        "pawketdoc/pet_profiles",
       );
+      updatedPhoto = url.secure_url;
     }
 
-    var petDocument = await PetModel.findByIdAndUpdate(petId, safePayload.data);
-
-    if (petDocument == null) {
-      throw new Error(`Pet of ID ${petId} is not recognized in the database.`);
+    /**
+     * Merge the existing pet document with the new payload.
+     * If a new photo was uploaded, update the photoUrl.
+     */
+    Object.assign(existingPet, payload);
+    if (updatedPhoto !== undefined) {
+      existingPet.photoUrl = updatedPhoto;
     }
 
-    return petDocument;
+    /**
+     * Save the updated pet document to the database and return it.
+     */
+    return await existingPet.save();
   }
 
   async remove(petId: string) {

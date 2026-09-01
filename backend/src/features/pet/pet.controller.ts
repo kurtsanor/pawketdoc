@@ -2,25 +2,58 @@ import { inject, injectable } from "tsyringe";
 import { Request, Response, NextFunction } from "express";
 import { PetService } from "./pet.service.js";
 import { text } from "node:stream/consumers";
+import { NewPetDto } from "./pet.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetController {
   constructor(@inject(PetService) private petService: PetService) {}
 
+  /**
+   * Creates a new pet for the authenticated user.
+   * @returns a success message and the created pet document.
+   * @throws an error if the pet creation fails, which is passed to the next middleware for handling.
+   */
   create = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const response = await this.petService.create(req.body);
-      res.status(201).json({ message: "Pet created successfully", data: response });
+      /**
+       * Build the payload for creating a new pet by merging the request body
+       * with the userId extracted from the authenticated request.
+       */
+      const payload: NewPetDto = {
+        ...req.body,
+        userId: req.user?.userId as string,
+        photo: req.file?.buffer as Buffer,
+      };
+      const response = await this.petService.create(payload);
+      res
+        .status(201)
+        .json({ message: "Pet created successfully", data: response });
     } catch (error) {
       next(error);
     }
   };
 
+  /**
+   * Updates an existing pet's information.
+   * @returns a success message and the updated pet document.
+   * @throws an error if the pet update fails, which is passed to the next middleware for handling.
+   */
   update = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      /**
+       * Build the payload for updating the pet by merging the request body
+       * with the userId extracted from the authenticated request and the uploaded photo (if any).
+       * The petId is extracted from the request parameters.
+       */
       const petId = req.params.petId as string;
-      const response = await this.petService.update(petId, req.body);
-      res.status(200).json({ message: "Pet updated successfully", data: response });
+      const response = await this.petService.update(petId, {
+        ...req.body,
+        userId: req.user?.userId as string,
+        photo: req.file?.buffer as Buffer,
+      });
+      res
+        .status(200)
+        .json({ message: "Pet updated successfully", data: response });
     } catch (error) {
       next(error);
     }
@@ -30,7 +63,9 @@ export class PetController {
     try {
       const petId = req.params.petId as string;
       const response = await this.petService.remove(petId);
-      res.status(200).json({ message: "Pet removed successfully", data: response });
+      res
+        .status(200)
+        .json({ message: "Pet removed successfully", data: response });
     } catch (error) {
       next(error);
     }
@@ -39,23 +74,25 @@ export class PetController {
   search = async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (req.body.name) {
-        if (typeof(req.body.name) == "object") {
-          req.body.name = this.deduceIfPlainOrRegex(req.body.name)
+        if (typeof req.body.name == "object") {
+          req.body.name = this.deduceIfPlainOrRegex(req.body.name);
         }
       }
 
       const response = await this.petService.search(req.body as any);
-      res.status(200).json({ message: "Pets fetched successfully", data: response });
+      res
+        .status(200)
+        .json({ message: "Pets fetched successfully", data: response });
     } catch (error) {
       next(error);
     }
   };
 
-  private deduceIfPlainOrRegex(fieldObject : { regex : boolean, text : string }) {
+  private deduceIfPlainOrRegex(fieldObject: { regex: boolean; text: string }) {
     if (fieldObject.regex) {
-      console.log(RegExp(fieldObject.text))
-      return RegExp(fieldObject.text)
+      console.log(RegExp(fieldObject.text));
+      return RegExp(fieldObject.text);
     }
-    return text
+    return text;
   }
 }

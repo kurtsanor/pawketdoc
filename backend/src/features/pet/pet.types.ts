@@ -1,45 +1,37 @@
 import { Document, QueryFilter, Types } from "mongoose";
 
-
 export type BasePet = {
   userId: Types.ObjectId;
+  name: string;
+  gender: "Male" | "Female";
+  birthdate: Date;
+  species: "Dog" | "Cat";
+  breed: string;
+  photoUrl?: string | undefined; // Optional field for the pet's photo URL
+};
 
-  name : string,
-  gender : "Male" | "Female",
-  birthdate : Date,
-
-  species : "Dog" | "Cat",
-  breed : string,
-
-  photoUrl?: string,
-}
-
-
-export type Pet = Document & BasePet
-
+export type Pet = Document & BasePet;
 
 // DB DTOs
 
-export type NewPetDto = BasePet // Contextual alias
-export type UpdatePetDto = Partial<BasePet>
+export type NewPetDto = Omit<BasePet, "photoUrl"> & {
+  photo: Buffer;
+}; // Contextual alias
 
-export type SearchPetDto = QueryFilter<Pet>
+export type UpdatePetDto = Omit<Partial<BasePet>, "photoUrl"> & {
+  photo?: Buffer;
+};
 
+export type SearchPetDto = QueryFilter<Pet>;
 
 // Search-related types
 
-
 // TODO: Deciding whether the full Pet object should be included, or omit a few
 // fields.
-export type PetSearchResultEntryDto = Pick<Pet,
-  "name"
-  | "species"
-  | "gender"
-  | "breed"
-  | "userId"
-  | "photoUrl"
->
-
+export type PetSearchResultEntryDto = Pick<
+  Pet,
+  "name" | "species" | "gender" | "breed" | "userId" | "photoUrl"
+>;
 
 export type PetSearchResultsDto = {
   // TODO: Pagination? Should we have pagination here? I added the results array for now
@@ -48,5 +40,5 @@ export type PetSearchResultsDto = {
   //previousPage : ??,
   //pageNo : ??,
 
-  results : [PetSearchResultEntryDto],
-}
+  results: [PetSearchResultEntryDto];
+};

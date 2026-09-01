@@ -2,6 +2,12 @@ import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import type { ZodSchema } from "zod";
 
+/**
+ * Validates the request body against a provided Zod schema.
+ * If validation fails, it responds with a 400 status and the validation errors.
+ * If validation succeeds, it attaches the validated data to req.body and calls next().
+ * @param schema the Zod schema to validate against
+ */
 export const validateRequest =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
