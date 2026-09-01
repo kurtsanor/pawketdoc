@@ -9,6 +9,11 @@ const router = Router();
 // Automatically inject dependencies into the UserController using tsyringe
 const userController = container.resolve(UserController);
 
+/**
+ * Verifies a user account.
+ * @route POST api/users/:id/verify
+ * @param id the ID of the user to verify.
+ */
 router.post(
   "/:id/verify",
   authenticate,
@@ -16,6 +21,11 @@ router.post(
   userController.verify,
 );
 
+/**
+ * Rejects a user account.
+ * @route POST api/users/:id/reject
+ * @param id the ID of the user to reject.
+ */
 router.post(
   "/:id/reject",
   authenticate,
@@ -23,6 +33,11 @@ router.post(
   userController.reject,
 );
 
+/**
+ * Enables a user account.
+ * @route POST api/users/:id/enable
+ * @param id the ID of the user to enable.
+ */
 router.post(
   "/:id/enable",
   authenticate,
@@ -30,6 +45,10 @@ router.post(
   userController.enable,
 );
 
+/**
+ * Fetches all unverified users.
+ * @route GET api/users/unverified
+ */
 router.get(
   "/unverified",
   authenticate,
@@ -37,6 +56,11 @@ router.get(
   userController.findAllUnverified,
 );
 
+/**
+ * Fetches a user by ID along with their registration attachments.
+ * @route GET api/users/:id/attachments
+ * @param id the ID of the user to fetch.
+ */
 router.get(
   "/:id/attachments",
   authenticate,

@@ -14,7 +14,10 @@ const router = Router();
 // Automatically inject dependencies into the AuthController using tsyringe
 const authController = container.resolve(AuthController);
 
-// Register endpoint
+/**
+ * Register endpoint for new users.
+ * @route POST api/auth/register
+ */
 router.post(
   "/register",
   upload.array("files"), // Handle file uploads for registration
@@ -22,8 +25,16 @@ router.post(
   authController.register,
 );
 
+/**
+ * Login endpoint for existing users.
+ * @route POST api/auth/login
+ */
 router.post("/login", validateRequest(loginSchema), authController.login);
 
+/**
+ * Fetches the currently authenticated user's details.
+ * @route GET api/auth/me
+ */
 router.get("/me", authenticate, authController.me);
 
 export default router;

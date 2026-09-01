@@ -27,10 +27,7 @@ export class UploadService {
     oldFile?: ExistingCloudinaryFile,
   ): Promise<UploadApiResponse> {
     if (oldFile) {
-      await this.deleteFileByPublicId(
-        oldFile.publicId,
-        oldFile.resourceType,
-      );
+      await this.deleteFileByPublicId(oldFile.publicId, oldFile.resourceType);
     }
 
     return new Promise<UploadApiResponse>((resolve, reject) => {

@@ -1,0 +1,79 @@
+import { inject, injectable } from "tsyringe";
+import { PetService } from "../pet/pet.service.js";
+import {
+  Access,
+  FindAccessDto,
+  GrantAccessDto,
+  RevokeAccessDto,
+} from "./access.types.js";
+import { AccessModel } from "./access.model.js";
+
+@injectable()
+export class AccessService {
+  constructor(@inject(PetService) private petService: PetService) {}
+
+  /**
+   * Grants access to a pet for a specific user.
+   * @param payload the details of the access grant, including the requester ID, the user ID to grant access to, and the pet ID.
+   * @returns the newly created Access document.
+   */
+  async grant(payload: GrantAccessDto): Promise<Access> {
+    const pet = await this.petService.findById(payload.petId);
+    if (!pet) {
+      throw new Error("Pet not found");
+    }
+
+    if (pet.userId.toString() !== payload.requesterId) {
+      throw new Error("User is not the owner of the pet");
+    }
+
+    // Create a new Access document with the provided details and return it.
+    return await AccessModel.create({
+      userId: payload.toGrantUserId,
+      petId: payload.petId,
+    });
+  }
+
+  /**
+   * Revokes access to a pet for a specific user.
+   * @param payload the details of the access revocation, including the requester ID, the user ID to revoke access from, and the pet ID.
+   * @returns void
+   */
+  async revoke(payload: RevokeAccessDto): Promise<void> {
+    const pet = await this.petService.findById(payload.petId);
+    if (!pet) {
+      throw new Error("Pet not found");
+    }
+
+    if (pet.userId.toString() !== payload.requesterId) {
+      throw new Error("User is not the owner of the pet");
+    }
+
+    // Update the Access document to set its status to "revoked" and record the revocation time.
+    await AccessModel.findByIdAndUpdate(
+      { userId: payload.toRevokeUserId, petId: payload.petId },
+      { status: "revoked", revokedAt: new Date() },
+    );
+  }
+
+  /**
+   * Retrieves all active access records for a specific pet.
+   * Populates the userId field to include user details.
+   * @param petId the ID of the pet for which to retrieve access records.
+   * @returns a list of active Access documents associated with the specified pet.
+   */
+  async findAllWithAccess(payload: FindAccessDto): Promise<Access[]> {
+    const pet = await this.petService.findById(payload.petId);
+    if (!pet) {
+      throw new Error("Pet not found");
+    }
+
+    if (pet.userId.toString() !== payload.requesterId) {
+      throw new Error("User is not the owner of the pet");
+    }
+
+    return await AccessModel.find({ petId: payload.petId, status: "active" })
+      .populate("userId", "name email")
+      .lean();
+  }
+}
