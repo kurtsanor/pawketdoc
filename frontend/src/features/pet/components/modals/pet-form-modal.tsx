@@ -5,6 +5,15 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconArrowLeft,
+  IconGenderMale,
+  IconGenderFemale,
+  IconCircleCheck,
+  IconCircleCheckFilled,
+  IconCircleX,
+  IconCircleXFilled,
+  IconCamera,
+  IconPencil,
+  IconX,
 } from "@tabler/icons-react";
 import {
   createPetSchema,
@@ -64,12 +73,12 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
     resolver: zodResolver(createPetSchema),
     defaultValues: {
       name: "",
-      gender: "Male",
+      gender: undefined,
       species: "",
       breed: "",
       birthdate: new Date(),
       biography: "",
-      isNeutered: false,
+      isNeutered: undefined,
     },
   });
 
@@ -232,7 +241,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
     >
       {/* Modal Container */}
       <div
-        className="relative z-10 flex w-full max-w-xl max-h-[90vh] flex-col gap-5 overflow-auto rounded-md bg-white p-4 shadow-2xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"
+        className="relative z-10 overflow-x-hidden flex w-full max-w-xl max-h-[90vh] flex-col gap-5 overflow-auto rounded-md bg-white p-4 shadow-2xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -257,22 +266,57 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
 
         {/* Modal Body / Form */}
         <form onSubmit={handleSubmit(executeCreate)} className="flex flex-col">
-          {/* Photo Upload */}
-          <div className="mb-4 flex flex-col items-center gap-3">
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              className="flex h-30 w-30 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-neutral-300 bg-zinc-50 transition-colors hover:border-accent"
-            >
+          {/* Photo Upload Section */}
+          <div className="mb-6 flex flex-col items-center justify-center">
+            <div className="relative group">
+              {/* Avatar Container */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="relative flex h-30 w-30 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-zinc-50 transition-all duration-200 hover:ring-1 hover:ring-zinc-100 hover:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent/10"
+              >
+                {photo ? (
+                  <>
+                    <img
+                      src={photo}
+                      alt="Pet avatar"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    {/* Dark hover overlay with camera icon */}
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                      <IconCamera size={22} className="text-white" />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-1.5 text-zinc-400 transition-colors group-hover:text-zinc-600">
+                    <IconCamera size={24} />
+                    <span className="text-[11px] font-medium">Upload</span>
+                  </div>
+                )}
+              </button>
+
+              {/* Quick Action Badges */}
               {photo ? (
-                <img
-                  src={photo}
-                  alt="Pet"
-                  className="h-full w-full object-cover"
-                />
+                /* Remove Photo Badge */
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPhoto(null);
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                  }}
+                  className="absolute -right-1 bottom-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-600 shadow-md ring-1 ring-black/5 transition-transform hover:scale-110 hover:bg-red-50 hover:text-red-600 active:scale-95"
+                  title="Remove photo"
+                >
+                  <IconX size={16} />
+                </button>
               ) : (
-                <div className="flex flex-col items-center gap-1 text-zinc-400">
-                  <IconUpload size={20} />
-                  <span className="text-xs">Photo</span>
+                /* Edit Badge when empty */
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="pointer-events-none absolute -right-1 bottom-1 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white shadow-md transition-transform group-hover:scale-105"
+                >
+                  <IconPencil size={18} />
                 </div>
               )}
             </div>
@@ -285,11 +329,12 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               onChange={handlePhotoChange}
             />
 
-            <p className="text-sm text-zinc-400">
-              Click to upload a photo (optional)
+            <p className="mt-2 text-xs font-medium text-zinc-500">
+              {photo
+                ? "Click avatar to change photo"
+                : "Upload photo (optional)"}
             </p>
           </div>
-
           {/* Name */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -310,7 +355,6 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               </p>
             )}
           </div>
-
           {/* Species */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -318,44 +362,54 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              {(["Dog", "Cat"] as Species[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() =>
-                    setValue("species", s, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                      shouldTouch: true,
-                    })
-                  }
-                  disabled={isSubmitting || isPending}
-                  className={`flex items-center justify-between rounded-md border px-4 py-2 font-medium capitalize transition-all focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 ${
-                    species === s
-                      ? "border-accent bg-accent/3 font-semibold text-zinc-900"
-                      : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
-                  }`}
-                >
-                  <span>{s.charAt(0).toUpperCase() + s.slice(1)}</span>
+              {[
+                { name: "Dog", icon: "/dog_illustration.png" },
+                { name: "Cat", icon: "/cat_illustration.png" },
+              ].map(({ name, icon }) => {
+                const isSelected = species === name;
 
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
-                      species === s
-                        ? "scale-100 bg-accent"
-                        : "scale-0 bg-transparent"
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() =>
+                      setValue("species", name as Species, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                        shouldTouch: true,
+                      })
+                    }
+                    disabled={isSubmitting || isPending}
+                    className={`group relative flex h-10 items-center justify-between overflow-visible rounded-md border px-4 py-2 text-base transition-all focus:outline-none focus:ring-1 focus:ring-accent ${
+                      isSelected
+                        ? "bg-accent *:text-white border-none font-semibold"
+                        : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
                     }`}
-                  />
-                </button>
-              ))}
+                  >
+                    <span>{name}</span>
+
+                    <div className="pointer-events-none relative h-full w-0">
+                      <img
+                        src={icon}
+                        alt={name}
+                        className={`absolute top-1/2 -right-9 h-40 w-40 max-w-none -translate-y-1/2 object-contain transition-all duration-200 ${
+                          isSelected
+                            ? "scale-100 opacity-100"
+                            : "scale-90 opacity-60 grayscale group-hover:opacity-80"
+                        }`}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             {errors.species && (
-              <p className="text-red-error text-sm mt-1">
+              <p className="mt-1 text-sm text-red-error">
                 {errors.species.message}
               </p>
             )}
           </div>
-
           {/* Breed */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -376,7 +430,6 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               </p>
             )}
           </div>
-
           {/* Date of Birth */}
           <div className="relative mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -447,7 +500,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               </p>
             )}
           </div>
-
+          {/* Gender */}
           {/* Gender */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -455,35 +508,51 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              {(["Male", "Female"] as Gender[]).map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() =>
-                    setValue("gender", g, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                      shouldTouch: true,
-                    })
-                  }
-                  disabled={isSubmitting || isPending}
-                  className={`flex items-center justify-between rounded-md border px-4 py-2 font-medium capitalize transition-all focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 ${
-                    gender === g
-                      ? "border-accent bg-accent/3 font-semibold text-zinc-900"
-                      : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
-                  }`}
-                >
-                  <span>{g.charAt(0).toUpperCase() + g.slice(1)}</span>
+              {[
+                {
+                  type: "Male" as Gender,
+                  Icon: IconGenderMale,
+                  activeClass: "border-[#228BE6] text-[#228BE6] font-semibold",
+                  activeIconClass: "text-blue-500",
+                },
+                {
+                  type: "Female" as Gender,
+                  Icon: IconGenderFemale,
+                  activeClass:
+                    "bg-pink-40/80 border-pink-300 text-pink-700 font-semibold",
+                  activeIconClass: "text-pink-500",
+                },
+              ].map(({ type, Icon, activeClass, activeIconClass }) => {
+                const isSelected = gender === type;
 
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
-                      gender === g
-                        ? "scale-100 bg-accent"
-                        : "scale-0 bg-transparent"
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() =>
+                      setValue("gender", type, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                        shouldTouch: true,
+                      })
+                    }
+                    disabled={isSubmitting || isPending}
+                    className={`flex h-10 items-center justify-between rounded-md border px-4 py-2 transition-all focus:outline-none ${
+                      isSelected
+                        ? activeClass
+                        : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
                     }`}
-                  />
-                </button>
-              ))}
+                  >
+                    <span>{type}</span>
+                    <Icon
+                      size={20}
+                      className={`transition-colors ${
+                        isSelected ? activeIconClass : "text-zinc-400"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
 
             {errors.gender && (
@@ -492,7 +561,6 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               </p>
             )}
           </div>
-
           {/* Neutered / Spayed */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -500,44 +568,58 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              {[true, false].map((val) => (
-                <button
-                  key={String(val)}
-                  type="button"
-                  onClick={() =>
-                    setValue("isNeutered", val, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                      shouldTouch: true,
-                    })
-                  }
-                  disabled={isSubmitting || isPending}
-                  className={`flex items-center justify-between rounded-md border px-4 py-2 font-medium transition-all focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 ${
-                    isNeutered === val
-                      ? "border-accent bg-accent/3 font-semibold text-zinc-900"
-                      : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
-                  }`}
-                >
-                  <span>{val ? "Yes" : "No"}</span>
+              {[
+                {
+                  value: true,
+                  label: "Yes",
+                  IconOutline: IconCircleCheck,
+                  IconFilled: IconCircleCheckFilled,
+                },
+                {
+                  value: false,
+                  label: "No",
+                  IconOutline: IconCircleX,
+                  IconFilled: IconCircleXFilled,
+                },
+              ].map(({ value, label, IconOutline, IconFilled }) => {
+                const isSelected = isNeutered === value;
 
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
-                      isNeutered === val
-                        ? "scale-100 bg-accent"
-                        : "scale-0 bg-transparent"
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() =>
+                      setValue("isNeutered", value, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                        shouldTouch: true,
+                      })
+                    }
+                    disabled={isSubmitting || isPending}
+                    className={`flex border-neutral-200 h-10 items-center justify-between rounded-md border bg-white px-4 py-2 transition-all focus:outline-none ${
+                      isSelected
+                        ? "font-semibold text-zinc-900"
+                        : "text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50"
                     }`}
-                  />
-                </button>
-              ))}
+                  >
+                    <span>{label}</span>
+
+                    {isSelected ? (
+                      <IconFilled size={20} className="text-zinc-900" />
+                    ) : (
+                      <IconOutline size={20} className="text-zinc-400" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {errors.isNeutered && (
-              <p className="text-red-error text-sm mt-1">
+              <p className="mt-1 text-sm text-red-error">
                 {errors.isNeutered.message}
               </p>
             )}
           </div>
-
           {/* Biography */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -558,7 +640,6 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               </p>
             )}
           </div>
-
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-2">
             <button

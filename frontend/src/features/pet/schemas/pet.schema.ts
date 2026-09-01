@@ -17,7 +17,17 @@ export const createPetSchema = z.object({
   gender: z.enum(["Male", "Female"]),
   species: z.string().min(1, "Species is required"),
   breed: z.string().min(1, "Breed is required"),
-  birthdate: z.date().max(new Date(), "Birthdate cannot be in the future"),
+  birthdate: z
+    .date()
+    // Define a function that returns the date normalized to end-of-day
+    .max(
+      (() => {
+        const now = new Date();
+        now.setHours(23, 59, 59, 999); // Normalized to 11:59:59 PM today
+        return now;
+      })(),
+      "Birthdate cannot be in the future",
+    ),
   biography: z.string().max(1024).optional(),
   isNeutered: z.boolean(),
   photo: petphotoSchema.optional(),
