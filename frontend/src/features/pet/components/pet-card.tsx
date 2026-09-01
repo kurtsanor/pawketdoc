@@ -1,15 +1,23 @@
 import { Link } from "react-router-dom";
+import type { Pet } from "../types/pet.types";
+
+interface PetCardProps {
+  pet: Pet;
+}
 
 /**
  * This component represents a card displaying information about a pet.
  * @returns The pet card component.
  */
-export const PetCard = () => {
+export const PetCard = ({ pet }: PetCardProps) => {
   return (
-    <Link className="group flex flex-col border-neutral-200 rounded-md" to="1">
+    <Link
+      className="group flex flex-col border-neutral-200 rounded-md"
+      to={pet._id}
+    >
       <div className="relative h-40 bg-accent rounded-md rounded-b-none">
         <img
-          src="src/assets/cat.jpg"
+          src={pet.photoUrl || "src/assets/cat.jpg"}
           alt="Pet"
           className="
             absolute inset-0
@@ -23,10 +31,10 @@ export const PetCard = () => {
       </div>
 
       <article className="py-1">
-        <h2 className="text-lg font-semibold">Mikado</h2>
-        <p className="text-zinc-500">British Shorthair</p>
+        <h2 className="text-lg font-semibold">{pet.name}</h2>
+        <p className="text-zinc-500">{pet.breed}</p>
         <p className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm">
-          Cat
+          {pet.species}
         </p>
       </article>
     </Link>

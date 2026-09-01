@@ -34,6 +34,23 @@ export class PetController {
   };
 
   /**
+   * Retrieves all pets associated with the authenticated user.
+   * @returns a success message and the list of pets.
+   * @throws an error if the retrieval fails, which is passed to the next middleware for handling.
+   */
+  findAllByUserId = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.userId as string;
+      const response = await this.petService.findAllByUserId(userId);
+      res
+        .status(200)
+        .json({ message: "Pets fetched successfully", data: response });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Updates an existing pet's information.
    * @returns a success message and the updated pet document.
    * @throws an error if the pet update fails, which is passed to the next middleware for handling.

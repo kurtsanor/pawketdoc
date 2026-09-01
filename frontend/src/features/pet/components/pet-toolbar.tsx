@@ -27,7 +27,7 @@ export const PetToolbar = ({
         {/* Input Field */}
         <input
           type="text"
-          className="border border-gray-200 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent-hover w-full"
+          className="border border-neutral-200 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 w-full"
           placeholder="Search pets"
         />
       </div>

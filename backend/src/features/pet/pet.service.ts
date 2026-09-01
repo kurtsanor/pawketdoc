@@ -140,7 +140,21 @@ export class PetService {
       .lean();
   }
 
+  /**
+   * Finds a pet by its ID.
+   * @param petId the ID of the pet to find
+   * @returns the pet document or null if not found
+   */
   async findById(petId: string): Promise<Pet | null> {
     return await PetModel.findById(petId).lean();
+  }
+
+  /**
+   * Finds all pets associated with a specific user ID.
+   * @param userId the ID of the user whose pets are to be retrieved
+   * @returns the list of pets associated with the user or null if none are found
+   */
+  async findAllByUserId(userId: string): Promise<Pet[] | null> {
+    return await PetModel.find({ userId }).lean();
   }
 }

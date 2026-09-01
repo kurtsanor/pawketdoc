@@ -10,7 +10,11 @@ import upload from "../../config/multer.js";
 const router = Router();
 const petController = container.resolve(PetController);
 
-router.get("/:id/search", authenticate, petController.search);
+/**
+ * Retrieves all pets associated with the authenticated user.
+ * @route GET api/pets
+ */
+router.get("/", authenticate, petController.findAllByUserId);
 
 /**
  * Creates a new pet for the authenticated user.
@@ -50,5 +54,7 @@ router.delete(
   authorizeRoles("OWNER"),
   petController.remove,
 );
+
+router.get("/:id/search", authenticate, petController.search);
 
 export default router;
