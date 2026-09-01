@@ -7,7 +7,9 @@ import { Link } from "react-router-dom";
 export const RegisterHeader = () => {
   return (
     <>
-      <h1 className="text-2xl font-semibold mb-1">Get started on Pawketdoc</h1>
+      <h1 className="text-2xl font-semibold mb-1 tracking-tight">
+        Get started on Pawketdoc
+      </h1>
       <h2 className="text-zinc-500 mb-5">
         Already have an account?{" "}
         <Link className="text-black underline" to="/login">

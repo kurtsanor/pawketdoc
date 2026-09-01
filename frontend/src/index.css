@@ -66,17 +66,18 @@
 .rbc-calendar {
   font-family: inherit;
   color: #27272a; /* Tailwind zinc-800 */
+  letter-spacing: var(--tracking-normal);
 }
 
 /* Header (Day names: Mon, Tue, etc.) */
 .rbc-header {
   padding: 10px 0;
-  /* font-weight: 600; */
+  font-weight: 500;
   color: #5b5255; /* zinc-600 */
   border-bottom: 1px solid #e4e4e7;
   text-transform: uppercase;
   font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  /* letter-spacing: 0.05em; */
 }
 
 /* Today cell highlighting */
