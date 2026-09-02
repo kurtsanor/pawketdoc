@@ -62,7 +62,7 @@ const router = createBrowserRouter([
                 element: <PetLayout />,
                 id: "pet-detail",
                 loader: async ({ params }) => {
-                  return queryClient.ensureQueryData({
+                  return queryClient.fetchQuery({
                     queryKey: ["pet", params.petId],
                     queryFn: () => findPetById(params.petId!),
                   });

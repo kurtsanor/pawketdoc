@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useRevalidator } from "react-router-dom";
 import {
   IconUpload,
   IconChevronDown,
@@ -23,10 +24,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useCreatePet } from "../../hooks/useCreatePet";
 import { Button } from "@/shared/components/button";
+import type { Pet } from "../../types/pet.types";
+import { useUpdatePet } from "../../hooks/useUpdatePet";
 
 interface PetFormModalProps {
   isOpen: boolean;
   onClose: () => void;
+  pet?: Pet;
 }
 
 type Species = "Dog" | "Cat" | "";
@@ -60,8 +64,10 @@ const formatDisplayDate = (date: Date) =>
     day: "numeric",
   });
 
-export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
+export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
   const { mutateAsync: createPet, isPending } = useCreatePet();
+  const { mutateAsync: updatePet, isPending: isUpdating } = useUpdatePet();
+  const { revalidate } = useRevalidator();
 
   const {
     register,
@@ -72,13 +78,13 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
   } = useForm<CreatePetRequest>({
     resolver: zodResolver(createPetSchema),
     defaultValues: {
-      name: "",
-      gender: undefined,
-      species: "",
-      breed: "",
-      birthdate: new Date(),
-      biography: "",
-      isNeutered: undefined,
+      name: pet?.name || "",
+      gender: pet?.gender || undefined,
+      species: pet?.species || "",
+      breed: pet?.breed || "",
+      birthdate: pet?.birthdate ? new Date(pet.birthdate) : new Date(),
+      biography: pet?.biography || "",
+      isNeutered: pet?.isNeutered || false,
     },
   });
 
@@ -87,7 +93,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
   const isNeutered = watch("isNeutered");
   const birthdate = watch("birthdate");
 
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(pet?.photoUrl || null);
   const [showCalendar, setShowCalendar] = useState(false);
 
   const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
@@ -132,6 +138,8 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
   };
 
   const executeCreate = async (data: CreatePetRequest) => {
+    const isEditMode = !!pet;
+
     const formData = new FormData();
 
     formData.append("name", data.name);
@@ -149,9 +157,14 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
       formData.append("photo", fileInputRef.current.files[0]);
     }
     try {
-      await createPet(formData);
+      if (isEditMode) {
+        await updatePet({ petId: pet._id, data: formData });
+        await revalidate();
+      } else {
+        await createPet(formData);
+      }
     } catch (error) {
-      console.error("Error creating pet:", error);
+      console.error("Error creating/updating pet:", error);
     } finally {
       onClose();
     }
@@ -256,7 +269,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
           </button>
 
           <h3 className="text-lg font-semibold text-zinc-900 sm:text-2xl">
-            Add New Pet
+            {pet ? "Edit Pet" : "Add New Pet"}
           </h3>
 
           <p className="mt-1 max-w-sm text-sm text-zinc-500 sm:text-base">
@@ -346,7 +359,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               placeholder="e.g. Mikado"
               className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
               {...register("name")}
-              disabled={isSubmitting || isPending}
+              disabled={isSubmitting || isPending || isUpdating}
             />
 
             {errors.name && (
@@ -379,7 +392,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
                         shouldTouch: true,
                       })
                     }
-                    disabled={isSubmitting || isPending}
+                    disabled={isSubmitting || isPending || isUpdating}
                     className={`group relative flex h-10 items-center justify-between overflow-visible rounded-md border px-4 py-2 text-base transition-all focus:outline-none focus:ring-1 focus:ring-accent ${
                       isSelected
                         ? "bg-accent *:text-white border-none font-semibold"
@@ -421,7 +434,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               placeholder="e.g. British Shorthair"
               className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
               {...register("breed")}
-              disabled={isSubmitting || isPending}
+              disabled={isSubmitting || isPending || isUpdating}
             />
 
             {errors.breed && (
@@ -440,7 +453,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               type="button"
               ref={inputRef}
               onClick={() => setShowCalendar((prev) => !prev)}
-              disabled={isSubmitting || isPending}
+              disabled={isSubmitting || isPending || isUpdating}
               className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className={birthdate ? "text-zinc-900" : "text-zinc-400"}>
@@ -631,7 +644,7 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
               placeholder="A short description about your pet..."
               className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
               {...register("biography")}
-              disabled={isSubmitting || isPending}
+              disabled={isSubmitting || isPending || isUpdating}
             />
 
             {errors.biography && (
@@ -645,14 +658,17 @@ export const PetFormModal = ({ isOpen, onClose }: PetFormModalProps) => {
             <button
               type="button"
               onClick={onClose}
-              disabled={isSubmitting || isPending}
+              disabled={isSubmitting || isPending || isUpdating}
               className="rounded-md px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
 
-            <Button isLoading={isSubmitting || isPending} type="submit">
-              {isSubmitting || isPending ? "Adding..." : "Add Pet"}
+            <Button
+              isLoading={isSubmitting || isPending || isUpdating}
+              type="submit"
+            >
+              {pet ? "Update Pet" : "Add Pet"}
             </Button>
           </div>
         </form>

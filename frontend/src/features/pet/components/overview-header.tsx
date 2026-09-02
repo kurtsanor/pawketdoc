@@ -13,6 +13,7 @@ interface OverviewHeaderProps {
   pet: Pet;
   setIsQuickShareOpen: (isOpen: boolean) => void;
   setIsGrantVetOpen: (isOpen: boolean) => void;
+  setIsEditModalOpen: (isOpen: boolean) => void;
 }
 
 /**
@@ -24,6 +25,7 @@ export const OverviewHeader = ({
   pet,
   setIsQuickShareOpen,
   setIsGrantVetOpen,
+  setIsEditModalOpen,
 }: OverviewHeaderProps) => {
   const [isShareDropdownOpen, setIsShareDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -57,7 +59,10 @@ export const OverviewHeader = ({
         </div>
 
         <div className="flex gap-2">
-          <button className="bg-white border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors">
+          <button
+            onClick={() => setIsEditModalOpen(true)}
+            className="bg-white border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors"
+          >
             <IconEdit size={20} />
             Edit
           </button>

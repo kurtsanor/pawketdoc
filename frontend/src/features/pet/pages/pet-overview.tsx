@@ -6,6 +6,7 @@ import { DetailsGrid } from "../components/details-grid";
 import { useRouteLoaderData } from "react-router-dom";
 import type { Pet } from "../types/pet.types";
 import type { ApiResponse } from "@/shared/types/api-response";
+import { PetFormModal } from "../components/modals/pet-form-modal";
 
 /**
  * Renders the overview page for a pet.
@@ -16,6 +17,7 @@ export const PetOverviewPage = () => {
 
   const [isQuickShareOpen, setIsQuickShareOpen] = useState(false);
   const [isGrantVetOpen, setIsGrantVetOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   console.log(result.data);
 
@@ -27,6 +29,7 @@ export const PetOverviewPage = () => {
           pet={result.data!}
           setIsQuickShareOpen={setIsQuickShareOpen}
           setIsGrantVetOpen={setIsGrantVetOpen}
+          setIsEditModalOpen={setIsEditModalOpen}
         />
       </div>
 
@@ -47,6 +50,13 @@ export const PetOverviewPage = () => {
       </article>
 
       {/* Modals */}
+      {isEditModalOpen && (
+        <PetFormModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          pet={result.data!}
+        />
+      )}
       {isQuickShareOpen && (
         <QuickShareModal
           isOpen={isQuickShareOpen}

@@ -13,6 +13,11 @@ export type Pet = {
   updatedAt: string;
 };
 
+export type UpdatePetDto = {
+  petId: string;
+  data: FormData;
+};
+
 // export type CreatePetRequest = Omit<
 //   Pet,
 //   "_id" | "createdAt" | "updatedAt" | "photoUrl" | "userId"
