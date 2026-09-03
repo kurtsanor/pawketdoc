@@ -4,6 +4,7 @@ import { PetFormModal } from "../components/modals/pet-form-modal";
 import { Header } from "@/shared/components/header";
 import { PetToolbar } from "../components/pet-toolbar";
 import { PetGrid } from "../components/pet-grid";
+import { PetList } from "../components/pet-list";
 
 /**
  * Renders the pets page with a header, toolbar, and grid of pet cards.
@@ -25,7 +26,11 @@ export const PetsPage = () => {
           setLayoutMode={setLayoutMode}
           setIsPetModalOpen={setIsPetModalOpen}
         />
-        <PetGrid />
+        {
+          layoutMode == "grid"
+          ? (<PetGrid />)
+          : (<PetList />)
+        }
       </div>
       {isPetModalOpen && (
         <PetFormModal
