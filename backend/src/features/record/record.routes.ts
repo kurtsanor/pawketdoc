@@ -29,36 +29,72 @@ const validateRecordQuery = (
       errors: z.treeifyError(result.error),
     });
   }
-  req.query = result.data as any;
+  req.validatedQuery = result.data as any;
   next();
 };
 
 router.use(authenticate, authorizeRoles("OWNER", "VETERINARIAN"));
+
+/**
+ * Creates a new record for a pet.
+ * @route POST /api/records
+ */
 router.post("/", validateRequest(createRecordSchema), recordController.create);
-router.get(
-  "/pet/:petId",
-  validateRecordQuery,
-  recordController.findByPet,
-);
+
+/**
+ * Retrieves records for a specific pet, applying optional filters such as record type, creator, date range, and search terms.
+ * @route GET /api/records/pets/:petId
+ */
+router.get("/pets/:petId", validateRecordQuery, recordController.findByPet);
+
+/**
+ * Retrieves a specific record by its ID.
+ * @route GET /api/records/:recordId
+ */
 router.get("/:recordId", recordController.findById);
+
+/**
+ * Adds attachments to a specific record by its ID.
+ * @route POST /api/records/:recordId/attachments
+ */
 router.post(
   "/:recordId/attachments",
   upload.array("files", 5),
   recordController.addAttachments,
 );
+
+/**
+ * Retrieves the download URL for a specific attachment of a record by its ID.
+ * @route GET /api/records/:recordId/attachments/:attachmentId
+ */
 router.get(
   "/:recordId/attachments/:attachmentId",
   recordController.getAttachment,
 );
+
+/**
+ * Removes a specific attachment from a record by its ID.
+ * @route DELETE /api/records/:recordId/attachments/:attachmentId
+ */
 router.delete(
   "/:recordId/attachments/:attachmentId",
   recordController.removeAttachment,
 );
+
+/**
+ * Updates a specific record by its ID with the provided payload.
+ * @route PATCH /api/records/:recordId
+ */
 router.patch(
   "/:recordId",
   validateRequest(updateRecordSchema),
   recordController.update,
 );
+
+/**
+ * Removes a specific record by its ID.
+ * @route DELETE /api/records/:recordId
+ */
 router.delete("/:recordId", recordController.remove);
 
 export default router;

@@ -122,3 +122,5 @@ export const recordQuerySchema = z
     ({ fromDate, toDate }) => !fromDate || !toDate || fromDate <= toDate,
     { message: "fromDate must be before or equal to toDate", path: ["toDate"] },
   );
+
+export type RecordQuery = z.infer<typeof recordQuerySchema>;

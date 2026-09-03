@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useRevalidator } from "react-router-dom";
 import {
-  IconUpload,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,

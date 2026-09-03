@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { container } from "tsyringe";
 import { TokenService } from "../lib/token.service.js";
 import { Roles } from "../features/user/user.types.js";
+import { RecordQuery } from "../features/record/record.schema.js";
 
 declare global {
   namespace Express {
@@ -12,6 +13,7 @@ declare global {
         iat: number;
         exp: number;
       };
+      validatedQuery?: RecordQuery;
     }
   }
 }

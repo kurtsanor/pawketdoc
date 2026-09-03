@@ -24,12 +24,22 @@ const httpError = (status: number, message: string) =>
 export class RecordService {
   constructor(@inject(UploadService) private uploadService: UploadService) {}
 
+  /**
+   * Ensures that the provided recordId is a valid MongoDB ObjectId.
+   * If the recordId is invalid, it throws an HTTP 400 error.
+   * @param recordId the ID of the record to validate
+   */
   private assertRecordId(recordId: string) {
     if (!Types.ObjectId.isValid(recordId)) {
       throw httpError(400, "Invalid record ID");
     }
   }
 
+  /**
+   * Checks if the user has access to the pet with the given petId.
+   * @param petId the ID of the pet to check access for
+   * @param user the user making the request, including their userId and role
+   */
   private async assertPetAccess(petId: string, user: RequestUser) {
     if (!Types.ObjectId.isValid(petId)) throw httpError(400, "Invalid pet ID");
 
@@ -41,6 +51,14 @@ export class RecordService {
     }
   }
 
+  /**
+   * Creates a new record for a pet.
+   * It first checks if the user has access to the pet,
+   * and then creates the record in the database.
+   * @param payload the data for the new record, including petId, type, title, recordDate, notes, and any additional fields specific to the record type
+   * @param user the user making the request, including their userId and role
+   * @returns the newly created record
+   */
   async create(payload: CreateRecordDto, user: RequestUser) {
     await this.assertPetAccess(payload.petId, user);
 
@@ -50,6 +68,15 @@ export class RecordService {
     });
   }
 
+  /**
+   * Finds records for a specific pet,
+   * applying optional filters such as record type, creator, date range, and search terms.
+   * It also handles pagination and sorting of the results.
+   * @param petId the ID of the pet for which to find records
+   * @param filters the filters to apply when searching for records, including type, createdBy, fromDate, toDate, search, page, limit, and sortOrder
+   * @param user the user making the request, including their userId and role
+   * @returns the records matching the filters, along with pagination information
+   */
   async findByPet(petId: string, filters: RecordFilters, user: RequestUser) {
     await this.assertPetAccess(petId, user);
 
@@ -76,7 +103,7 @@ export class RecordService {
         .sort({ recordDate: filters.sortOrder === "asc" ? 1 : -1 })
         .skip(skip)
         .limit(filters.limit)
-        .populate("userId", "firstName lastName role")
+        .populate("userId", "firstName lastName role isVerified")
         .lean(),
       RecordModel.countDocuments(query),
     ]);
@@ -92,12 +119,23 @@ export class RecordService {
     };
   }
 
+  /**
+   * Asserts that the user is the creator of the record.
+   * @param recordUserId the ID of the user who created the record
+   * @param user the user making the request
+   */
   private assertRecordCreator(recordUserId: Types.ObjectId, user: RequestUser) {
     if (recordUserId.toString() !== user.userId) {
       throw httpError(403, "Only the record creator can modify this record");
     }
   }
 
+  /**
+   * Finds a record by its ID.
+   * @param recordId the ID of the record to find
+   * @param user the user making the request, including their userId and role
+   * @returns the record if found, otherwise throws an error
+   */
   async findById(recordId: string, user: RequestUser) {
     this.assertRecordId(recordId);
 
@@ -108,11 +146,14 @@ export class RecordService {
     return record.populate("userId", "firstName lastName role");
   }
 
-  async update(
-    recordId: string,
-    payload: UpdateRecordDto,
-    user: RequestUser,
-  ) {
+  /**
+   * Updates a record with the given recordId using the provided payload.
+   * @param recordId the ID of the record to update
+   * @param payload the data to update the record with, including any fields specific to the record type
+   * @param user the user making the request, including their userId and role
+   * @returns the updated record if successful, otherwise throws an error
+   */
+  async update(recordId: string, payload: UpdateRecordDto, user: RequestUser) {
     this.assertRecordId(recordId);
 
     const record = await RecordModel.findById(recordId);
@@ -152,6 +193,13 @@ export class RecordService {
     return record.save();
   }
 
+  /**
+   * Adds attachments to a record.
+   * @param recordId the ID of the record to add attachments to
+   * @param files the files to upload
+   * @param user the user making the request, including their userId and role
+   * @returns the updated record if successful, otherwise throws an error
+   */
   async addAttachments(
     recordId: string,
     files: Express.Multer.File[],
@@ -206,6 +254,13 @@ export class RecordService {
     }
   }
 
+  /**
+   * Gets the download URL for an attachment.
+   * @param recordId the ID of the record containing the attachment
+   * @param attachmentId the ID of the attachment
+   * @param user the user making the request, including their userId and role
+   * @returns the download URL and related information if successful, otherwise throws an error
+   */
   async getAttachmentDownloadUrl(
     recordId: string,
     attachmentId: string,
@@ -238,6 +293,13 @@ export class RecordService {
     };
   }
 
+  /**
+   * Removes an attachment from a record.
+   * @param recordId the ID of the record from which to remove the attachment
+   * @param attachmentId the ID of the attachment to remove
+   * @param user the user making the request, including their userId and role
+   * @returns a promise that resolves when the attachment is removed
+   */
   async removeAttachment(
     recordId: string,
     attachmentId: string,
@@ -268,6 +330,11 @@ export class RecordService {
     await record.save();
   }
 
+  /**
+   * Removes a record by its ID.
+   * @param recordId the ID of the record to remove
+   * @param user the user making the request, including their userId and role
+   */
   async remove(recordId: string, user: RequestUser) {
     this.assertRecordId(recordId);
 

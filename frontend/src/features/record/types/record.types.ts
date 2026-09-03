@@ -1,0 +1,63 @@
+export type RecordType =
+  | "Vaccination"
+  | "Medical Examination"
+  | "Treatment"
+  | "Medication"
+  | "Laboratory Test"
+  | "Procedure"
+  | "Observation";
+
+export type Record = {
+  _id: string;
+  petId: string;
+  userId: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    isVerified: boolean;
+  };
+  type: string;
+  title: string;
+  notes: string;
+  recordDate: Date;
+  vaccineName?: string;
+  manufacturer?: string;
+  batchNumber?: string;
+  nextDueDate?: Date;
+  findings?: string;
+  diagnosis?: string;
+  treatmentName?: string;
+  description?: string;
+  medicationName?: string;
+  dosage?: string;
+  frequency?: string;
+  duration?: string;
+  testName?: string;
+  results?: string;
+  procedureName?: string;
+  procedureType?:
+    | "Surgical"
+    | "Dental"
+    | "Diagnostic"
+    | "Therapeutic"
+    | "Other";
+  symptoms?: string;
+  category?:
+    | "Behavior"
+    | "Appetite"
+    | "Activity"
+    | "Appearance"
+    | "Symptom"
+    | "Other";
+};
+
+export type PaginatedRecords = {
+  records: Record[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    pages: number;
+  };
+};

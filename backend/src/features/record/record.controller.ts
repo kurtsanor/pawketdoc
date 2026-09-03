@@ -11,6 +11,10 @@ import type {
 export class RecordController {
   constructor(@inject(RecordService) private recordService: RecordService) {}
 
+  /**
+   * Creates a new record for a pet.
+   * @returns a success message and the created record if successful, otherwise throws an error
+   */
   create = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const record = await this.recordService.create(
@@ -25,11 +29,16 @@ export class RecordController {
     }
   };
 
+  /**
+   * Retrieves records for a specific pet, applying optional filters such as record type, creator, date range, and search terms.
+   * It also handles pagination and sorting of the results.
+   * @returns a success message and the retrieved records if successful, otherwise throws an error
+   */
   findByPet = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await this.recordService.findByPet(
         String(req.params.petId),
-        req.query as unknown as RecordFilters,
+        req.validatedQuery as RecordFilters,
         req.user!,
       );
       res.json({ message: "Records retrieved successfully", data: result });
@@ -38,6 +47,11 @@ export class RecordController {
     }
   };
 
+  /**
+   * Retrieves a specific record by its ID.
+   * @returns a success message and the retrieved record if successful,
+   * otherwise throws an error
+   */
   findById = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const record = await this.recordService.findById(
@@ -50,6 +64,10 @@ export class RecordController {
     }
   };
 
+  /**
+   * Updates a specific record by its ID with the provided payload.
+   * @returns a success message and the updated record if successful, otherwise throws an error
+   */
   update = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const record = await this.recordService.update(
@@ -63,6 +81,10 @@ export class RecordController {
     }
   };
 
+  /**
+   * Removes a specific record by its ID.
+   * @returns a success message if successful, otherwise throws an error
+   */
   remove = async (req: Request, res: Response, next: NextFunction) => {
     try {
       await this.recordService.remove(String(req.params.recordId), req.user!);
@@ -72,11 +94,11 @@ export class RecordController {
     }
   };
 
-  addAttachments = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
+  /**
+   * Adds attachments to a specific record by its ID.
+   * @returns a success message and the updated record if successful, otherwise throws an error
+   */
+  addAttachments = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const record = await this.recordService.addAttachments(
         String(req.params.recordId),
@@ -91,11 +113,11 @@ export class RecordController {
     }
   };
 
-  getAttachment = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
+  /**
+   * Retrieves the download URL for a specific attachment of a record by its ID.
+   * @returns a success message and the download URL if successful, otherwise throws an error
+   */
+  getAttachment = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const attachment = await this.recordService.getAttachmentDownloadUrl(
         String(req.params.recordId),
@@ -111,6 +133,10 @@ export class RecordController {
     }
   };
 
+  /**
+   * Removes a specific attachment from a record by its ID.
+   * @returns a success message if successful, otherwise throws an error
+   */
   removeAttachment = async (
     req: Request,
     res: Response,

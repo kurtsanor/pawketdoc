@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
-  IconX,
+  IconArrowLeft,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
@@ -9,19 +9,21 @@ import {
   IconPill,
   IconNotes,
   IconPaperclip,
+  IconFlask,
+  IconBandage,
+  IconEye,
 } from "@tabler/icons-react";
+import type { RecordType } from "../../types/record.types";
+import { recordSchema, type RecordSchema } from "../../schemas/record.schema";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreateRecord } from "../../hooks/useCreateRecord";
+import { useParams } from "react-router-dom";
 
 interface RecordFormModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-type RecordType =
-  | "diagnosis"
-  | "treatment"
-  | "medication"
-  | "observation"
-  | "note";
 
 const MONTHS = [
   "January",
@@ -57,62 +59,250 @@ const recordTypeOptions: {
   icon: React.ReactNode;
 }[] = [
   {
-    value: "diagnosis",
-    label: "Diagnosis",
+    value: "Vaccination",
+    label: "Vaccination",
+    icon: <IconVaccine size={16} />,
+  },
+  {
+    value: "Medical Examination",
+    label: "Medical Examination",
     icon: <IconStethoscope size={16} />,
   },
-  { value: "treatment", label: "Treatment", icon: <IconVaccine size={16} /> },
-  { value: "medication", label: "Medication", icon: <IconPill size={16} /> },
-  { value: "observation", label: "Observation", icon: <IconNotes size={16} /> },
-  { value: "note", label: "Note", icon: <IconNotes size={16} /> },
+  {
+    value: "Treatment",
+    label: "Treatment",
+    icon: <IconBandage size={16} />,
+  },
+  {
+    value: "Medication",
+    label: "Medication",
+    icon: <IconPill size={16} />,
+  },
+  {
+    value: "Laboratory Test",
+    label: "Laboratory Test",
+    icon: <IconFlask size={16} />,
+  },
+  {
+    value: "Procedure",
+    label: "Procedure",
+    icon: <IconNotes size={16} />,
+  },
+  {
+    value: "Observation",
+    label: "Observation",
+    icon: <IconEye size={16} />,
+  },
 ];
 
+interface DatePickerProps {
+  label: string;
+  required?: boolean;
+  selectedDate: Date | null;
+  onSelectDate: (date: Date) => void;
+  placeholder?: string;
+  error?: string;
+}
+
+const DatePicker = ({
+  label,
+  required = false,
+  selectedDate,
+  onSelectDate,
+  placeholder = "Select date",
+  error,
+}: DatePickerProps) => {
+  const [showCalendar, setShowCalendar] = useState(false);
+
+  const [calendarMonth, setCalendarMonth] = useState(
+    (selectedDate || new Date()).getMonth(),
+  );
+
+  const [calendarYear, setCalendarYear] = useState(
+    (selectedDate || new Date()).getFullYear(),
+  );
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setShowCalendar(false);
+      }
+    };
+
+    if (showCalendar) {
+      document.addEventListener("mousedown", handleClickOutside);
+
+      return () =>
+        document.removeEventListener("mousedown", handleClickOutside);
+    }
+  }, [showCalendar]);
+
+  const daysInMonth = getDaysInMonth(calendarYear, calendarMonth);
+  const firstDay = getFirstDayOfMonth(calendarYear, calendarMonth);
+
+  const goPrevMonth = () => {
+    if (calendarMonth === 0) {
+      setCalendarMonth(11);
+      setCalendarYear((year) => year - 1);
+    } else {
+      setCalendarMonth((month) => month - 1);
+    }
+  };
+
+  const goNextMonth = () => {
+    if (calendarMonth === 11) {
+      setCalendarMonth(0);
+      setCalendarYear((year) => year + 1);
+    } else {
+      setCalendarMonth((month) => month + 1);
+    }
+  };
+
+  const renderCalendarDays = () => {
+    const blanks = Array.from({ length: firstDay }, (_, index) => (
+      <div key={`blank-${index}`} className="h-9 w-9" />
+    ));
+
+    const today = new Date();
+
+    const days = Array.from({ length: daysInMonth }, (_, index) => {
+      const day = index + 1;
+
+      const isToday =
+        day === today.getDate() &&
+        calendarMonth === today.getMonth() &&
+        calendarYear === today.getFullYear();
+
+      const isSelected =
+        selectedDate &&
+        selectedDate.getDate() === day &&
+        selectedDate.getMonth() === calendarMonth &&
+        selectedDate.getFullYear() === calendarYear;
+
+      return (
+        <button
+          key={day}
+          type="button"
+          onClick={() => {
+            onSelectDate(new Date(calendarYear, calendarMonth, day));
+            setShowCalendar(false);
+          }}
+          className={`relative h-9 w-9 rounded-md text-xs font-medium transition-colors ${
+            isSelected
+              ? "bg-accent text-white"
+              : isToday
+                ? "bg-accent/10 text-accent ring-1 ring-inset ring-accent/20"
+                : "text-zinc-700 hover:bg-zinc-100"
+          }`}
+        >
+          {day}
+        </button>
+      );
+    });
+
+    return [...blanks, ...days];
+  };
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <label className="mb-1 block text-sm font-semibold">
+        {label} {required && <span className="text-red-400">*</span>}
+      </label>
+
+      <button
+        type="button"
+        onClick={() => setShowCalendar((state) => !state)}
+        className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+      >
+        <span className={selectedDate ? "text-zinc-900" : "text-zinc-400"}>
+          {selectedDate ? formatDisplayDate(selectedDate) : placeholder}
+        </span>
+
+        <IconChevronDown size={16} className="text-zinc-400" />
+      </button>
+
+      {showCalendar && (
+        <div className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-200 bg-white p-3 shadow-lg">
+          <div className="mb-2 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={goPrevMonth}
+              className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
+            >
+              <IconChevronLeft size={18} />
+            </button>
+
+            <div className="text-sm font-semibold text-zinc-800">
+              {MONTHS[calendarMonth]} {calendarYear}
+            </div>
+
+            <button
+              type="button"
+              onClick={goNextMonth}
+              className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
+            >
+              <IconChevronRight size={18} />
+            </button>
+          </div>
+
+          <div className="mb-1 grid grid-cols-7 gap-1">
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+              <div
+                key={day}
+                className="flex h-9 w-9 items-center justify-center text-xs font-medium text-zinc-400"
+              >
+                {day}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">{renderCalendarDays()}</div>
+        </div>
+      )}
+
+      {error && <p className="mt-1 text-sm text-red-error">{error}</p>}
+    </div>
+  );
+};
+
 export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
-  const [recordType, setRecordType] = useState<RecordType>("diagnosis");
+  const { petId } = useParams();
+  const { mutateAsync: createRecord } = useCreateRecord();
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<RecordSchema>({
+    resolver: zodResolver(recordSchema),
+    defaultValues: {
+      title: "",
+      recordDate: new Date(),
+      notes: "",
+      type: undefined,
+    },
+  });
+
+  const recordType = watch("type");
+
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
 
-  const [dateRecorded, setDateRecorded] = useState<Date | null>(null);
-  const [showCalendar, setShowCalendar] = useState(false);
-  const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
-  const [calendarYear, setCalendarYear] = useState(new Date().getFullYear());
-
-  // Shared / General Fields
-  const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState("");
   const [attachment, setAttachment] = useState<File | null>(null);
-
-  // Diagnosis-specific
-  const [diagnosisName, setDiagnosisName] = useState("");
-  const [severity, setSeverity] = useState("");
-
-  // Treatment-specific
-  const [treatmentName, setTreatmentName] = useState("");
-  const [procedureType, setProcedureType] = useState("");
-  const [outcome, setOutcome] = useState("");
-
-  // Medication-specific
-  const [medicationName, setMedicationName] = useState("");
-  const [dosage, setDosage] = useState("");
-  const [frequency, setFrequency] = useState("");
-  const [duration, setDuration] = useState("");
-  const [instructions, setInstructions] = useState("");
-
-  // Observation-specific
-  const [symptoms, setSymptoms] = useState("");
-  const [behavior, setBehavior] = useState("");
-  const [appetite, setAppetite] = useState("");
-  const [energyLevel, setEnergyLevel] = useState("");
 
   const typeDropdownRef = useRef<HTMLDivElement>(null);
   const typeButtonRef = useRef<HTMLButtonElement>(null);
-  const calendarRef = useRef<HTMLDivElement>(null);
-  const dateInputRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isOpen) {
       setShowTypeDropdown(false);
-      setShowCalendar(false);
       return;
     }
 
@@ -125,131 +315,75 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
       ) {
         setShowTypeDropdown(false);
       }
-      if (
-        calendarRef.current &&
-        !calendarRef.current.contains(e.target as Node) &&
-        dateInputRef.current &&
-        !dateInputRef.current.contains(e.target as Node)
-      ) {
-        setShowCalendar(false);
-      }
     };
 
-    if (showTypeDropdown || showCalendar) {
+    if (showTypeDropdown) {
       document.addEventListener("mousedown", handleClickOutside);
+
       return () =>
         document.removeEventListener("mousedown", handleClickOutside);
     }
-  }, [isOpen, showTypeDropdown, showCalendar]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // handle submit
-    onClose();
-  };
-
-  const handleSelectDate = (day: number) => {
-    const newDate = new Date(calendarYear, calendarMonth, day);
-    setDateRecorded(newDate);
-    setShowCalendar(false);
-  };
-
-  const daysInMonth = getDaysInMonth(calendarYear, calendarMonth);
-  const firstDay = getFirstDayOfMonth(calendarYear, calendarMonth);
-
-  const renderCalendarDays = () => {
-    const blanks = Array.from({ length: firstDay }, (_, i) => (
-      <div key={`blank-${i}`} className="h-9 w-9" />
-    ));
-
-    const days = Array.from({ length: daysInMonth }, (_, i) => {
-      const day = i + 1;
-      const isToday =
-        day === new Date().getDate() &&
-        calendarMonth === new Date().getMonth() &&
-        calendarYear === new Date().getFullYear();
-
-      const isSelected =
-        dateRecorded &&
-        dateRecorded.getDate() === day &&
-        dateRecorded.getMonth() === calendarMonth &&
-        dateRecorded.getFullYear() === calendarYear;
-
-      return (
-        <button
-          key={day}
-          type="button"
-          onClick={() => handleSelectDate(day)}
-          className={`relative h-9 w-9 rounded-md text-xs font-medium transition-colors
-            ${
-              isSelected
-                ? "bg-accent text-white"
-                : isToday
-                  ? "bg-accent/10 text-accent ring-1 ring-inset ring-accent/20"
-                  : "text-zinc-700 hover:bg-zinc-100"
-            }
-          `}
-        >
-          {day}
-        </button>
-      );
-    });
-
-    return [...blanks, ...days];
-  };
-
-  const goPrevMonth = () => {
-    if (calendarMonth === 0) {
-      setCalendarMonth(11);
-      setCalendarYear((y) => y - 1);
-    } else {
-      setCalendarMonth((m) => m - 1);
-    }
-  };
-
-  const goNextMonth = () => {
-    if (calendarMonth === 11) {
-      setCalendarMonth(0);
-      setCalendarYear((y) => y + 1);
-    } else {
-      setCalendarMonth((m) => m + 1);
-    }
-  };
+  }, [isOpen, showTypeDropdown]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setAttachment(file);
+
+    if (file) {
+      setAttachment(file);
+    }
   };
 
-  const selectedTypeOption = recordTypeOptions.find(
-    (opt) => opt.value === recordType,
-  )!;
+  const selectedTypeOption = recordType
+    ? recordTypeOptions.find((option) => option.value === recordType)
+    : undefined;
+
+  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative z-10 w-full max-w-xl rounded-md bg-white shadow-xl max-h-[90vh] overflow-auto animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/50 p-4"
+      onClick={onClose}
+    >
+      {/* Modal Container */}
+      <div
+        className="relative z-10 flex w-full max-w-xl max-h-[90vh] flex-col gap-5 overflow-x-hidden overflow-auto rounded-md bg-white p-4 shadow-2xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-4">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold">Add Health Record</h2>
-          </div>
+        <div className="relative flex flex-col items-center pt-1 text-center">
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+            className="absolute left-0 top-0 rounded-lg p-1 text-zinc-600 transition-colors hover:text-zinc-900"
+            aria-label="Go back"
           >
-            <IconX size={18} />
+            <IconArrowLeft size={20} />
           </button>
+
+          <h3 className="text-lg font-semibold text-zinc-900 sm:text-2xl">
+            Add Health Record
+          </h3>
+
+          <p className="mt-1 max-w-sm text-sm text-zinc-500 sm:text-base">
+            Enter the details below to add a new health record for your pet.
+          </p>
         </div>
 
-        {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-6 py-5">
-          {/* Record Type Dropdown */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit(async (data) => {
+            const payload = {
+              ...data,
+              petId: petId,
+            };
+            await createRecord(payload);
+            onClose();
+          })}
+          className="flex flex-col"
+        >
+          {/* Record Type */}
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">
               Record Type <span className="text-red-400">*</span>
             </label>
 
@@ -257,13 +391,18 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               <button
                 type="button"
                 ref={typeButtonRef}
-                onClick={() => setShowTypeDropdown((s) => !s)}
-                className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left outline-none transition hover:bg-zinc-50 focus:border-accent focus:ring-1 focus:ring-accent"
+                onClick={() => setShowTypeDropdown((state) => !state)}
+                className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
               >
-                <span className="flex items-center gap-2 text-zinc-900">
-                  {selectedTypeOption.icon}
-                  {selectedTypeOption.label}
-                </span>
+                {selectedTypeOption ? (
+                  <span className="flex items-center gap-2 text-zinc-900">
+                    {selectedTypeOption.icon}
+                    {selectedTypeOption.label}
+                  </span>
+                ) : (
+                  <span className="text-zinc-400">Select record type</span>
+                )}
+
                 <IconChevronDown size={16} className="text-zinc-400" />
               </button>
 
@@ -272,370 +411,562 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   ref={typeDropdownRef}
                   className="absolute z-20 mt-2 w-full overflow-hidden rounded-md border border-neutral-200 bg-white p-2 shadow-lg"
                 >
-                  {recordTypeOptions.map((opt) => (
+                  {recordTypeOptions.map((option) => (
                     <button
-                      key={opt.value}
+                      key={option.value}
                       type="button"
                       onClick={() => {
-                        setRecordType(opt.value);
+                        setValue("type", option.value, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                          shouldTouch: true,
+                        });
+
                         setShowTypeDropdown(false);
                       }}
                       className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
-                        recordType === opt.value
+                        recordType === option.value
                           ? "bg-accent/10 text-accent"
                           : "text-zinc-700 hover:bg-zinc-50"
                       }`}
                     >
-                      {opt.icon}
-                      {opt.label}
+                      {option.icon}
+                      {option.label}
                     </button>
                   ))}
                 </div>
               )}
             </div>
+
+            {errors.type && (
+              <p className="mt-1 text-sm text-red-error">
+                {errors.type.message}
+              </p>
+            )}
           </div>
 
-          {/* Record Title */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
+          {/* Title */}
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">
               Title <span className="text-red-400">*</span>
             </label>
+
             <input
               type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              {...register("title")}
               placeholder="e.g. Annual Checkup Note, Routine Follow-up"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+              className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              disabled={isSubmitting}
+            />
+
+            {errors.title && (
+              <p className="mt-1 text-sm text-red-error">
+                {errors.title.message}
+              </p>
+            )}
+          </div>
+
+          {/* Record Date */}
+          <div className="mb-4">
+            <DatePicker
+              label="Record Date"
+              required
+              selectedDate={watch("recordDate") || null}
+              onSelectDate={(value) =>
+                setValue("recordDate", value, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true,
+                })
+              }
+              placeholder="Select record date"
+              error={errors.recordDate?.message}
             />
           </div>
 
-          {/* Date Recorded */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Date Recorded <span className="text-red-400">*</span>
-            </label>
-
-            <div className="relative">
-              <button
-                type="button"
-                ref={dateInputRef}
-                onClick={() => setShowCalendar((s) => !s)}
-                className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left outline-none transition hover:bg-zinc-50 focus:border-accent focus:ring-1 focus:ring-accent"
-              >
-                <span
-                  className={dateRecorded ? "text-zinc-900" : "text-zinc-400"}
-                >
-                  {dateRecorded
-                    ? formatDisplayDate(dateRecorded)
-                    : "Select date"}
-                </span>
-                <IconChevronDown size={16} className="text-zinc-400" />
-              </button>
-
-              {showCalendar && (
-                <div
-                  ref={calendarRef}
-                  className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-200 bg-white p-3 shadow-lg"
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={goPrevMonth}
-                      className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-                    >
-                      <IconChevronLeft size={18} />
-                    </button>
-
-                    <div className="text-sm font-semibold text-zinc-800">
-                      {MONTHS[calendarMonth]} {calendarYear}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={goNextMonth}
-                      className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-                    >
-                      <IconChevronRight size={18} />
-                    </button>
-                  </div>
-
-                  <div className="mb-1 grid grid-cols-7 gap-1">
-                    {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                      <div
-                        key={d}
-                        className="flex h-9 w-9 items-center justify-center text-xs font-medium text-zinc-400"
-                      >
-                        {d}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-7 gap-1">
-                    {renderCalendarDays()}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Diagnosis Fields */}
-          {recordType === "diagnosis" && (
+          {/* Vaccination */}
+          {recordType === "Vaccination" && (
             <>
-              <div>
-                <label className="mb-1 block text-sm font-bold">
-                  Diagnosis Name <span className="text-red-400">*</span>
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Vaccine Name <span className="text-red-400">*</span>
                 </label>
+
                 <input
                   type="text"
-                  required
-                  value={diagnosisName}
-                  onChange={(e) => setDiagnosisName(e.target.value)}
-                  placeholder="e.g. Upper Respiratory Infection"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                  {...register("vaccineName")}
+                  placeholder="e.g. Rabies, DHPP"
+                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"vaccineName" in errors && errors.vaccineName && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.vaccineName.message}
+                  </p>
+                )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-bold">Severity</label>
-                <select
-                  value={severity}
-                  onChange={(e) => setSeverity(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                >
-                  <option value="">Select severity</option>
-                  <option value="Mild">Mild</option>
-                  <option value="Moderate">Moderate</option>
-                  <option value="Severe">Severe</option>
-                  <option value="Critical">Critical</option>
-                </select>
+              <div className="mb-4 grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Manufacturer <span className="text-red-400">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    {...register("manufacturer")}
+                    placeholder="e.g. Zoetis"
+                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    disabled={isSubmitting}
+                  />
+
+                  {"manufacturer" in errors && errors.manufacturer && (
+                    <p className="mt-1 text-sm text-red-error">
+                      {errors.manufacturer.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Batch Number <span className="text-red-400">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    {...register("batchNumber")}
+                    placeholder="e.g. A123456"
+                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    disabled={isSubmitting}
+                  />
+
+                  {"batchNumber" in errors && errors.batchNumber && (
+                    <p className="mt-1 text-sm text-red-error">
+                      {errors.batchNumber.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <DatePicker
+                  label="Next Due Date"
+                  selectedDate={watch("nextDueDate") || null}
+                  onSelectDate={(value) =>
+                    setValue("nextDueDate", value, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                      shouldTouch: true,
+                    })
+                  }
+                  placeholder="Select next due date"
+                  error={
+                    "nextDueDate" in errors
+                      ? errors.nextDueDate?.message
+                      : undefined
+                  }
+                />
               </div>
             </>
           )}
 
-          {/* Treatment Fields */}
-          {recordType === "treatment" && (
+          {/* Medical Examination */}
+          {recordType === "Medical Examination" && (
             <>
-              <div>
-                <label className="mb-1 block text-sm font-bold">
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Findings <span className="text-red-400">*</span>
+                </label>
+
+                <textarea
+                  rows={2}
+                  {...register("findings")}
+                  placeholder="Clinical examination findings..."
+                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
+                />
+
+                {"findings" in errors && errors.findings && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.findings.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Diagnosis <span className="text-red-400">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  {...register("diagnosis")}
+                  placeholder="e.g. Upper Respiratory Infection"
+                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
+                />
+
+                {"diagnosis" in errors && errors.diagnosis && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.diagnosis.message}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Treatment */}
+          {recordType === "Treatment" && (
+            <>
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
                   Treatment Name <span className="text-red-400">*</span>
                 </label>
+
                 <input
                   type="text"
-                  required
-                  value={treatmentName}
-                  onChange={(e) => setTreatmentName(e.target.value)}
-                  placeholder="e.g. Dental Cleaning, Surgery"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                  {...register("treatmentName")}
+                  placeholder="e.g. Fluid Therapy"
+                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"treatmentName" in errors && errors.treatmentName && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.treatmentName.message}
+                  </p>
+                )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-bold">
-                  Procedure Type
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Description <span className="text-red-400">*</span>
                 </label>
-                <select
-                  value={procedureType}
-                  onChange={(e) => setProcedureType(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                >
-                  <option value="">Select procedure type</option>
-                  <option value="Surgical">Surgical</option>
-                  <option value="Non-surgical">Non-surgical</option>
-                  <option value="Preventive">Preventive</option>
-                  <option value="Therapeutic">Therapeutic</option>
-                  <option value="Diagnostic">Diagnostic</option>
-                </select>
-              </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-bold">Outcome</label>
                 <textarea
                   rows={3}
-                  value={outcome}
-                  onChange={(e) => setOutcome(e.target.value)}
-                  placeholder="Describe the outcome of the treatment..."
-                  className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                  {...register("description")}
+                  placeholder="Describe the treatment protocol..."
+                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"description" in errors && errors.description && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.description.message}
+                  </p>
+                )}
               </div>
             </>
           )}
 
-          {/* Medication Fields */}
-          {recordType === "medication" && (
+          {/* Medication */}
+          {recordType === "Medication" && (
             <>
-              <div>
-                <label className="mb-1 block text-sm font-bold">
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
                   Medication Name <span className="text-red-400">*</span>
                 </label>
+
                 <input
                   type="text"
-                  required
-                  value={medicationName}
-                  onChange={(e) => setMedicationName(e.target.value)}
-                  placeholder="e.g. Amoxicillin, Metronidazole"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                  {...register("medicationName")}
+                  placeholder="e.g. Amoxicillin"
+                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"medicationName" in errors && errors.medicationName && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.medicationName.message}
+                  </p>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="mb-4 grid grid-cols-3 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-bold">
+                  <label className="mb-1 block text-sm font-semibold">
                     Dosage <span className="text-red-400">*</span>
                   </label>
+
                   <input
                     type="text"
-                    required
-                    value={dosage}
-                    onChange={(e) => setDosage(e.target.value)}
+                    {...register("dosage")}
                     placeholder="e.g. 50mg"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    disabled={isSubmitting}
                   />
+
+                  {"dosage" in errors && errors.dosage && (
+                    <p className="mt-1 text-sm text-red-error">
+                      {errors.dosage.message}
+                    </p>
+                  )}
                 </div>
+
                 <div>
-                  <label className="mb-1 block text-sm font-bold">
+                  <label className="mb-1 block text-sm font-semibold">
                     Frequency <span className="text-red-400">*</span>
                   </label>
+
                   <input
                     type="text"
-                    required
-                    value={frequency}
-                    onChange={(e) => setFrequency(e.target.value)}
+                    {...register("frequency")}
                     placeholder="e.g. Twice daily"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    disabled={isSubmitting}
                   />
+
+                  {"frequency" in errors && errors.frequency && (
+                    <p className="mt-1 text-sm text-red-error">
+                      {errors.frequency.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Duration <span className="text-red-400">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    {...register("duration")}
+                    placeholder="e.g. 7 days"
+                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    disabled={isSubmitting}
+                  />
+
+                  {"duration" in errors && errors.duration && (
+                    <p className="mt-1 text-sm text-red-error">
+                      {errors.duration.message}
+                    </p>
+                  )}
                 </div>
               </div>
+            </>
+          )}
 
-              <div>
-                <label className="mb-1 block text-sm font-bold">Duration</label>
+          {/* Laboratory Test */}
+          {recordType === "Laboratory Test" && (
+            <>
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Test Name <span className="text-red-400">*</span>
+                </label>
+
                 <input
                   type="text"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  placeholder="e.g. 7 days, 2 weeks"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                  {...register("testName")}
+                  placeholder="e.g. Complete Blood Count (CBC)"
+                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"testName" in errors && errors.testName && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.testName.message}
+                  </p>
+                )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-bold">
-                  Administration Instructions
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Results <span className="text-red-400">*</span>
                 </label>
+
                 <textarea
                   rows={3}
-                  value={instructions}
-                  onChange={(e) => setInstructions(e.target.value)}
-                  placeholder="e.g. Give with food, avoid dairy products..."
-                  className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                  {...register("results")}
+                  placeholder="Summary of lab test results..."
+                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"results" in errors && errors.results && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.results.message}
+                  </p>
+                )}
               </div>
             </>
           )}
 
-          {/* Observation Fields */}
-          {recordType === "observation" && (
+          {/* Procedure */}
+          {recordType === "Procedure" && (
             <>
-              <div>
-                <label className="mb-1 block text-sm font-bold">
-                  Symptoms Observed
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Procedure Name <span className="text-red-400">*</span>
                 </label>
-                <textarea
-                  rows={2}
-                  value={symptoms}
-                  onChange={(e) => setSymptoms(e.target.value)}
-                  placeholder="e.g. Sneezing, coughing, lethargy..."
-                  className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+
+                <input
+                  type="text"
+                  {...register("procedureName")}
+                  placeholder="e.g. Spay/Neuter, Dental Cleaning"
+                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
                 />
+
+                {"procedureName" in errors && errors.procedureName && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.procedureName.message}
+                  </p>
+                )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-bold">
-                  Behavior Changes
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Procedure Type <span className="text-red-400">*</span>
                 </label>
-                <textarea
-                  rows={2}
-                  value={behavior}
-                  onChange={(e) => setBehavior(e.target.value)}
-                  placeholder="e.g. Less active, hiding, more vocal..."
-                  className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                />
+
+                <select
+                  {...register("procedureType")}
+                  className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
+                >
+                  <option value="">Select type</option>
+                  <option value="Surgical">Surgical</option>
+                  <option value="Dental">Dental</option>
+                  <option value="Diagnostic">Diagnostic</option>
+                  <option value="Therapeutic">Therapeutic</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                {"procedureType" in errors && errors.procedureType && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.procedureType.message}
+                  </p>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-sm font-bold">
-                    Appetite
-                  </label>
-                  <select
-                    value={appetite}
-                    onChange={(e) => setAppetite(e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                  >
-                    <option value="">Select</option>
-                    <option value="Normal">Normal</option>
-                    <option value="Increased">Increased</option>
-                    <option value="Decreased">Decreased</option>
-                    <option value="Not eating">Not eating</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm font-bold">
-                    Energy Level
-                  </label>
-                  <select
-                    value={energyLevel}
-                    onChange={(e) => setEnergyLevel(e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                  >
-                    <option value="">Select</option>
-                    <option value="Normal">Normal</option>
-                    <option value="High">High</option>
-                    <option value="Low">Low</option>
-                    <option value="Very low">Very low</option>
-                  </select>
-                </div>
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Description <span className="text-red-400">*</span>
+                </label>
+
+                <textarea
+                  rows={3}
+                  {...register("description")}
+                  placeholder="Details regarding the procedure executed..."
+                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
+                />
+
+                {"description" in errors && errors.description && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.description.message}
+                  </p>
+                )}
               </div>
             </>
           )}
 
-          {/* Notes (General / Common field for extra details across all types) */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">Notes</label>
+          {/* Observation */}
+          {recordType === "Observation" && (
+            <>
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Category <span className="text-red-400">*</span>
+                </label>
+
+                <select
+                  {...register("category")}
+                  className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
+                >
+                  <option value="">Select category</option>
+                  <option value="Behavior">Behavior</option>
+                  <option value="Appetite">Appetite</option>
+                  <option value="Activity">Activity</option>
+                  <option value="Appearance">Appearance</option>
+                  <option value="Symptom">Symptom</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                {"category" in errors && errors.category && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.category.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-semibold">
+                  Symptoms <span className="text-red-400">*</span>
+                </label>
+
+                <textarea
+                  rows={3}
+                  {...register("symptoms")}
+                  placeholder="Observed symptoms or behavioral signs..."
+                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  disabled={isSubmitting}
+                />
+
+                {"symptoms" in errors && errors.symptoms && (
+                  <p className="mt-1 text-sm text-red-error">
+                    {errors.symptoms.message}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Notes */}
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">
+              Notes <span className="text-red-400">*</span>
+            </label>
+
             <textarea
-              rows={4}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Add any general details, clinical notes, or additional observations..."
-              className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+              rows={3}
+              {...register("notes")}
+              placeholder="Add general details or clinical notes"
+              className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              disabled={isSubmitting}
             />
+
+            {"notes" in errors && errors.notes && (
+              <p className="mt-1 text-sm text-red-error">
+                {errors.notes.message}
+              </p>
+            )}
           </div>
 
           {/* Attachment */}
-          <div>
-            <label className="mb-1 block text-sm font-bold">
-              Attachment (optional)
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">
+              Attachment{" "}
+              <span className="font-normal text-zinc-400">(optional)</span>
             </label>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+
             <div className="flex items-center gap-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                className="hidden"
-                onChange={handleFileChange}
-              />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <IconPaperclip size={16} />
                 {attachment ? "Change file" : "Upload file"}
               </button>
+
               {attachment && (
-                <span className="text-sm text-zinc-500">
-                  {attachment.name.slice(0, 24)}
-                  {attachment.name.length > 24 ? "..." : ""}
+                <span
+                  className="max-w-56 truncate text-sm text-zinc-500"
+                  title={attachment.name}
+                >
+                  {attachment.name}
                 </span>
               )}
             </div>
@@ -646,15 +977,18 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+              disabled={isSubmitting}
+              className="rounded-md px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              className="rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-hover"
+              disabled={isSubmitting}
+              className="rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Add Record
+              {isSubmitting ? "Adding..." : "Add Record"}
             </button>
           </div>
         </form>

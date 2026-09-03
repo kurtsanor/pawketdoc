@@ -1,107 +1,28 @@
 import { formatDate } from "@/utils/dateFormatter";
 import {
-  IconStethoscope,
-  IconVaccine,
-  IconPill,
-  IconNotes,
   IconRosetteDiscountCheckFilled,
   IconUser,
   IconChevronsRight,
 } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
+import type { Record } from "../types/record.types";
 
 interface TimelineItemProps {
-  record: HealthRecord;
-  config: {
-    label: string;
-    icon: React.ReactNode;
-    color: string;
-    dot: string;
-  };
-  isLast: boolean;
+  record: Record;
 }
-
-type RecordType =
-  | "diagnosis"
-  | "treatment"
-  | "medication"
-  | "observation"
-  | "note";
-
-type VerificationStatus = "verified" | "unverified";
-
-export interface HealthRecord {
-  id: string;
-  title: string;
-  recordType: RecordType;
-  description: string;
-  dateRecorded: string;
-  verificationStatus: VerificationStatus;
-  enteredBy: string;
-  category?: string;
-  attachmentUrl?: string;
-}
-
-const recordTypeConfig: Record<
-  RecordType,
-  {
-    label: string;
-    icon: React.ReactNode;
-    color: string;
-    dot: string;
-  }
-> = {
-  diagnosis: {
-    label: "Diagnosis",
-    icon: <IconStethoscope size={15} />,
-    color: "text-[#1971C2]",
-    dot: "bg-[#315c72]",
-  },
-  treatment: {
-    label: "Treatment",
-    icon: <IconVaccine size={15} />,
-    color: "text-[#6741D9]",
-    dot: "bg-[#785447]",
-  },
-  medication: {
-    label: "Medication",
-    icon: <IconPill size={15} />,
-    color: "text-[#F08C00]",
-    dot: "bg-[#96702f]",
-  },
-  observation: {
-    label: "Observation",
-    icon: <IconNotes size={15} />,
-    color: "text-zinc-500",
-    dot: "bg-[#61706f]",
-  },
-  note: {
-    label: "Note",
-    icon: <IconNotes size={15} />,
-    color: "text-zinc-500",
-    dot: "bg-[#61706f]",
-  },
-};
 
 /**
  * Renders a single health record timeline item.
  */
-export const TimelineItem = ({
-  record,
-  isLast,
-}: {
-  record: TimelineItemProps["record"];
-  isLast: boolean;
-}) => {
-  const config = recordTypeConfig[record.recordType];
-  const isVerified = record.verificationStatus === "verified";
+export const TimelineItem = ({ record }: TimelineItemProps) => {
+  const isVerified = record.userId?.isVerified;
 
   return (
-    <div key={record.id} className="flex gap-0 group">
+    <div key={record._id} className="flex gap-0 group">
       {/* Left — Date */}
       <div className="flex w-24 shrink-0 flex-col items-end pr-4 pt-5.5">
         <span className="text-right text-xs font-medium leading-tight text-zinc-500">
-          {formatDate(record.dateRecorded)}
+          {formatDate(record.recordDate)}
         </span>
       </div>
 
@@ -138,7 +59,7 @@ export const TimelineItem = ({
       {/* Right — Existing card */}
       <div className="flex min-w-0 flex-1 pl-4 pb-6">
         <Link
-          to={`${record.id}`}
+          to={`${record._id}`}
           className="relative z-10 flex w-full flex-col gap-2 rounded-md border border-neutral-200 bg-white p-4 transition-shadow hover:shadow-sm"
         >
           {/* Record Type — plain bold header */}
@@ -147,7 +68,7 @@ export const TimelineItem = ({
               <h3 className="truncate text-lg font-semibold">{record.title}</h3>
 
               <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm first-letter:uppercase">
-                {record.recordType}
+                {record.type}
               </span>
             </div>
 
@@ -161,14 +82,16 @@ export const TimelineItem = ({
           </div>
 
           {/* Description */}
-          <p className="leading-relaxed text-zinc-700">{record.description}</p>
+          <p className="leading-relaxed text-zinc-700">{record.notes}</p>
 
           {/* Footer */}
           <div className="flex items-center justify-between border-t border-neutral-100 pt-2 text-sm text-zinc-400">
             <span className="flex items-center gap-1.5">
               <IconUser size={14} />
               <span className="font-medium text-zinc-600">
-                {record.enteredBy}
+                {record.userId
+                  ? `${record.userId.firstName} ${record.userId.lastName}`
+                  : "Dr. Juan Reyes"}
               </span>
               {isVerified && (
                 <IconRosetteDiscountCheckFilled
