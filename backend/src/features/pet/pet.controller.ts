@@ -1,7 +1,6 @@
 import { inject, injectable } from "tsyringe";
 import { Request, Response, NextFunction } from "express";
 import { PetService } from "./pet.service.js";
-import { text } from "node:stream/consumers";
 import { NewPetDto } from "./pet.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
@@ -112,13 +111,21 @@ export class PetController {
 
   search = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      if (req.body.name) {
-        if (typeof req.body.name == "object") {
-          req.body.name = this.deduceIfPlainOrRegex(req.body.name);
+      const parameters: Record<string, unknown> = { ...req.query };
+
+      if (
+        parameters.name && typeof(parameters.name) == "string"
+        && parameters.nameMatching === "true"
+      ) {
+        parameters.name = {
+          $regex : parameters.name,
+          $options : "i"
         }
+
+        delete parameters.nameMatching;
       }
 
-      const response = await this.petService.search(req.body as any);
+      const response = await this.petService.search(parameters as any);
       res
         .status(200)
         .json({ message: "Pets fetched successfully", data: response });
@@ -127,11 +134,13 @@ export class PetController {
     }
   };
 
-  private deduceIfPlainOrRegex(fieldObject: { regex: boolean; text: string }) {
-    if (fieldObject.regex) {
-      console.log(RegExp(fieldObject.text));
-      return RegExp(fieldObject.text);
-    }
-    return text;
-  }
+  // private deduceIfPlainOrRegex(fieldObject: {
+  //   regex: boolean | string;
+  //   text: string;
+  // }) {
+  //   if (fieldObject.regex === true || fieldObject.regex === "true") {
+  //     return RegExp(fieldObject.text);
+  //   }
+  //   return fieldObject.text;
+  // }
 }
