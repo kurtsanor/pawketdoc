@@ -29,10 +29,7 @@ const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         className="bg-white rounded-md shadow-2xl w-full max-w-sm overflow-hidden p-4 animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)] flex flex-col gap-5"
         onClick={(e) => e.stopPropagation()}

@@ -11,3 +11,20 @@ export const formatDisplayDate = (dateStr: string) =>
     month: "long",
     day: "numeric",
   });
+
+// Method to format date into month and day only
+export const formatMonthDay = (dateStr: string | Date) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("en-PH", {
+    month: "short",
+    day: "numeric",
+  });
+};
+
+// Method to format a date into year only format
+export const formatYear = (dateStr: string | Date) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("en-PH", {
+    year: "numeric",
+  });
+};

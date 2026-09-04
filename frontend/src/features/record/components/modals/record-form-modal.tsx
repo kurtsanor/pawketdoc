@@ -19,6 +19,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateRecord } from "../../hooks/useCreateRecord";
 import { useParams } from "react-router-dom";
+import { useAddAttachment } from "../../hooks/useAddAttachment";
+import { Button } from "@/shared/components/button";
 
 interface RecordFormModalProps {
   isOpen: boolean;
@@ -270,9 +272,15 @@ const DatePicker = ({
   );
 };
 
+/**
+ * Modal component for adding a new health record for a pet. It provides a form with various fields based on the selected record type, such as Vaccination, Medical Examination, Treatment, Medication, Laboratory Test, Procedure, and Observation. The form also includes a date picker for selecting the record date and an optional file attachment input.
+ * @param param0 the props for the RecordFormModal component, including isOpen (boolean) to control the visibility of the modal and onClose (function) to handle closing the modal.
+ * @returns the RecordFormModal component, which renders the modal with the form for adding a new health record.
+ */
 export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
   const { petId } = useParams();
   const { mutateAsync: createRecord } = useCreateRecord();
+  const { mutateAsync: addAttachment } = useAddAttachment();
 
   const {
     register,
@@ -376,7 +384,16 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               ...data,
               petId: petId,
             };
-            await createRecord(payload);
+            const response = await createRecord(payload);
+
+            if (response && attachment) {
+              const formData = new FormData();
+              formData.append("files", attachment);
+              await addAttachment({
+                recordId: response.data?._id as string,
+                files: formData,
+              });
+            }
             onClose();
           })}
           className="flex flex-col"
@@ -983,13 +1000,9 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               Cancel
             </button>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSubmitting ? "Adding..." : "Add Record"}
-            </button>
+            <Button disabled={isSubmitting} type="submit">
+              Add Record
+            </Button>
           </div>
         </form>
       </div>

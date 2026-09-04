@@ -4,224 +4,255 @@ import {
   IconVaccine,
   IconPill,
   IconNotes,
-  IconPaperclip,
   IconCalendar,
   IconClipboardText,
-  IconHeartPause,
   IconActivityHeartbeat,
   IconFileText,
   IconRosetteDiscountCheckFilled,
+  IconMicroscope,
+  IconCalendarWeek,
 } from "@tabler/icons-react";
+import { useRouteLoaderData } from "react-router-dom";
+import type { Record } from "../types/record.types";
+import { formatDate } from "@/utils/dateFormatter";
+import type { ApiResponse } from "@/shared/types/api-response";
+import { getAttachmentById } from "../api/get-attachment";
+import toast from "react-hot-toast";
 
-type RecordType =
-  | "consultation"
-  | "surgery"
-  | "delivery"
-  | "diagnosis"
-  | "treatment"
-  | "medication"
-  | "observation"
-  | "note";
+const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
-type VerificationStatus = "verified" | "unverified";
-
-interface HealthRecordDetail {
-  id: string;
-  recordType: RecordType;
-  title: string;
-  description: string;
-  dateRecorded: string;
-  verificationStatus: VerificationStatus;
-  enteredBy: string;
-  category?: string;
-  attachmentUrl?: string;
-  petName: string;
-  metadata?: Record<string, any>;
-}
-
-const recordTypeConfig: Record<
-  RecordType,
-  {
-    label: string;
-    icon: React.ReactNode;
-    color: string;
-  }
-> = {
-  consultation: {
-    label: "Consultation",
-    icon: <IconClipboardText size={16} />,
-    color: "text-[#1971C2]",
-  },
-  surgery: {
-    label: "Surgery",
-    icon: <IconActivityHeartbeat size={16} />,
-    color: "text-[#6741D9]",
-  },
-  delivery: {
-    label: "Delivery",
-    icon: <IconHeartPause size={16} />,
-    color: "text-[#F08C00]",
-  },
-  diagnosis: {
-    label: "Diagnosis",
-    icon: <IconStethoscope size={16} />,
-    color: "text-[#1971C2]",
-  },
-  treatment: {
-    label: "Treatment",
-    icon: <IconVaccine size={16} />,
-    color: "text-[#6741D9]",
-  },
-  medication: {
-    label: "Medication",
-    icon: <IconPill size={16} />,
-    color: "text-[#F08C00]",
-  },
-  observation: {
-    label: "Observation",
-    icon: <IconNotes size={16} />,
-    color: "text-zinc-500",
-  },
-  note: {
-    label: "Note",
-    icon: <IconNotes size={16} />,
-    color: "text-zinc-500",
-  },
+type RecordDetailItem = {
+  label: string;
+  value: string | undefined;
+  icon: React.ReactNode;
+  display: "field" | "text";
 };
 
-const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+const getRecordDetails = (record: Record): RecordDetailItem[] => {
+  switch (record?.type) {
+    case "Vaccination":
+      return [
+        {
+          label: "Vaccine Name",
+          value: record.vaccineName,
+          icon: <IconVaccine size={18} />,
+          display: "field",
+        },
+        {
+          label: "Manufacturer",
+          value: record.manufacturer,
+          icon: <IconFileText size={18} />,
+          display: "field",
+        },
+        {
+          label: "Batch Number",
+          value: record.batchNumber,
+          icon: <IconClipboardText size={18} />,
+          display: "field",
+        },
+        {
+          label: "Next Due Date",
+          value: record.nextDueDate
+            ? formatDate(record.nextDueDate)
+            : undefined,
+          icon: <IconCalendar size={18} />,
+          display: "field",
+        },
+      ];
 
-const getBasicDetails = (record: HealthRecordDetail) => {
-  const m = record.metadata ?? {};
+    case "Medical Examination":
+      return [
+        {
+          label: "Findings",
+          value: record.findings,
+          icon: <IconStethoscope size={18} />,
+          display: "text",
+        },
+        {
+          label: "Diagnosis",
+          value: record.diagnosis,
+          icon: <IconFileText size={18} />,
+          display: "text",
+        },
+      ];
 
-  if (record.recordType === "consultation") {
-    return [
-      { label: "Reason for Visit", value: m.reasonForVisit },
-      {
-        label: "Weight",
-        value: m.weightKg != null ? `${m.weightKg} kg` : undefined,
-      },
-      {
-        label: "Temperature",
-        value: m.vitals?.tempC != null ? `${m.vitals.tempC} °C` : undefined,
-      },
-      {
-        label: "Heart Rate",
-        value: m.vitals?.hrBpm != null ? `${m.vitals.hrBpm} bpm` : undefined,
-      },
-      {
-        label: "Respiratory Rate",
-        value: m.vitals?.rrBpm != null ? `${m.vitals.rrBpm} bpm` : undefined,
-      },
-      { label: "Subjective", value: m.soap?.subjective },
-      { label: "Objective", value: m.soap?.objective },
-      { label: "Assessment", value: m.soap?.assessment },
-      { label: "Plan", value: m.soap?.plan },
-    ].filter((item) => item.value !== undefined && item.value !== "");
+    case "Treatment":
+      return [
+        {
+          label: "Treatment Name",
+          value: record.treatmentName,
+          icon: <IconActivityHeartbeat size={18} />,
+          display: "field",
+        },
+        {
+          label: "Description",
+          value: record.description,
+          icon: <IconFileText size={18} />,
+          display: "text",
+        },
+      ];
+
+    case "Medication":
+      return [
+        {
+          label: "Medication Name",
+          value: record.medicationName,
+          icon: <IconPill size={18} />,
+          display: "field",
+        },
+        {
+          label: "Dosage",
+          value: record.dosage,
+          icon: <IconFileText size={18} />,
+          display: "field",
+        },
+        {
+          label: "Frequency",
+          value: record.frequency,
+          icon: <IconActivityHeartbeat size={18} />,
+          display: "field",
+        },
+        {
+          label: "Duration",
+          value: record.duration,
+          icon: <IconCalendar size={18} />,
+          display: "field",
+        },
+      ];
+
+    case "Laboratory Test":
+      return [
+        {
+          label: "Test Name",
+          value: record.testName,
+          icon: <IconMicroscope size={18} />,
+          display: "field",
+        },
+        {
+          label: "Results",
+          value: record.results,
+          icon: <IconFileText size={18} />,
+          display: "text",
+        },
+      ];
+
+    case "Procedure":
+      return [
+        {
+          label: "Procedure Name",
+          value: record.procedureName,
+          icon: <IconClipboardText size={18} />,
+          display: "field",
+        },
+        {
+          label: "Procedure Type",
+          value: record.procedureType,
+          icon: <IconActivityHeartbeat size={18} />,
+          display: "field",
+        },
+        {
+          label: "Description",
+          value: record.description,
+          icon: <IconFileText size={18} />,
+          display: "text",
+        },
+      ];
+
+    case "Observation":
+      return [
+        {
+          label: "Symptoms",
+          value: record.symptoms,
+          icon: <IconNotes size={18} />,
+          display: "text",
+        },
+        {
+          label: "Category",
+          value: record.category,
+          icon: <IconFileText size={18} />,
+          display: "field",
+        },
+      ];
   }
-
-  if (record.recordType === "surgery") {
-    return [
-      { label: "Procedure Name", value: m.procedureName },
-      { label: "Home Medications", value: m.homeMedications },
-      { label: "ASA Status", value: m.asaStatus },
-      { label: "Surgeon ID", value: m.surgeonId?.toString?.() ?? m.surgeonId },
-      {
-        label: "Anesthesia Log",
-        value: Array.isArray(m.anesthesiaLog)
-          ? m.anesthesiaLog
-              .map(
-                (entry: any) =>
-                  `${entry.timestamp} — SpO2 ${entry.spo2}, BP ${entry.bp}`,
-              )
-              .join("\n")
-          : undefined,
-      },
-    ].filter((item) => item.value !== undefined && item.value !== "");
-  }
-
-  if (record.recordType === "delivery") {
-    return [
-      { label: "Total Born", value: m.totalBorn },
-      { label: "Live Born", value: m.liveBorn },
-      { label: "Stillborn", value: m.stillborn },
-      {
-        label: "Offspring",
-        value: Array.isArray(m.offspring)
-          ? m.offspring
-              .map(
-                (item: any) =>
-                  `#${item.sequence} — ${item.sex}, ${item.weightGrams}g, ${item.status}`,
-              )
-              .join("\n")
-          : undefined,
-      },
-    ].filter((item) => item.value !== undefined && item.value !== "");
-  }
-
-  return [];
 };
 
 export const RecordDetailPage = () => {
-  const record: HealthRecordDetail = {
-    id: "1",
-    recordType: "consultation",
-    title: "Vomiting and Lethargy",
-    description:
-      "Clinical consultation for vomiting and reduced energy. Full record details are shown below with the relevant metadata and attached documents.",
-    dateRecorded: "2025-03-10",
-    verificationStatus: "verified",
-    enteredBy: "Dr. Maria Santos",
-    category: "Illness",
-    attachmentUrl: "https://example.com/document.pdf",
-    petName: "Mikado",
-    metadata: {
-      reasonForVisit: "Vomiting and lethargy",
-      weightKg: 24.5,
-      vitals: { tempC: 38.5, hrBpm: 110, rrBpm: 24 },
-      soap: {
-        subjective: "Owner reports 3x vomiting since last night...",
-        objective: "Abdomen mildly tense on palpation...",
-        assessment: "Acute Gastroenteritis",
-        plan: "Subcutaneous fluids, antiemetics, bland diet for 3 days.",
-      },
-    },
-  };
+  const record = useRouteLoaderData("record-detail") as ApiResponse<Record>;
 
-  const config = recordTypeConfig[record.recordType];
-  const isVerified = record.verificationStatus === "verified";
-  const details = getBasicDetails(record);
+  const recordData = record?.data!;
+  const isVerified = true;
+  const details = getRecordDetails(recordData);
+
+  const visibleDetails = details.filter(
+    (item) => item.value !== undefined && item.value !== "",
+  );
+
+  const textDetails = visibleDetails.filter((item) => item.display === "text");
+
+  const fieldDetails = visibleDetails.filter(
+    (item) => item.display === "field",
+  );
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-8">
+      <div className="w-full max-w-6xl p-6">
+        {/* Back button */}
         <button className="mb-4 inline-flex items-center gap-2 font-medium text-accent hover:text-green-700">
           <IconArrowLeft size={18} />
           Back to records
         </button>
 
-        <div className="rounded-md border border-neutral-200 bg-white p-4">
+        {/* Header */}
+        <div className="rounded-md border-neutral-200 p-0">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col">
-              <p className="text-lg text-zinc-500">{config.label}</p>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                {record.title}
-              </h1>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-3">
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {recordData.title}
+                </h1>
 
-              <p className="mt-3 flex items-start gap-1 text-sm font-medium text-zinc-500">
-                <IconCalendar size={16} />
-                <span>{formatDate(record.dateRecorded)}</span>
+                <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold first-letter:uppercase">
+                  {recordData.type}
+                </span>
+              </div>
+
+              {/* Entered by */}
+              <span className="flex items-center gap-1.5">
+                <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                  <img
+                    src={`https://ui-avatars.com/api/?name=${recordData.userId.firstName}+${recordData.userId.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                    alt={`${recordData.userId.firstName} ${recordData.userId.lastName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <span className="font-medium text-zinc-600">
+                  {recordData.userId
+                    ? `${recordData.userId.firstName} ${recordData.userId.lastName}`
+                    : "Dr. Juan Reyes"}
+                </span>
+
+                {isVerified && (
+                  <IconRosetteDiscountCheckFilled
+                    size={14}
+                    className="text-sky-600"
+                  />
+                )}
+              </span>
+
+              {/* Date */}
+              <p className="mt-3 flex items-center gap-2 text-base font-medium">
+                <span className="rounded-full bg-neutral-100 p-1">
+                  <IconCalendarWeek size={22} stroke={1.5} />
+                </span>
+
+                <span>{formatDate(recordData.recordDate)}</span>
               </p>
             </div>
 
-            {/* Verified badge */}
+            {/* Verification */}
             {isVerified && (
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-sky-600 shrink-0">
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sky-600">
                 <IconRosetteDiscountCheckFilled size={16} />
                 Verified
               </span>
@@ -229,65 +260,125 @@ export const RecordDetailPage = () => {
           </div>
         </div>
 
-        <section className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_0.9fr]">
-          <div className="rounded-md border border-neutral-200 bg-white p-4">
-            <div className="flex items-center gap-2">
-              <IconFileText className="h-5 w-5" />
-              <h2 className="text-lg font-semibold">Record Details</h2>
-            </div>
+        {/* Content */}
+        <section className="mt-7 grid gap-4 lg:grid-cols-[1.6fr_0.9fr]">
+          {/* Main content */}
+          <div>
+            {/* About */}
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">{`About ${record.data?.title}`}</h2>
 
-            <div className="mt-4 space-y-4">
-              <div>
-                <p className="text-sm font-medium tracking-wide text-zinc-400">
-                  Full Description
-                </p>
-                <p className="mt-2 leading-relaxed">{record.description}</p>
-              </div>
+              <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
+                <div className="space-y-6">
+                  {/* Narrative information */}
+                  {textDetails.length > 0 && (
+                    <div className="space-y-5">
+                      {textDetails.map((item) => (
+                        <div key={item.label}>
+                          <p className="text-sm font-medium tracking-wide text-zinc-400">
+                            {item.label}
+                          </p>
 
-              <div className="">
-                <p className="text-sm font-medium text-zinc-400">
-                  Clinical Details
-                </p>
+                          <p className="mt-0 whitespace-pre-wrap leading-relaxed text-zinc-900">
+                            {item.value}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {details.map((item) => (
-                    <div key={item.label} className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-zinc-700">
-                        <IconFileText size={18} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-zinc-400">
-                          {item.label}
+                  {/* Structured information */}
+                  {fieldDetails.length > 0 && (
+                    <div>
+                      {textDetails.length > 0 && (
+                        <p className="mb-3 text-sm font-medium tracking-wide text-zinc-400">
+                          Details
                         </p>
-                        <p className="mt-1 text-zinc-900">
-                          {String(item.value)}
-                        </p>
+                      )}
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        {fieldDetails.map((item) => (
+                          <div
+                            key={item.label}
+                            className="flex items-start gap-3"
+                          >
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-zinc-700">
+                              {item.icon}
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-zinc-400">
+                                {item.label}
+                              </p>
+
+                              <p className="mt-0 text-zinc-900">{item.value}</p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
+                  )}
                 </div>
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div className="mt-2">
+              <h2 className="text-xl font-semibold tracking-tight">Notes</h2>
+
+              <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
+                <p className="whitespace-pre-wrap leading-relaxed text-zinc-900">
+                  {recordData.notes || "No notes available."}
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-md border border-neutral-200 bg-white p-4">
+          {/* Attachments */}
+          <div>
             <div className="flex items-center gap-2">
-              <IconPaperclip className="h-5 w-5 text-zinc-600" />
-              <h2 className="text-lg font-semibold">Attachment</h2>
+              <h2 className="text-xl font-semibold tracking-tight">
+                Attachments
+              </h2>
             </div>
 
-            {record.attachmentUrl ? (
-              <a
-                href={record.attachmentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex font-medium text-accent hover:underline"
-              >
-                View attached document
-              </a>
-            ) : (
-              <p className="mt-4 text-zinc-500">No attachment available.</p>
-            )}
+            <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
+              {recordData.attachments && recordData.attachments.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  {recordData.attachments.map((attachment) => (
+                    <button
+                      key={attachment._id}
+                      type="button"
+                      onClick={async () => {
+                        const newTab = window.open("", "_blank");
+                        try {
+                          const response = await getAttachmentById({
+                            recordId: recordData._id,
+                            attachmentId: attachment._id,
+                          });
+
+                          if (newTab) {
+                            newTab.location.href = response.data?.url!;
+                          }
+                        } catch (error: any) {
+                          newTab?.close();
+                          console.error(
+                            "Error fetching attachment:",
+                            error.response,
+                          );
+                          toast("Failed to fetch attachment.");
+                        }
+                      }}
+                      className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
+                    >
+                      {attachment.fileName}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-zinc-500">No attachment available.</p>
+              )}
+            </div>
           </div>
         </section>
       </div>

@@ -61,7 +61,7 @@ export const UserProfilePage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-6xl p-6">
         <Header
           title="Profile"
           subtitle="Manage your account details and access information."
@@ -125,7 +125,7 @@ export const UserProfilePage = () => {
                       <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
                         {item.label}
                       </dt>
-                      <dd className="mt-1 break-words text-sm font-medium text-zinc-900">
+                      <dd className="mt-1 wrap-break-word text-sm font-medium text-zinc-900">
                         {item.value}
                       </dd>
                     </div>

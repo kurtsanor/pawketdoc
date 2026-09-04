@@ -14,7 +14,7 @@ export const RecordHeader = ({ setIsModalOpen }: RecordHeaderProps) => {
   return (
     <>
       <Header
-        title="Health Records"
+        title="Records"
         subtitle="A comprehensive timeline of health history."
       />
       <div className="flex items-center justify-between">

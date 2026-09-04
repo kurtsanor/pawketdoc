@@ -72,7 +72,7 @@ export const LGUDashboardPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="flex flex-col w-full max-w-5xl m-4 gap-6 pb-12">
+      <div className="flex flex-col w-full max-w-6xl m-6 gap-6 pb-12">
         {/* Page Header */}
         <Header
           title="LGU Dashboard"
