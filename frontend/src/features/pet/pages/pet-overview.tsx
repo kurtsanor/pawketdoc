@@ -45,7 +45,7 @@ export const PetOverviewPage = () => {
 
       {/* Biography */}
       <div>
-        <h2 className="text-xl font-semibold mb-1 tracking-tight">Biography</h2>
+        <h2 className="text-xl font-semibold mb-1 tracking-tight">Bio</h2>
         <article className="border border-neutral-200 p-4 rounded-md">
           <p className="text-zinc-500">{result.data?.biography}</p>
         </article>

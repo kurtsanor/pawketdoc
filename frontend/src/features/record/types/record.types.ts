@@ -51,7 +51,7 @@ export type Record = {
     | "Symptom"
     | "Other";
   attachments?: {
-    publicId: string;
+    _id: string;
     fileName: string;
     mimeType: string;
     resourceType: "image" | "video" | "document";
@@ -72,4 +72,16 @@ export type PaginatedRecords = {
 export type AddAttachmentPayload = {
   recordId: string;
   files: FormData;
+};
+
+export type AttachmentPayload = {
+  recordId: string;
+  attachmentId: string;
+};
+
+export type AttachmentResponse = {
+  expiresIn: number;
+  fileName: string;
+  mimeType: string;
+  url: string;
 };

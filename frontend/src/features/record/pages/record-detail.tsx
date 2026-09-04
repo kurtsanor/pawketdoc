@@ -16,6 +16,8 @@ import { useRouteLoaderData } from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import type { ApiResponse } from "@/shared/types/api-response";
+import { getAttachmentById } from "../api/get-attachment";
+import toast from "react-hot-toast";
 
 const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
@@ -342,14 +344,37 @@ export const RecordDetailPage = () => {
 
             <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
               {recordData.attachments && recordData.attachments.length > 0 ? (
-                <a
-                  href={recordData.attachments[0].publicId}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex font-medium text-accent hover:underline"
-                >
-                  {recordData.attachments[0].fileName}
-                </a>
+                <div className="flex flex-col gap-2">
+                  {recordData.attachments.map((attachment) => (
+                    <button
+                      key={attachment._id}
+                      type="button"
+                      onClick={async () => {
+                        const newTab = window.open("", "_blank");
+                        try {
+                          const response = await getAttachmentById({
+                            recordId: recordData._id,
+                            attachmentId: attachment._id,
+                          });
+
+                          if (newTab) {
+                            newTab.location.href = response.data?.url!;
+                          }
+                        } catch (error: any) {
+                          newTab?.close();
+                          console.error(
+                            "Error fetching attachment:",
+                            error.response,
+                          );
+                          toast("Failed to fetch attachment.");
+                        }
+                      }}
+                      className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
+                    >
+                      {attachment.fileName}
+                    </button>
+                  ))}
+                </div>
               ) : (
                 <p className="text-zinc-500">No attachment available.</p>
               )}
