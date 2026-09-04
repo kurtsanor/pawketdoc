@@ -115,18 +115,18 @@ export class PetService {
   async search(
     parameters: SearchPetDto,
     entryCount: number = 20,
-    pageSize: number = 1,
+    pageNumber: number = 1,
     verbosity: "names" | "profile" | "full" = "full",
   ): Promise<PetSearchResultEntryDto[]> {
     var fieldSelection;
 
-    console.log(parameters.userId);
+    console.log(parameters);
 
     switch (verbosity) {
       case "full":
         return await PetModel.find(parameters)
-          .skip(entryCount * (pageSize - 1))
-          .limit(pageSize)
+          .skip(entryCount * (pageNumber - 1))
+          .limit(entryCount)
           .lean();
 
       case "names":
@@ -137,8 +137,8 @@ export class PetService {
 
     return await PetModel.find(parameters)
       .select(fieldSelection)
-      .skip(entryCount * (pageSize - 1))
-      .limit(pageSize)
+      .skip(entryCount * (pageNumber - 1))
+      .limit(entryCount)
       .lean();
   }
 
