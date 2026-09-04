@@ -113,16 +113,18 @@ export class PetController {
     try {
       const parameters: Record<string, unknown> = { ...req.query };
 
-      if (
-        parameters.name && typeof(parameters.name) == "string"
-        && parameters.nameMatching === "true"
-      ) {
-        parameters.name = {
-          $regex : parameters.name,
-          $options : "i"
-        }
+      if (parameters.name && typeof(parameters.name) == "string") {
+        if (parameters.nameMatching == null || parameters.nameMatching === "true") {
+          parameters.name = {
+            $regex : parameters.name,
+            $options : "i"
+          }
 
-        delete parameters.nameMatching;
+          delete parameters.nameMatching;
+        }
+      } else {
+        delete parameters.name
+        delete parameters.nameMatching
       }
 
       // Discriminate by role, exclude search results whose userId fields
