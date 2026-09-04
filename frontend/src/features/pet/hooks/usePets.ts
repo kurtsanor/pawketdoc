@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { getPets } from "../api/get-pets";
+import { getPets, type SearchParams } from "../api/get-pets";
+
 
 /**
  * Hook to fetch the list of pets using React Query.
  * @returns the query result containing the list of pets and the query status.
  */
-export const usePets = () => {
+export const usePets = (params: SearchParams) => {
   return useQuery({
-    queryKey: ["pets"],
-    queryFn: getPets,
+    queryKey: ["pets", params],
+    queryFn: () => getPets(params),
   });
 };
