@@ -125,6 +125,12 @@ export class PetController {
         delete parameters.nameMatching;
       }
 
+      // Discriminate by role, exclude search results whose userId fields
+      // do not match requestee. 
+      if (req.user?.role === "OWNER") {
+        parameters.userId = req.user.userId
+      }
+
       const response = await this.petService.search(parameters as any);
       res
         .status(200)
