@@ -114,7 +114,6 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4`}
-      onClick={handleClose}
     >
       <div
         className={`bg-white rounded-md shadow-2xl w-full max-w-lg overflow-hidden p-4 flex flex-col gap-5 animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]`}

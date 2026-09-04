@@ -34,7 +34,7 @@ export const PetRecordsPage = () => {
       {/* Timeline */}
       {records?.data?.records.length === 0 ? (
         <div className="border border-neutral-200 rounded-md p-10 text-center text-zinc-400 text-sm">
-          No health records found. Add the first record for Mikado.
+          No health records found.
         </div>
       ) : (
         <div className="flex flex-col">

@@ -247,10 +247,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/50 p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/50 p-4">
       {/* Modal Container */}
       <div
         className="relative z-10 overflow-x-hidden flex w-full max-w-xl max-h-[90vh] flex-col gap-5 overflow-auto rounded-md bg-white p-4 shadow-2xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"

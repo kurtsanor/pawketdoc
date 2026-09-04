@@ -1,4 +1,4 @@
-import { formatDate, formatMonthDay, formatYear } from "@/utils/dateFormatter";
+import { formatMonthDay, formatYear } from "@/utils/dateFormatter";
 import {
   IconRosetteDiscountCheckFilled,
   IconUser,

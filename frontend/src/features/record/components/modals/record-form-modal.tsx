@@ -20,6 +20,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateRecord } from "../../hooks/useCreateRecord";
 import { useParams } from "react-router-dom";
 import { useAddAttachment } from "../../hooks/useAddAttachment";
+import { Button } from "@/shared/components/button";
 
 interface RecordFormModalProps {
   isOpen: boolean;
@@ -999,13 +1000,9 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               Cancel
             </button>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSubmitting ? "Adding..." : "Add Record"}
-            </button>
+            <Button disabled={isSubmitting} type="submit">
+              Add Record
+            </Button>
           </div>
         </form>
       </div>

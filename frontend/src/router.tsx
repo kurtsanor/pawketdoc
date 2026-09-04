@@ -26,6 +26,8 @@ import { findPetById } from "./features/pet/api/find-pet";
 import { queryClient } from "./lib/query-client";
 import type { ApiResponse } from "./shared/types/api-response";
 import type { Pet } from "./features/pet/types/pet.types";
+import type { Record } from "./features/record/types/record.types";
+import { getRecordById } from "./features/record/api/get-record";
 
 /**
  * Creates a router for the application using React Router.
@@ -87,8 +89,19 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        handle: { breadcrumb: "Record Detail" },
+                        // handle: { breadcrumb: "Record Detail" },
                         element: <RecordDetailPage />,
+                        id: "record-detail",
+                        loader: async ({ params }) => {
+                          return queryClient.fetchQuery({
+                            queryKey: ["record", params.recordId],
+                            queryFn: () => getRecordById(params.recordId!),
+                          });
+                        },
+                        handle: {
+                          breadcrumb: (data: ApiResponse<Record>) =>
+                            data.data?.title || "Record title",
+                        },
                       },
                     ],
                   },

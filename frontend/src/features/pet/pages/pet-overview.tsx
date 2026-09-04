@@ -22,7 +22,7 @@ export const PetOverviewPage = () => {
   console.log(result.data);
 
   return (
-    <div className="flex flex-col w-full max-w-6xl p-6 gap-5">
+    <div className="flex flex-col w-full max-w-6xl p-6 gap-4">
       <div className="flex flex-col gap-8 rounded-md">
         {/* Header */}
         <OverviewHeader
@@ -34,20 +34,22 @@ export const PetOverviewPage = () => {
       </div>
 
       {/* Basic Details Section */}
-      <div className="rounded-md border border-zinc-200 bg-white p-4">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-zinc-900 tracking-tight">
-            Basic Details
-          </h2>
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight mb-1">
+          {`About ${result.data?.name}`}
+        </h2>
+        <div className="rounded-md border-zinc-200 bg-white p-4 border">
+          <DetailsGrid pet={result.data!} />
         </div>
-        <DetailsGrid pet={result.data!} />
       </div>
 
       {/* Biography */}
-      <article className="border border-neutral-200 p-4 rounded-md">
-        <h2 className="text-xl font-semibold mb-2 tracking-tight">Biography</h2>
-        <p className="text-zinc-500">{result.data?.biography}</p>
-      </article>
+      <div>
+        <h2 className="text-xl font-semibold mb-1 tracking-tight">Biography</h2>
+        <article className="border border-neutral-200 p-4 rounded-md">
+          <p className="text-zinc-500">{result.data?.biography}</p>
+        </article>
+      </div>
 
       {/* Modals */}
       {isEditModalOpen && (

@@ -17,7 +17,7 @@ export type Record = {
     role: string;
     isVerified: boolean;
   };
-  type: string;
+  type: RecordType;
   title: string;
   notes: string;
   recordDate: Date;
@@ -50,6 +50,13 @@ export type Record = {
     | "Appearance"
     | "Symptom"
     | "Other";
+  attachments?: {
+    publicId: string;
+    fileName: string;
+    mimeType: string;
+    resourceType: "image" | "video" | "document";
+    format: string;
+  }[];
 };
 
 export type PaginatedRecords = {
