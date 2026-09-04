@@ -101,7 +101,6 @@ export class PetService {
   }
 
   async remove(petId: string) {
-    console.log(petId);
     const removedDocument = await PetModel.findByIdAndDelete(petId);
 
     // Don't silently handle this. I had to figure out why pet docs are not deleted for half an hour.
@@ -119,8 +118,6 @@ export class PetService {
     verbosity: "names" | "profile" | "full" = "full",
   ): Promise<PetSearchResultEntryDto[]> {
     var fieldSelection;
-
-    console.log(parameters);
 
     switch (verbosity) {
       case "full":
