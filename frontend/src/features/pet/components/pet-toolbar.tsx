@@ -5,6 +5,7 @@ interface PetToolbarProps {
   layoutMode: "grid" | "list";
   setLayoutMode: (mode: "grid" | "list") => void;
   setIsPetModalOpen: (isOpen: boolean) => void;
+  applyNameSearchQuery: (searchQuery: string) => void;
 }
 
 /**
@@ -16,6 +17,7 @@ export const PetToolbar = ({
   layoutMode,
   setLayoutMode,
   setIsPetModalOpen,
+  applyNameSearchQuery
 }: PetToolbarProps) => {
   return (
     <div className="flex justify-between items-center mt-5">
@@ -29,6 +31,7 @@ export const PetToolbar = ({
           type="text"
           className="border border-neutral-200 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 w-full"
           placeholder="Search pets"
+          onChange={(e : React.ChangeEvent<HTMLInputElement>) => applyNameSearchQuery(e.target.value)}
         />
       </div>
       <div className="flex items-center gap-2">

@@ -1,19 +1,26 @@
-import { usePets } from "../hooks/usePets";
-import { PetCard } from "./pet-card";
+import type { Pet } from "../types/pet.types";
 import { PetListItem } from "./pet-list-item";
 
-/**
- * Container component that renders a grid of pet cards.
- * @returns The pet grid component.
- */
-export const PetList = () => {
-  const { data, isLoading } = usePets(); // Fetch the list of pets using the custom hook
 
-  if (isLoading) {
+type PetListProps = {
+  queryPending : boolean,
+  queryResults : Pet[]
+}
+
+
+/**
+ * Container component that renders a list of pet cards.
+ * @returns The pet list component.
+ */
+export const PetList = ({
+  queryPending,
+  queryResults
+} : PetListProps ) => {
+  if (queryPending) {
     return <div>Loading...</div>; // Show a loading message while the data is being fetched
   }
 
-  const petCards = data?.data?.map((pet) => (
+  const petCards = queryResults.map((pet) => (
     <PetListItem key={pet._id} pet={pet} /> // Render a PetCard for each pet in the list
   ));
 
