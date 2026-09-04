@@ -8,12 +8,18 @@ import { PetList } from "../components/pet-list";
 import { usePets } from "../hooks/usePets";
 import type { Pet } from "../types/pet.types";
 
+
+const LOCAL_STORE_PETS_SEARCHVIEW_LAYOUT = "pawketdoc:pets.search_view.layout"
+
+
 /**
  * Renders the pets page with a header, toolbar, and grid of pet cards.
  * @returns The pets page component.
  */
 export const PetsPage = () => {
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(
+    localStorage.getItem(LOCAL_STORE_PETS_SEARCHVIEW_LAYOUT) as LayoutMode ?? "grid"
+  );
   const [isPetModalOpen, setIsPetModalOpen] = useState(false);
 
   const [delayedNameSearchQuery, delayNameSearchQuery] = useState("");
@@ -25,6 +31,10 @@ export const PetsPage = () => {
     name : activeNameSearchQuery,
     // nameMatching : ??? <- This should, design-wise, allow advanced name matching using regex, but there is no front-end function as of writing.
   });
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORE_PETS_SEARCHVIEW_LAYOUT, layoutMode)
+  }, [layoutMode])
 
   // Debounce here or reckless typing is a poor man's DDoS attack against
   // the database.
