@@ -6,6 +6,6 @@ import axiosInstance from "@/lib/axios";
  * @returns the pet data if found, or an error if not found
  */
 export const findPetById = async (petId: string) => {
-  const response = await axiosInstance.get(`/api/pets/view/${petId}`);
+  const response = await axiosInstance.get(`/api/pets/${petId}`);
   return response.data;
 };

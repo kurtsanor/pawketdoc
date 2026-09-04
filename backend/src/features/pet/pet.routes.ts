@@ -17,13 +17,6 @@ const petController = container.resolve(PetController);
 router.get("/", authenticate, petController.findAllByUserId);
 
 /**
- * Finds a pet by its ID and ensures that the requester is the owner of the pet.
- * @route GET api/pets/:petId
- * @param petId the ID of the pet to be retrieved.
- */
-router.get("/view/:petId", authenticate, petController.findByIdOwnedBy);
-
-/**
  * Creates a new pet for the authenticated user.
  * @route POST api/pets
  */
@@ -35,6 +28,19 @@ router.post(
   validateRequest(NewPetDtoSchema),
   petController.create,
 );
+
+/**
+ * Searches pets for a specific owner.
+ * @route GET api/pets/search
+ */
+router.get("/search", authenticate, petController.search);
+
+/**
+ * Finds a pet by its ID and ensures that the requester is the owner of the pet.
+ * @route GET api/pets/:petId
+ * @param petId the ID of the pet to be retrieved.
+ */
+router.get("/:petId", authenticate, petController.findByIdOwnedBy);
 
 /**
  * Updates an existing pet's information.
@@ -61,7 +67,5 @@ router.delete(
   authorizeRoles("OWNER"),
   petController.remove,
 );
-
-router.get("/search", authenticate, petController.search);
 
 export default router;
