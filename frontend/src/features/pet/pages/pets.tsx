@@ -1,10 +1,12 @@
 import { type LayoutMode } from "@/shared/components/list-grid";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PetFormModal } from "../components/modals/pet-form-modal";
 import { Header } from "@/shared/components/header";
 import { PetToolbar } from "../components/pet-toolbar";
 import { PetGrid } from "../components/pet-grid";
 import { PetList } from "../components/pet-list";
+import { usePets } from "../hooks/usePets";
+import type { Pet } from "../types/pet.types";
 
 /**
  * Renders the pets page with a header, toolbar, and grid of pet cards.
@@ -13,6 +15,27 @@ import { PetList } from "../components/pet-list";
 export const PetsPage = () => {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
   const [isPetModalOpen, setIsPetModalOpen] = useState(false);
+
+  const [delayedNameSearchQuery, delayNameSearchQuery] = useState("");
+  const [activeNameSearchQuery, applyNameSearchQuery] = useState("");
+  const [activeSearchResults, swapSearchResults] = useState<Pet[]>([]);
+
+  const { data : searchResults, isLoading : searchPending } = usePets({
+    // TODO: Advanced options needed. Maybe a small modal is needed with a button to it.
+    name : activeNameSearchQuery,
+    // nameMatching : ??? <- This should, design-wise, allow advanced name matching using regex, but there is no front-end function as of writing.
+  });
+
+  // Debounce here or reckless typing is a poor man's DDoS attack against
+  // the database.
+  useEffect(() => {
+    const delayUntilQuery = setTimeout(() => {applyNameSearchQuery(delayedNameSearchQuery)}, 500)
+    return () => clearTimeout(delayUntilQuery)
+  }, [delayedNameSearchQuery])
+  
+  useEffect(() => {
+    swapSearchResults(searchResults?.data ?? [])
+  }, [searchResults])
 
   return (
     <div className="flex w-full justify-center">
@@ -25,8 +48,16 @@ export const PetsPage = () => {
           layoutMode={layoutMode}
           setLayoutMode={setLayoutMode}
           setIsPetModalOpen={setIsPetModalOpen}
+          applyNameSearchQuery={delayNameSearchQuery}
         />
-        {layoutMode == "grid" ? <PetGrid /> : <PetList />}
+        {
+          // TODO: Make a basic <PetNotFoundState> only visible while the search query is being processed,
+          // and <PetSearchingState> when the search yearned no results. Do not remove existing code below,
+          // simply logically move it so it appears on successful queries.
+          layoutMode == "grid"
+          ? (<PetGrid queryPending={searchPending} queryResults={activeSearchResults} />)
+          : (<PetList queryPending={searchPending} queryResults={activeSearchResults} />)
+        }
       </div>
       {isPetModalOpen && (
         <PetFormModal

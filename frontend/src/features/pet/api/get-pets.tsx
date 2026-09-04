@@ -3,7 +3,7 @@ import type { Pet } from "../types/pet.types";
 import type { ApiResponse } from "@/shared/types/api-response";
 
 export type SearchParams = {
-  userId? : string,
+  userId? : string
   name?: string;
   nameMatching?: boolean;
   gender?: "Male" | "Female";
@@ -18,6 +18,6 @@ export type SearchParams = {
  * @returns the list of pets as an array of objects.
  */
 export const getPets = async (params: SearchParams): Promise<ApiResponse<Pet[]>> => {
-  const response = await axiosInstance.get("api/pets", { params });
+  const response = await axiosInstance.get("api/pets/search", { params });
   return response.data;
 };

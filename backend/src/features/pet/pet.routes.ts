@@ -21,7 +21,7 @@ router.get("/", authenticate, petController.findAllByUserId);
  * @route GET api/pets/:petId
  * @param petId the ID of the pet to be retrieved.
  */
-router.get("/:petId", authenticate, petController.findByIdOwnedBy);
+router.get("/view/:petId", authenticate, petController.findByIdOwnedBy);
 
 /**
  * Creates a new pet for the authenticated user.
@@ -62,6 +62,6 @@ router.delete(
   petController.remove,
 );
 
-router.get("/:id/search", authenticate, petController.search);
+router.get("/search", authenticate, petController.search);
 
 export default router;
