@@ -126,7 +126,7 @@ export const UserManagementPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-6xl p-6">
         <Header
           title="User Management"
           subtitle="Manage vet, LGU, admin, and pet owner accounts."

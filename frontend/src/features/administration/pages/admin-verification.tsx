@@ -6,79 +6,6 @@ import { Header } from "@/shared/components/header";
 
 type Role = "vet" | "lgu";
 
-export interface PendingAccount {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  organization?: string;
-  licenseNumber?: string;
-  lguOffice?: string;
-  submittedOn: string;
-  documents: string[];
-}
-
-const MOCK_PENDING: PendingAccount[] = [
-  {
-    id: "1",
-    name: "Dr. Maria Santos Sanor",
-    email: "maria.santos@vetclinic.ph",
-    role: "vet",
-    organization: "City Veterinary Clinic",
-    licenseNumber: "VET-2019-0045",
-    submittedOn: "2025-08-05",
-    documents: ["license.pdf", "id_front.jpg", "id_back.jpg"],
-  },
-  {
-    id: "2",
-    name: "John Reyes",
-    email: "john.reyes@animalcare.ph",
-    role: "vet",
-    organization: "Animal Care Center",
-    licenseNumber: "VET-2021-0112",
-    submittedOn: "2025-08-04",
-    documents: ["license.pdf", "certificate.pdf"],
-  },
-  {
-    id: "3",
-    name: "Anna Cruz",
-    email: "anna.cruz@lgu-city.gov.ph",
-    role: "lgu",
-    lguOffice: "City Agriculture Office",
-    submittedOn: "2025-08-03",
-    documents: ["appointment_letter.pdf", "id.jpg"],
-  },
-  {
-    id: "4",
-    name: "Paul Dizon",
-    email: "paul.dizon@petvet.ph",
-    role: "vet",
-    organization: "PetVet Clinic",
-    licenseNumber: "VET-2020-0078",
-    submittedOn: "2025-08-02",
-    documents: ["license.pdf", "clinic_permit.pdf"],
-  },
-  {
-    id: "5",
-    name: "Liza Tan",
-    email: "liza.tan@lgu-city.gov.ph",
-    role: "lgu",
-    lguOffice: "City Health Office",
-    submittedOn: "2025-08-01",
-    documents: ["appointment_letter.pdf", "id.jpg", "clearance.pdf"],
-  },
-  {
-    id: "6",
-    name: "Kim Lopez",
-    email: "kim.lopez@cityvet.ph",
-    role: "vet",
-    organization: "City Vet Services",
-    licenseNumber: "VET-2022-0033",
-    submittedOn: "2025-07-30",
-    documents: ["license.pdf"],
-  },
-];
-
 /**
  * The AdminVerificationPage component displays a list of pending account verifications for veterinarians and LGU officers. It allows the admin to search, filter by role, and view details of each pending account. The component also provides a modal for viewing detailed information about a selected account.
  * @returns the rendered AdminVerificationPage component.
@@ -89,7 +16,7 @@ export const AdminVerificationPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-6xl p-6">
         <Header
           title="Verifications"
           subtitle="Review and approve or reject vet and LGU officer accounts."

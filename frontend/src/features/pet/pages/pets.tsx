@@ -16,7 +16,7 @@ export const PetsPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-6xl p-6">
         <Header
           title="Pets"
           subtitle="All your furry family members, all in one place."
@@ -26,11 +26,7 @@ export const PetsPage = () => {
           setLayoutMode={setLayoutMode}
           setIsPetModalOpen={setIsPetModalOpen}
         />
-        {
-          layoutMode == "grid"
-          ? (<PetGrid />)
-          : (<PetList />)
-        }
+        {layoutMode == "grid" ? <PetGrid /> : <PetList />}
       </div>
       {isPetModalOpen && (
         <PetFormModal

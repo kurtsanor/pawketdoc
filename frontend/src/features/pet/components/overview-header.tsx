@@ -54,7 +54,7 @@ export const OverviewHeader = ({
           />
           <div className="flex flex-col justify-center">
             <h1 className="text-3xl font-bold tracking-tight">{pet?.name}</h1>
-            <p className="text-zinc-500">{pet?.breed}</p>
+            <p className="text-zinc-500 text-xl">{pet?.breed}</p>
           </div>
         </div>
 

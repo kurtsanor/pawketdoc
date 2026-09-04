@@ -61,3 +61,8 @@ export type PaginatedRecords = {
     pages: number;
   };
 };
+
+export type AddAttachmentPayload = {
+  recordId: string;
+  files: FormData;
+};

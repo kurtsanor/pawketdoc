@@ -61,7 +61,7 @@ export const UserProfilePage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-6xl p-6">
         <Header
           title="Profile"
           subtitle="Manage your account details and access information."
