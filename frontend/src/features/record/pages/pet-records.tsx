@@ -21,7 +21,7 @@ export const PetRecordsPage = () => {
   }
 
   return (
-    <div className="flex flex-col w-full max-w-5xl gap-5 p-8">
+    <div className="flex flex-col w-full max-w-6xl gap-5 p-6">
       {isModalOpen && (
         <RecordFormModal
           isOpen={isModalOpen}

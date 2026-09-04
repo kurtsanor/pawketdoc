@@ -1,6 +1,10 @@
 // CalendarToolbar.tsx
 import type { ToolbarProps, View } from "react-big-calendar";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import {
+  IconCalendarWeek,
+  IconChevronLeft,
+  IconChevronRight,
+} from "@tabler/icons-react";
 
 type CalendarToolbarProps = ToolbarProps<any, object>;
 
@@ -53,8 +57,10 @@ export default function CalendarToolbar({
             <IconChevronRight size={22} stroke={2.2} />
           </button>
         </div>
-
-        <span className="toolbar-label">{label}</span>
+        <button type="button" className="toolbar-icon-button">
+          <IconCalendarWeek size={22} stroke={2.2} />
+        </button>
+        <span className="toolbar-label text-lg">{label}</span>
       </div>
 
       {/* Right side: View dropdown */}

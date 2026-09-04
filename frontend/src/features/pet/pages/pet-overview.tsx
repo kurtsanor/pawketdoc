@@ -22,7 +22,7 @@ export const PetOverviewPage = () => {
   console.log(result.data);
 
   return (
-    <div className="flex flex-col w-full max-w-5xl p-8 gap-5">
+    <div className="flex flex-col w-full max-w-6xl p-6 gap-5">
       <div className="flex flex-col gap-8 rounded-md">
         {/* Header */}
         <OverviewHeader

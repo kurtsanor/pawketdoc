@@ -1,4 +1,4 @@
-import { formatDate } from "@/utils/dateFormatter";
+import { formatDate, formatMonthDay, formatYear } from "@/utils/dateFormatter";
 import {
   IconRosetteDiscountCheckFilled,
   IconUser,
@@ -22,10 +22,12 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
   return (
     <div key={record._id} className="flex gap-0 group">
       {/* Left — Date */}
-      <div className="flex w-24 shrink-0 flex-col items-end pr-4 pt-5.5">
-        <span></span>
-        <span className="text-right text-sm font-medium leading-tight text-zinc-500">
-          {formatDate(record.recordDate)}
+      <div className="flex w-24 shrink-0 flex-col items-end pr-4 pt-5.5 gap-1 bg-neutral-100">
+        <span className="text-right font-medium leading-tight">
+          {formatMonthDay(record.recordDate)}
+        </span>
+        <span className="text-sm text-zinc-500">
+          {formatYear(record.recordDate)}
         </span>
       </div>
 
@@ -54,22 +56,22 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
           fill="currentColor"
         /> */}
         <IconChevronsRight
-          className="relative z-10 mt-3.5 left-1.5 bg-white text-neutral-300 group-hover:text-accent transition-colors"
-          size={30}
+          className="relative z-10 mt-3.5 left-0.5 bg-white text-neutral-300 group-hover:text-accent transition-colors"
+          size={35}
           strokeWidth={2}
         />
       </div>
 
       {/* Right — Existing card */}
-      <div className="flex min-w-0 flex-1 pl-4 pb-6">
+      <div className="flex min-w-0 flex-1 pl-0 pb-1">
         <Link
           to={`${record._id}`}
-          className="relative z-10 flex w-full flex-col gap-2 rounded-md border border-neutral-200 bg-white p-4 transition-shadow hover:shadow-sm"
+          className="relative z-10 flex w-full flex-col gap-2 rounded-md border-neutral-200 bg-white p-4 transition-shadow group"
         >
           {/* Record Type — plain bold header */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <h3 className="truncate text-lg font-semibold leading-tight">
+              <h3 className="truncate text-lg font-semibold leading-tight group-hover:text-accent transition-colors">
                 {record.title}
               </h3>
 
