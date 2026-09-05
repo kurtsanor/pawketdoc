@@ -32,7 +32,7 @@ export const RecordHeader = ({ setIsModalOpen }: RecordHeaderProps) => {
         </div>
 
         <div className="flex gap-2">
-          <button className="bg-white border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors">
+          <button className="bg-off-white border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors">
             <IconFilter size={20} />
             Filter
           </button>

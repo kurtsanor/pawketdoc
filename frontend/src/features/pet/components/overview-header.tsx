@@ -4,6 +4,9 @@ import {
   IconChevronDown,
   IconLink,
   IconStethoscope,
+  IconDots,
+  IconDotsVertical,
+  IconSelector,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { PetStats } from "./pet-stats";
@@ -58,78 +61,66 @@ export const OverviewHeader = ({
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="bg-white border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors"
+            className="bg-off-white border hover:cursor-pointer border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors"
           >
             <IconEdit size={20} />
             Edit
           </button>
-
           {/* Share Record Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsShareDropdownOpen((prev) => !prev)}
-              className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
+              className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
               aria-expanded={isShareDropdownOpen}
             >
               <IconShare size={20} />
               <span>Share Record</span>
-              <IconChevronDown
-                size={16}
-                className={`transition-transform duration-200 ${
-                  isShareDropdownOpen ? "rotate-180" : ""
-                }`}
-              />
+              <IconSelector size={21} />
             </button>
 
             {isShareDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-md bg-white border border-neutral-200 shadow-lg py-1 z-20">
+              <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
                 <button
                   onClick={() => {
                     setIsShareDropdownOpen(false);
                     setIsQuickShareOpen(true);
                   }}
-                  className="w-full text-left px-3.5 py-2.5 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
+                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
                 >
-                  <IconLink
-                    size={18}
-                    className="mt-0.5 text-zinc-500 shrink-0"
-                  />
+                  <IconLink size={20} className="mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-medium text-zinc-900">Quick share</div>
-                    <div className="text-xs text-zinc-500">
-                      Generate a read-only link or QR code
+                    <div className="font-medium text-zinc-900 tracking-tight">
+                      Share via QR or Link
                     </div>
                   </div>
                 </button>
-
-                <div className="my-1 border-t border-neutral-100" />
 
                 <button
                   onClick={() => {
                     setIsShareDropdownOpen(false);
                     setIsGrantVetOpen(true);
                   }}
-                  className="w-full text-left px-3.5 py-2.5 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
+                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
                 >
                   <IconStethoscope
-                    size={18}
+                    size={20}
                     className="mt-0.5 text-zinc-500 shrink-0"
                   />
                   <div>
-                    <div className="font-medium text-zinc-900">
-                      Grant vet access
-                    </div>
-                    <div className="text-xs text-zinc-500">
-                      Allow clinical record updates
+                    <div className="font-medium text-zinc-900 tracking-tight">
+                      Manage Vet Access
                     </div>
                   </div>
                 </button>
               </div>
             )}
           </div>
+          <button className="bg-off-white hover:cursor-pointer border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors">
+            <IconDotsVertical size={20} />
+          </button>
         </div>
       </header>
       <PetStats pet={pet} />

@@ -88,11 +88,11 @@ export const PetDocumentsPage = () => {
                     <img
                       src={
                         doc.format === "pdf"
-                          ? "/pdf_illustration.svg"
+                          ? "/pdf_illustration.png"
                           : "/jpg_illustration.png"
                       }
                       alt={`${doc.format} illustration`}
-                      className="h-32 w-32 object-contain"
+                      className="h-25 w-25 object-contain"
                     />
                   </div>
                 </div>

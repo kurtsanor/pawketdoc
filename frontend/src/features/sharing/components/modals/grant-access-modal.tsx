@@ -1,13 +1,14 @@
 import {
   IconArrowLeft,
-  IconCheck,
+  IconRosetteDiscountCheckFilled,
   IconSearch,
   IconShieldCheck,
-  IconStethoscope,
   IconTrash,
   IconUserCheck,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+
+const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
 interface VetOption {
   id: string;
@@ -78,7 +79,9 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
         setIsDropdownOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
+
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
@@ -88,20 +91,29 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
 
   const handleAddVet = (vet: VetOption) => {
     if (accessList.some((item) => item.id === vet.id)) return;
+
     const updated = [...accessList, vet];
+
     setAccessList(updated);
-    if (onUpdateAccess) onUpdateAccess(updated);
+
+    if (onUpdateAccess) {
+      onUpdateAccess(updated);
+    }
+
     setSearchQuery("");
     setIsDropdownOpen(false);
   };
 
   const handleRemoveVet = (vetId: string) => {
     const updated = accessList.filter((item) => item.id !== vetId);
+
     setAccessList(updated);
-    if (onUpdateAccess) onUpdateAccess(updated);
+
+    if (onUpdateAccess) {
+      onUpdateAccess(updated);
+    }
   };
 
-  // Filter available vets that are NOT already in accessList
   const searchResults = DIRECTORY_VETS.filter(
     (vet) =>
       !accessList.some((item) => item.id === vet.id) &&
@@ -112,121 +124,144 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
   if (!isOpen) return null;
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4`}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
-        className={`bg-white rounded-md shadow-2xl w-full max-w-lg overflow-hidden p-4 flex flex-col gap-5 animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]`}
+        className="flex w-full max-w-lg flex-col gap-5 overflow-hidden rounded-md bg-white p-4 shadow-2xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="relative flex flex-col items-center text-center pt-1">
+        <div className="relative flex flex-col items-center pt-1 text-center">
           <button
             onClick={handleClose}
-            className="absolute left-0 top-0 text-zinc-600 hover:text-zinc-900 rounded-md p-1 transition-colors"
+            className="absolute left-0 top-0 rounded-md p-1 text-zinc-600 transition-colors hover:text-zinc-900"
             aria-label="Go back"
           >
             <IconArrowLeft size={20} />
           </button>
 
-          <h3 className="font-semibold text-zinc-900 text-lg sm:text-2xl">
+          <h3 className="text-lg font-semibold text-zinc-900 sm:text-2xl">
             Veterinary Access
           </h3>
-          <p className="text-xs sm:text-base text-zinc-500 max-w-65 mt-1">
-            Add doctors or clinics to grant read access to this pet's record.
+
+          <p className="mt-1 max-w-65 text-xs text-zinc-500 sm:text-base">
+            Add veterinarians who can view and add to this pet&apos;s record.
           </p>
         </div>
 
-        {/* Top Search Input with Floating Dropdown */}
+        {/* Search Input with Floating Dropdown */}
         <div className="relative w-full" ref={dropdownRef}>
-          <div className="flex items-center gap-2 border border-gray-200 rounded-md px-3 py-2 text-zinc-700 focus-within:border-accent focus-within:bg-white transition-all">
-            <IconSearch size={16} className="text-zinc-400 shrink-0" />
+          <div className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-zinc-700 transition-all focus-within:border-accent focus-within:bg-white">
+            <IconSearch size={16} className="shrink-0 text-zinc-400" />
+
             <input
               type="text"
-              placeholder="Add people, vets, or clinics..."
+              placeholder="Vet name, email"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setIsDropdownOpen(true);
               }}
               onFocus={() => setIsDropdownOpen(true)}
-              className="w-full bg-transparent text-xs sm:text-base focus:outline-none placeholder:text-zinc-400"
+              className="w-full bg-transparent text-xs placeholder:text-zinc-400 focus:outline-none sm:text-base"
             />
           </div>
 
-          {/* Floating Results Dropdown Menu */}
+          {/* Search Results Dropdown */}
           {isDropdownOpen && searchQuery.trim().length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 z-10 bg-white border border-zinc-200 rounded-md shadow-xl max-h-48 overflow-y-auto p-1.5 flex flex-col gap-1">
+            <div className="absolute left-0 right-0 top-full z-10 mt-1.5 flex max-h-41 flex-col gap-1 overflow-y-auto rounded-md border border-zinc-200 bg-white p-1.5 shadow-xl">
               {searchResults.length > 0 ? (
                 searchResults.map((vet) => (
                   <button
                     key={vet.id}
                     type="button"
                     onClick={() => handleAddVet(vet)}
-                    className="w-full flex items-center justify-between p-2 rounded-md hover:bg-accent/10 transition-colors text-left group"
+                    className="flex w-full items-center hover:cursor-pointer justify-between rounded-md p-2 text-left transition-colors hover:bg-zinc-50"
                   >
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-zinc-800">
-                          {vet.name}
-                        </span>
-                        {vet.verified && (
-                          <IconShieldCheck
-                            size={14}
-                            className="text-emerald-600"
-                          />
-                        )}
+                    {/* Vet Info */}
+                    <div className="flex items-center gap-3">
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                        <img
+                          src={`https://ui-avatars.com/api/?name=${vet.name}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                          alt={`${vet.name}`}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
-                      <span className="text-sm text-zinc-500">
-                        {vet.clinic}
-                      </span>
-                    </div>
 
-                    <div className="flex items-center gap-1 text-xs font-medium text-accent">
-                      <IconUserCheck size={16} />
-                      <span>Add</span>
+                      <div className="flex flex-col text-left">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-zinc-800">
+                            {vet.name}
+                          </span>
+
+                          {vet.verified && (
+                            <IconRosetteDiscountCheckFilled
+                              size={14}
+                              className="text-sky-600"
+                              title="Verified Clinic"
+                            />
+                          )}
+                        </div>
+
+                        <span className="text-sm text-zinc-500">
+                          {vet.clinic}
+                        </span>
+                      </div>
                     </div>
                   </button>
                 ))
               ) : (
-                <p className="text-center text-xs text-zinc-400 py-4">
-                  No vets found matching "{searchQuery}"
+                <p className="py-4 text-center text-xs text-zinc-400">
+                  No vets found matching &quot;{searchQuery}&quot;
                 </p>
               )}
             </div>
           )}
         </div>
 
-        {/* Existing Access List View (Always Visible) */}
-        <div className="flex flex-col gap-2">
-          <span className="font-semibold text-zinc-700">Who has access</span>
-          <div className="max-h-48 overflow-y-auto flex flex-col gap-2 pr-1">
+        {/* Existing Access List */}
+        <div className="flex flex-col gap-3">
+          <span className="text-lg font-semibold tracking-tight">
+            Veterinarians with Access
+          </span>
+
+          <div className="flex max-h-48 flex-col gap-3 overflow-y-auto pr-1">
             {accessList.length > 0 ? (
               accessList.map((vet) => (
-                <div
-                  key={vet.id}
-                  className="flex items-center justify-between p-2.5 rounded-md border border-zinc-200 bg-white"
-                >
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-zinc-800">
-                        {vet.name}
-                      </span>
-                      {vet.verified && (
-                        <IconShieldCheck
-                          size={14}
-                          className="text-emerald-600"
-                          title="Verified Clinic"
-                        />
-                      )}
+                <div key={vet.id} className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                      <img
+                        src={`https://ui-avatars.com/api/?name=${vet.name}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                        alt={`${vet.name}`}
+                        className="h-full w-full object-cover"
+                      />
                     </div>
-                    <span className="text-sm text-zinc-500">{vet.clinic}</span>
+
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold text-zinc-800">
+                          {vet.name}
+                        </span>
+
+                        {vet.verified && (
+                          <IconRosetteDiscountCheckFilled
+                            size={14}
+                            className="text-sky-600"
+                            title="Verified Clinic"
+                          />
+                        )}
+                      </div>
+
+                      <span className="text-sm text-zinc-500">
+                        {vet.clinic}
+                      </span>
+                    </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleRemoveVet(vet.id)}
-                    className="p-1.5 text-zinc-400 hover:text-rose-600 rounded-md transition-colors"
+                    className="rounded-md p-1.5 text-zinc-400 transition-colors hover:text-rose-600"
                     title="Revoke Access"
                   >
                     <IconTrash size={20} />
@@ -234,7 +269,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
                 </div>
               ))
             ) : (
-              <p className="text-center text-xs text-zinc-400 py-6">
+              <p className="py-6 text-center text-xs text-zinc-400">
                 No veterinarians currently have access. Use the search bar above
                 to add one.
               </p>
@@ -242,10 +277,10 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
           </div>
         </div>
 
-        {/* Done / Save Button */}
+        {/* Done Button */}
         <button
           onClick={handleClose}
-          className="w-full py-2 rounded-md font-medium text-sm sm:text-base bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer mt-1"
+          className="mt-1 w-full cursor-pointer rounded-md bg-accent py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover sm:text-base"
         >
           Done
         </button>

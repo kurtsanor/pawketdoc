@@ -1,6 +1,6 @@
 import { useState } from "react";
 import DatePicker from "react-datepicker";
-import { IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconChevronDown } from "@tabler/icons-react";
 
 interface AppointmentFormState {
   title: string;
@@ -65,131 +65,139 @@ export const AppointmentModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-auto rounded-md bg-white shadow-xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/50 p-4">
+      {/* Modal Container */}
+      <div
+        className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col gap-5 overflow-auto rounded-md bg-white p-4 shadow-2xl animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-4">
-          <div>
-            <h2 className="text-lg font-bold">Add reminder</h2>
-
-            <p className="text-sm text-zinc-500">
-              {formatDate(formState.date)}
-            </p>
-          </div>
-
+        <div className="relative flex flex-col items-center pt-1 text-center">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
-            aria-label="Close appointment form"
+            className="absolute left-0 top-0 rounded-lg p-1 text-zinc-600 transition-colors hover:text-zinc-900"
+            aria-label="Go back"
           >
-            <IconX size={18} />
+            <IconArrowLeft size={20} />
           </button>
+
+          <h3 className="text-lg font-semibold text-zinc-900 sm:text-2xl">
+            Add Reminder
+          </h3>
+
+          <p className="mt-1 max-w-sm text-sm text-zinc-500 sm:text-base">
+            Create a reminder for your pet&apos;s upcoming appointment.
+          </p>
         </div>
 
-        {/* Modal Body */}
-        <form onSubmit={onSubmit} className="flex flex-col gap-5 px-6 py-5">
-          <div className="grid gap-4">
-            {/* Reminder title */}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold">Reminder title</span>
-
-              <input
-                value={formState.title}
-                onChange={(event) =>
-                  onFormStateChange({
-                    ...formState,
-                    title: event.target.value,
-                  })
-                }
-                placeholder="Vaccination checkup"
-                className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-zinc-800 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-              />
+        {/* Modal Body / Form */}
+        <form onSubmit={onSubmit} className="flex flex-col">
+          {/* Reminder Title */}
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">
+              Reminder Title <span className="text-red-400">*</span>
             </label>
 
-            {/* Date + Time */}
-            <div className="grid gap-4 md:grid-cols-2">
-              {/* Date */}
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold">Date</span>
+            <input
+              type="text"
+              value={formState.title}
+              onChange={(event) =>
+                onFormStateChange({
+                  ...formState,
+                  title: event.target.value,
+                })
+              }
+              placeholder="e.g. Vaccination checkup"
+              className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+            />
+          </div>
 
-                <DatePicker
-                  selected={
-                    formState.date
-                      ? new Date(`${formState.date}T12:00:00`)
-                      : null
-                  }
-                  onChange={handleDateChange}
-                  open={isDatePickerOpen}
-                  onInputClick={() => setIsDatePickerOpen(true)}
-                  onClickOutside={() => setIsDatePickerOpen(false)}
-                  dateFormat="MMM d, yyyy"
-                  className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-zinc-800 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                  popperPlacement="bottom-start"
-                />
-              </div>
+          {/* Date + Time */}
+          <div className="mb-4 grid gap-4 md:grid-cols-2">
+            {/* Date */}
+            <div className="flex flex-col">
+              <label className="mb-1 block text-sm font-semibold">
+                Date <span className="text-red-400">*</span>
+              </label>
 
-              {/* Time */}
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold">Time</span>
-
-                <DatePicker
-                  selected={
-                    formState.time ? parseTimeValue(formState.time) : null
-                  }
-                  onChange={handleTimeChange}
-                  open={isTimePickerOpen}
-                  onInputClick={() => setIsTimePickerOpen(true)}
-                  onClickOutside={() => setIsTimePickerOpen(false)}
-                  showTimeSelect
-                  showTimeSelectOnly
-                  timeIntervals={15}
-                  timeCaption="Time"
-                  dateFormat="h:mm aa"
-                  className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-zinc-800 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-                  popperPlacement="bottom-start"
-                />
-              </div>
+              <DatePicker
+                selected={
+                  formState.date ? new Date(`${formState.date}T12:00:00`) : null
+                }
+                onChange={handleDateChange}
+                open={isDatePickerOpen}
+                onInputClick={() => setIsDatePickerOpen(true)}
+                onClickOutside={() => setIsDatePickerOpen(false)}
+                dateFormat="MMM d, yyyy"
+                placeholderText="Select date"
+                className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                popperPlacement="bottom-start"
+              />
             </div>
 
-            {/* Clinic / Vet */}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold">Clinic / vet</span>
+            {/* Time */}
+            <div className="flex flex-col">
+              <label className="mb-1 block text-sm font-semibold">
+                Time <span className="text-red-400">*</span>
+              </label>
 
-              <input
-                value={formState.clinic}
-                onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                  onFormStateChange({
-                    ...formState,
-                    clinic: event.target.value,
-                  })
+              <DatePicker
+                selected={
+                  formState.time ? parseTimeValue(formState.time) : null
                 }
-                placeholder="Pawfect Care Veterinary Clinic"
-                className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-zinc-800 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
+                onChange={handleTimeChange}
+                open={isTimePickerOpen}
+                onInputClick={() => setIsTimePickerOpen(true)}
+                onClickOutside={() => setIsTimePickerOpen(false)}
+                showTimeSelect
+                showTimeSelectOnly
+                timeIntervals={15}
+                timeCaption="Time"
+                dateFormat="h:mm aa"
+                placeholderText="Select time"
+                className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                popperPlacement="bottom-start"
               />
+            </div>
+          </div>
+
+          {/* Clinic / Vet */}
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">
+              Clinic / Vet
             </label>
 
-            {/* Notes */}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold">Notes</span>
+            <input
+              type="text"
+              value={formState.clinic}
+              onChange={(event) =>
+                onFormStateChange({
+                  ...formState,
+                  clinic: event.target.value,
+                })
+              }
+              placeholder="e.g. Pawfect Care Veterinary Clinic"
+              className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+            />
+          </div>
 
-              <textarea
-                value={formState.notes}
-                onChange={(event) =>
-                  onFormStateChange({
-                    ...formState,
-                    notes: event.target.value,
-                  })
-                }
-                placeholder="Send reminder email 3 days before the appointment"
-                rows={3}
-                className="resize-none rounded-md border border-neutral-300 bg-white px-3 py-2 text-zinc-800 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent"
-              />
-            </label>
+          {/* Notes */}
+          <div className="mb-4">
+            <label className="mb-1 block text-sm font-semibold">Notes</label>
+
+            <textarea
+              value={formState.notes}
+              onChange={(event) =>
+                onFormStateChange({
+                  ...formState,
+                  notes: event.target.value,
+                })
+              }
+              placeholder="e.g. Send reminder email 3 days before the appointment"
+              rows={3}
+              className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+            />
           </div>
 
           {/* Actions */}
@@ -206,7 +214,7 @@ export const AppointmentModal = ({
               type="submit"
               className="rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-hover"
             >
-              Save reminder
+              Save Reminder
             </button>
           </div>
         </form>
