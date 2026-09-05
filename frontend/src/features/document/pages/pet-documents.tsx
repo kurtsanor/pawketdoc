@@ -1,64 +1,12 @@
 import { Header } from "@/shared/components/header";
-import {
-  IconPlus,
-  IconFilter,
-  IconFile,
-  IconFileTypePdf,
-  IconPhoto,
-  IconDotsVertical,
-} from "@tabler/icons-react";
+import { IconPlus, IconFilter, IconDotsVertical } from "@tabler/icons-react";
 import { useState } from "react";
 import { DocumentFormModal } from "../components/document-form-modal";
 import { useDocuments } from "../hooks/useDocuments";
 import { useParams } from "react-router-dom";
 import { formatDate } from "@/utils/dateFormatter";
-
-type FileType =
-  | "vaccination_certificate"
-  | "lab_result"
-  | "prescription"
-  | "other";
-
-interface Document {
-  id: string;
-  fileType: FileType;
-  fileUrl: string;
-  fileName: string;
-  uploadedAt: string;
-  uploadedBy: string;
-  fileSize: string;
-  fileFormat: "pdf" | "image" | "other";
-}
-
-const fileTypeConfig: Record<
-  FileType,
-  {
-    label: string;
-    color: string;
-    bg: string;
-  }
-> = {
-  vaccination_certificate: {
-    label: "Vaccination Certificate",
-    color: "text-emerald-700",
-    bg: "bg-emerald-50 border-emerald-200",
-  },
-  lab_result: {
-    label: "Lab Result",
-    color: "text-blue-700",
-    bg: "bg-blue-50 border-blue-200",
-  },
-  prescription: {
-    label: "Prescription",
-    color: "text-purple-700",
-    bg: "bg-purple-50 border-purple-200",
-  },
-  other: {
-    label: "Other",
-    color: "text-zinc-700",
-    bg: "bg-zinc-50 border-zinc-200",
-  },
-};
+import { toast } from "react-hot-toast";
+import { getDocumentById } from "../api/get-document";
 
 export const PetDocumentsPage = () => {
   const { petId } = useParams<{ petId: string }>();
@@ -91,7 +39,7 @@ export const PetDocumentsPage = () => {
             className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
           >
             <IconPlus size={20} />
-            Upload Document
+            Upload
           </button>
         </div>
       </div>
@@ -106,8 +54,22 @@ export const PetDocumentsPage = () => {
           {documents?.data?.map((doc) => {
             return (
               <div
+                onClick={async () => {
+                  const newTab = window.open("", "_blank");
+                  try {
+                    const response = await getDocumentById(doc._id);
+
+                    if (newTab) {
+                      newTab.location.href = response.data?.url!;
+                    }
+                  } catch (error: any) {
+                    newTab?.close();
+                    console.error("Error fetching attachment:", error.response);
+                    toast("Failed to fetch attachment.");
+                  }
+                }}
                 key={doc._id}
-                className="group flex flex-col border-neutral-200 rounded-md"
+                className="group flex flex-col border-neutral-200 rounded-md hover:cursor-pointer"
               >
                 {/* Document Preview Canvas with Offset Hover Effect */}
                 <div className="relative h-48 rounded-md rounded-b-none bg-accent">
@@ -124,7 +86,11 @@ export const PetDocumentsPage = () => {
 
                     {/* File Illustration */}
                     <img
-                      src={"/jpg_illustration.png"}
+                      src={
+                        doc.format === "pdf"
+                          ? "/pdf_illustration.svg"
+                          : "/jpg_illustration.png"
+                      }
                       alt={`${doc.format} illustration`}
                       className="h-32 w-32 object-contain"
                     />
