@@ -1,6 +1,11 @@
 import mongoose, { Schema } from "mongoose";
 import type { PetDocument } from "./document.types.js";
 
+/**
+ * Mongoose schema for the PetDocument model, representing documents associated with pets.
+ * Each document is linked to a pet and a user, and contains metadata about the uploaded file.
+ * The schema includes indexes for efficient querying by petId and userId.
+ */
 const documentSchema = new Schema<PetDocument>(
   {
     petId: { type: Schema.Types.ObjectId, ref: "Pet", required: true },

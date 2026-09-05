@@ -17,6 +17,11 @@ const httpError = (status: number, message: string) =>
 export class DocumentService {
   constructor(@inject(UploadService) private uploadService: UploadService) {}
 
+  /**
+   * Asserts that the user has access to the specified pet. Throws an error if the user does not have access.
+   * @param petId the ID of the pet to check access for
+   * @param user the user making the request, containing their userId and role
+   */
   private async assertPetAccess(petId: string, user: RequestUser) {
     if (!Types.ObjectId.isValid(petId)) throw httpError(400, "Invalid pet ID");
 
@@ -28,12 +33,23 @@ export class DocumentService {
     }
   }
 
+  /**
+   * Ensures that the provided document ID is a valid MongoDB ObjectId. Throws an error if the ID is invalid.
+   * @param documentId the document ID to validate
+   */
   private assertDocumentId(documentId: string) {
     if (!Types.ObjectId.isValid(documentId)) {
       throw httpError(400, "Invalid document ID");
     }
   }
 
+  /**
+   * Uploads a document for a specific pet, ensuring the user has access to the pet and handling file upload to Cloudinary.
+   * @param petId the ID of the pet to associate the document with
+   * @param file the file to be uploaded, provided by Multer
+   * @param user the user making the request, containing their userId and role
+   * @returns the created PetDocument object containing metadata about the uploaded document
+   */
   async upload(
     petId: string,
     file: Express.Multer.File | undefined,
@@ -74,6 +90,12 @@ export class DocumentService {
     }
   }
 
+  /**
+   * Finds all documents associated with a specific pet.
+   * @param petId the ID of the pet to find documents for
+   * @param user the user making the request, containing their userId and role
+   * @returns a list of PetDocument objects
+   */
   async findByPet(petId: string, user: RequestUser) {
     await this.assertPetAccess(petId, user);
     return PetDocumentModel.find({ petId })
@@ -82,6 +104,12 @@ export class DocumentService {
       .lean();
   }
 
+  /**
+   * Retrieves a private download URL for a specific document, ensuring the user has access to the associated pet.
+   * @param documentId the ID of the document to retrieve the download URL for
+   * @param user the user making the request, containing their userId and role
+   * @returns the file name, MIME type, download URL, and expiration time for the document
+   */
   async getDownloadUrl(documentId: string, user: RequestUser) {
     this.assertDocumentId(documentId);
     const document = await PetDocumentModel.findById(documentId);
@@ -100,6 +128,11 @@ export class DocumentService {
     };
   }
 
+  /**
+   * Removes a document by its ID, ensuring the user has access to the associated pet and is the uploader of the document.
+   * @param documentId the ID of the document to be removed
+   * @param user the user making the request, containing their userId and role
+   */
   async remove(documentId: string, user: RequestUser) {
     this.assertDocumentId(documentId);
     const document = await PetDocumentModel.findById(documentId);
@@ -107,7 +140,10 @@ export class DocumentService {
 
     await this.assertPetAccess(document.petId.toString(), user);
     if (document.userId.toString() !== user.userId) {
-      throw httpError(403, "Only the document uploader can delete this document");
+      throw httpError(
+        403,
+        "Only the document uploader can delete this document",
+      );
     }
 
     await this.uploadService.deleteFileByPublicId(

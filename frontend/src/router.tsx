@@ -22,12 +22,13 @@ import {
 import { SharedWithMePage } from "./features/sharing";
 import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
 import { ProtectedRoute } from "./routes/protected-route";
-import { findPetById } from "./features/pet/api/find-pet";
+
 import { queryClient } from "./lib/query-client";
 import type { ApiResponse } from "./shared/types/api-response";
 import type { Pet } from "./features/pet/types/pet.types";
 import type { Record } from "./features/record/types/record.types";
 import { getRecordById } from "./features/record/api/get-record";
+import { findPetById } from "./features/pet/api/find-pet";
 
 /**
  * Creates a router for the application using React Router.

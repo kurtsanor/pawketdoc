@@ -1,13 +1,17 @@
+import { Header } from "@/shared/components/header";
 import {
   IconPlus,
   IconFilter,
   IconFile,
   IconFileTypePdf,
   IconPhoto,
-  IconDownload,
-  IconEye,
-  IconTrash,
+  IconDotsVertical,
 } from "@tabler/icons-react";
+import { useState } from "react";
+import { DocumentFormModal } from "../components/document-form-modal";
+import { useDocuments } from "../hooks/useDocuments";
+import { useParams } from "react-router-dom";
+import { formatDate } from "@/utils/dateFormatter";
 
 type FileType =
   | "vaccination_certificate"
@@ -56,92 +60,36 @@ const fileTypeConfig: Record<
   },
 };
 
-const FileIcon = ({ format }: { format: Document["fileFormat"] }) => {
-  if (format === "pdf")
-    return <IconFileTypePdf size={32} className="text-red-400" />;
-  if (format === "image")
-    return <IconPhoto size={32} className="text-blue-400" />;
-  return <IconFile size={32} className="text-zinc-400" />;
-};
-
-const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-
 export const PetDocumentsPage = () => {
-  const documents: Document[] = [
-    {
-      id: "1",
-      fileType: "vaccination_certificate",
-      fileUrl: "#",
-      fileName: "Mikado_Rabies_Certificate_2025.pdf",
-      uploadedAt: "2025-01-15",
-      uploadedBy: "Dr. Maria Santos",
-      fileSize: "1.2 MB",
-      fileFormat: "pdf",
-    },
-    {
-      id: "2",
-      fileType: "lab_result",
-      fileUrl: "#",
-      fileName: "Mikado_BloodTest_March2025.pdf",
-      uploadedAt: "2025-03-10",
-      uploadedBy: "Dr. Maria Santos",
-      fileSize: "2.4 MB",
-      fileFormat: "pdf",
-    },
-    {
-      id: "3",
-      fileType: "prescription",
-      fileUrl: "#",
-      fileName: "Mikado_Prescription_Amoxicillin.jpg",
-      uploadedAt: "2025-03-10",
-      uploadedBy: "Dr. Maria Santos",
-      fileSize: "0.8 MB",
-      fileFormat: "image",
-    },
-    {
-      id: "4",
-      fileType: "vaccination_certificate",
-      fileUrl: "#",
-      fileName: "Mikado_FVRCP_Certificate_2025.pdf",
-      uploadedAt: "2025-01-15",
-      uploadedBy: "Dr. Juan Reyes",
-      fileSize: "1.0 MB",
-      fileFormat: "pdf",
-    },
-    {
-      id: "5",
-      fileType: "other",
-      fileUrl: "#",
-      fileName: "Mikado_AdoptionPapers.pdf",
-      uploadedAt: "2023-06-01",
-      uploadedBy: "Owner",
-      fileSize: "3.1 MB",
-      fileFormat: "pdf",
-    },
-  ];
+  const { petId } = useParams<{ petId: string }>();
+  const { data: documents, isLoading } = useDocuments(petId!);
+
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   return (
-    <div className="flex flex-col w-full max-w-5xl gap-5 p-8">
+    <div className="flex flex-col w-full max-w-6xl gap-5 p-8">
+      {isUploadModalOpen && (
+        <DocumentFormModal
+          isOpen={isUploadModalOpen}
+          onClose={() => setIsUploadModalOpen(false)}
+        />
+      )}
       {/* Page Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Documents</h1>
-          <p className="text-zinc-500 text-lg">
-            Viewing documents for{" "}
-            <span className="font-medium text-zinc-700">Mikado</span>
-          </p>
-        </div>
+        <Header title="Documents" subtitle="All documents for Mikado" />
         <div className="flex gap-2">
           <button className="bg-white border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors">
             <IconFilter size={20} />
             Filter
           </button>
-          <button className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors">
+          <button
+            onClick={() => setIsUploadModalOpen((prev) => !prev)}
+            className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
+          >
             <IconPlus size={20} />
             Upload Document
           </button>
@@ -149,76 +97,55 @@ export const PetDocumentsPage = () => {
       </div>
 
       {/* Documents Grid */}
-      {documents.length === 0 ? (
+      {documents?.data?.length === 0 ? (
         <div className="border border-neutral-200 rounded-md p-10 text-center text-zinc-400 text-sm">
           No documents found. Upload the first document for Mikado.
         </div>
       ) : (
-        <div className="grid grid-cols-1">
-          {documents.map((doc) => {
-            const config = fileTypeConfig[doc.fileType];
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {documents?.data?.map((doc) => {
             return (
               <div
-                key={doc.id}
-                className="border mb-4 border-neutral-200 rounded-md p-4 flex items-center gap-4 hover:shadow-sm transition-shadow"
+                key={doc._id}
+                className="group flex flex-col border-neutral-200 rounded-md"
               >
-                {/* File Icon */}
-                <div className="shrink-0 w-12 h-12 bg-zinc-50 border border-zinc-200 rounded-md flex items-center justify-center">
-                  <FileIcon format={doc.fileFormat} />
-                </div>
+                {/* Document Preview Canvas with Offset Hover Effect */}
+                <div className="relative h-48 rounded-md rounded-b-none bg-accent">
+                  <div className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden rounded-md rounded-b-none border border-neutral-200 bg-zinc-50 p-3 transition-transform duration-150 ease-out group-hover:translate-x-1 group-hover:-translate-y-1">
+                    {/* Top Bar */}
+                    <div className="absolute left-3 right-3 top-3 z-10 flex items-center justify-between">
+                      <button
+                        className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-200/50 hover:text-zinc-600"
+                        title="Options"
+                      >
+                        <IconDotsVertical size={18} />
+                      </button>
+                    </div>
 
-                {/* File Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <p className="font-semibold text-zinc-800 truncate">
-                      {doc.fileName}
-                    </p>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${config.bg} ${config.color} shrink-0`}
-                    >
-                      {config.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-zinc-400">
-                    <span>
-                      Uploaded by{" "}
-                      <span className="font-medium text-zinc-600">
-                        {doc.uploadedBy}
-                      </span>
-                    </span>
-                    <span>•</span>
-                    <span>{formatDate(doc.uploadedAt)}</span>
-                    <span>•</span>
-                    <span>{doc.fileSize}</span>
+                    {/* File Illustration */}
+                    <img
+                      src={"/jpg_illustration.png"}
+                      alt={`${doc.format} illustration`}
+                      className="h-32 w-32 object-contain"
+                    />
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-2 shrink-0">
-                  <a
-                    href={doc.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 rounded-md border border-neutral-200 text-zinc-500 hover:text-accent hover:border-accent transition-colors"
-                    title="View"
+                {/* Info Content Section */}
+                <article className="py-2.5 flex flex-col items-start gap-1">
+                  <h2
+                    className="text-lg font-semibold leading-snug text-zinc-800 truncate w-full"
+                    title={doc.fileName}
                   >
-                    <IconEye size={16} />
-                  </a>
-                  <a
-                    href={doc.fileUrl}
-                    download={doc.fileName}
-                    className="p-2 rounded-md border border-neutral-200 text-zinc-500 hover:text-accent hover:border-accent transition-colors"
-                    title="Download"
-                  >
-                    <IconDownload size={16} />
-                  </a>
-                  <button
-                    className="p-2 rounded-md border border-neutral-200 text-zinc-500 hover:text-red-500 hover:border-red-300 transition-colors"
-                    title="Delete"
-                  >
-                    <IconTrash size={16} />
-                  </button>
-                </div>
+                    {doc.fileName}
+                  </h2>
+                  <p className="text-zinc-500 text-sm leading-none mb-1">
+                    {formatDate(doc.createdAt)}
+                  </p>
+                  <p className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm">
+                    {doc.format}
+                  </p>
+                </article>
               </div>
             );
           })}

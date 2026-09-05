@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createPet } from "../api/create-pet";
 import { toast } from "react-hot-toast";
+import { createPet } from "../api/create-pet";
 
 /**
  * Hook to create a new pet using React Query's useMutation.

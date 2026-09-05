@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { updatePetById } from "../api/update-pet";
 import { toast } from "react-hot-toast";
 import { queryClient } from "@/lib/query-client";
+import { updatePetById } from "../api/update-pet";
 
 /**
  * Hook to update a pet's information using React Query's useMutation.
