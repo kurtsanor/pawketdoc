@@ -2,9 +2,7 @@ import {
   IconArrowLeft,
   IconRosetteDiscountCheckFilled,
   IconSearch,
-  IconShieldCheck,
   IconTrash,
-  IconUserCheck,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 

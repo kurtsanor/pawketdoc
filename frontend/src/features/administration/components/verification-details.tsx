@@ -21,9 +21,11 @@ interface VerificationDetailsProps {
 export const VerificationDetails = ({ user }: VerificationDetailsProps) => {
   return (
     <>
-      <div className="p-4">
+      <div className="p-4 pb-0">
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="font-bold text-zinc-900">Application Details</h2>
+          <h2 className="font-semibold tracking-tight text-lg">
+            Applicant Details
+          </h2>
         </div>
 
         <div className="space-y-4">
@@ -66,8 +68,8 @@ export const VerificationDetails = ({ user }: VerificationDetailsProps) => {
       </div>
       {/* Note */}
       <div className="flex-1 p-4">
-        <div className="mb-3 flex items-center gap-2">
-          <h2 className="font-semibold text-zinc-900">Add Note</h2>
+        <div className="mb-1 flex items-center gap-2">
+          <h2 className="font-semibold text-lg tracking-tight">Note</h2>
         </div>
 
         <div className="relative">

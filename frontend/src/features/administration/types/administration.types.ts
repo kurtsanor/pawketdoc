@@ -33,8 +33,11 @@ export type RegistrationDetails = {
     createdAt: string;
   };
   attachments: {
+    publicId: string;
     fileName: string;
-    fileUrl: string;
-    fileType: string;
+    mimeType: string;
+    resourceType: string;
+    format: string;
   }[];
+  downloadableUrl: string; // URL to download the attachments
 };

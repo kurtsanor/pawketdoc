@@ -14,7 +14,12 @@ const petController = container.resolve(PetController);
  * Retrieves all pets associated with the authenticated user.
  * @route GET api/pets
  */
-router.get("/", authenticate, petController.findAllByUserId);
+router.get(
+  "/",
+  authenticate,
+  authorizeRoles("OWNER"),
+  petController.findAllByUserId,
+);
 
 /**
  * Creates a new pet for the authenticated user.
@@ -33,14 +38,24 @@ router.post(
  * Searches pets for a specific owner.
  * @route GET api/pets/search
  */
-router.get("/search", authenticate, petController.search);
+router.get(
+  "/search",
+  authenticate,
+  authorizeRoles("OWNER"),
+  petController.search,
+);
 
 /**
  * Finds a pet by its ID and ensures that the requester is the owner of the pet.
  * @route GET api/pets/:petId
  * @param petId the ID of the pet to be retrieved.
  */
-router.get("/:petId", authenticate, petController.findByIdOwnedBy);
+router.get(
+  "/:petId",
+  authenticate,
+  authorizeRoles("OWNER"),
+  petController.findByIdOwnedBy,
+);
 
 /**
  * Updates an existing pet's information.

@@ -17,7 +17,10 @@ import {
 } from "./user.types.js";
 import { RegisterResponse } from "../auth/auth.types.js";
 import { PasswordService } from "../../lib/password.service.js";
-import { UploadService } from "../../lib/upload.service.js";
+import {
+  CloudinaryResourceType,
+  UploadService,
+} from "../../lib/upload.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserService {
@@ -83,7 +86,7 @@ export class UserService {
     }
 
     if (payload.role !== "OWNER") {
-      const absoluteBuffer = Buffer.from(payload.files[0]!);
+      const absoluteBuffer = payload.files[0]!.buffer;
       const uploadResult = await this.uploadService.uploadFile(
         absoluteBuffer,
         "pawketdoc/register_attachments",
@@ -92,9 +95,11 @@ export class UserService {
       // Save the uploaded file information to the user document
       await RegistrationAttachmentModel.create({
         userId: createdUser._id,
-        fileName: uploadResult.original_filename,
-        fileUrl: uploadResult.secure_url,
-        fileType: uploadResult.format,
+        publicId: uploadResult.public_id,
+        fileName: payload.files[0]!.originalname,
+        mimeType: payload.files[0]!.mimetype,
+        resourceType: uploadResult.resource_type,
+        format: uploadResult.format,
       });
     }
 
@@ -152,6 +157,7 @@ export class UserService {
   async findByIdWithAttachments(userId: string): Promise<{
     user: BaseUser | VetUser | LguUser;
     attachments: RegistrationAttachment[];
+    downloadableUrl: string;
   }> {
     const user = await UserModel.findById(userId).select("-password");
     if (!user) {
@@ -162,9 +168,16 @@ export class UserService {
       userId: user._id,
     });
 
+    const downloadableUrl = this.uploadService.createPrivateDownloadUrl(
+      attachments[0]!.publicId,
+      attachments[0]!.format,
+      attachments[0]!.resourceType as CloudinaryResourceType,
+    );
+
     return {
       user,
       attachments,
+      downloadableUrl,
     };
   }
 

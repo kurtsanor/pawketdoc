@@ -1,10 +1,8 @@
 import {
   IconEdit,
   IconShare,
-  IconChevronDown,
   IconLink,
   IconStethoscope,
-  IconDots,
   IconDotsVertical,
   IconSelector,
 } from "@tabler/icons-react";

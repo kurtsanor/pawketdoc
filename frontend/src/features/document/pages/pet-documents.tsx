@@ -19,7 +19,7 @@ export const PetDocumentsPage = () => {
   }
 
   return (
-    <div className="flex flex-col w-full max-w-6xl gap-5 p-8">
+    <div className="flex flex-col w-full max-w-6xl gap-5 p-6">
       {isUploadModalOpen && (
         <DocumentFormModal
           isOpen={isUploadModalOpen}

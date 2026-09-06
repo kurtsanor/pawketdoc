@@ -4,10 +4,13 @@ import { useState } from "react";
 
 interface AttachmentViewerProps {
   attachment: {
-    fileUrl: string;
+    publicId: string;
     fileName: string;
-    fileType: string;
+    mimeType: string;
+    resourceType: string;
+    format: string;
   };
+  downloadableUrl: string; // URL to download the attachment
 }
 
 /**
@@ -15,7 +18,10 @@ interface AttachmentViewerProps {
  * @param param0 the props for the AttachmentViewer component, including the attachment object containing fileUrl, fileName, and fileType.
  * @returns the rendered AttachmentViewer component.
  */
-export const AttachmentViewer = ({ attachment }: AttachmentViewerProps) => {
+export const AttachmentViewer = ({
+  attachment,
+  downloadableUrl,
+}: AttachmentViewerProps) => {
   const [scale, setScale] = useState(0.74);
 
   const zoomIn = () => {
@@ -26,7 +32,7 @@ export const AttachmentViewer = ({ attachment }: AttachmentViewerProps) => {
     setScale((current) => Math.max(current - 0.1, 0.1));
   };
 
-  const isPdf = attachment.fileType === "pdf";
+  const isPdf = attachment.format === "pdf";
   return (
     <div className="flex flex-1 items-center justify-center overflow-hidden p-5">
       <div className="relative h-full max-h-152.5 w-full max-w-107.5 overflow-hidden rounded-sm bg-white shadow-sm ring-1 ring-neutral-200">
@@ -35,7 +41,7 @@ export const AttachmentViewer = ({ attachment }: AttachmentViewerProps) => {
             {/* PDF scroll area */}
             <div className="h-full w-full overflow-auto">
               <div className="flex min-h-full w-max min-w-full justify-center p-4">
-                <Document file={attachment.fileUrl}>
+                <Document file={downloadableUrl} loading="Loading document...">
                   <Page
                     pageNumber={1}
                     scale={scale}
@@ -76,7 +82,7 @@ export const AttachmentViewer = ({ attachment }: AttachmentViewerProps) => {
         ) : (
           <div className="flex h-full w-full items-center justify-center overflow-auto p-4">
             <img
-              src={attachment.fileUrl}
+              src={downloadableUrl}
               alt={attachment.fileName}
               className="max-h-full max-w-full object-contain"
             />

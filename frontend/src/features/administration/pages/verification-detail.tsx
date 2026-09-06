@@ -33,7 +33,7 @@ export const VerificationDetailPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-5xl p-4">
+      <div className="w-full max-w-6xl p-6">
         <div className="grid overflow-hidden rounded-md border border-neutral-200 bg-white lg:grid-cols-[380px_1fr]">
           {/* Left panel */}
           <aside className="flex flex-col border-b border-neutral-200 lg:border-b-0 lg:border-r">
@@ -57,7 +57,10 @@ export const VerificationDetailPage = () => {
               attachment={data?.data?.attachments[0]!}
             />
             {/* Document viewer */}
-            <AttachmentViewer attachment={data?.data?.attachments[0]!} />
+            <AttachmentViewer
+              attachment={data?.data?.attachments[0]!}
+              downloadableUrl={data?.data?.downloadableUrl!}
+            />
           </main>
         </div>
       </div>

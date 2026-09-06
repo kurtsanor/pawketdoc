@@ -64,14 +64,14 @@ export type CreateUserDto =
       role: "VETERINARIAN";
       clinicName: string;
       veterinaryLicenseNumber: string;
-      files: Buffer[];
+      files: Express.Multer.File[];
     })
   | (BaseCreateUserDto & {
       role: "ADMIN";
     })
   | (BaseCreateUserDto & {
       role: "LGU";
-      files: Buffer[];
+      files: Express.Multer.File[];
     });
 
 /**
@@ -81,9 +81,11 @@ export type CreateUserDto =
  */
 export interface RegistrationAttachment extends Document {
   userId: Types.ObjectId;
+  publicId: string;
   fileName: string;
-  fileUrl: string;
-  fileType: string;
+  mimeType: string;
+  resourceType: string;
+  format: string;
 }
 
 /**

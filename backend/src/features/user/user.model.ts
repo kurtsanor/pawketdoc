@@ -77,9 +77,11 @@ const registrationAttachmentSchema = new Schema<RegistrationAttachment>({
     required: true,
     index: true,
   },
+  publicId: { type: String, required: true, unique: true },
   fileName: { type: String, required: true, trim: true },
-  fileUrl: { type: String, required: true },
-  fileType: { type: String, required: true },
+  mimeType: { type: String, required: true },
+  resourceType: { type: String, required: true },
+  format: { type: String, required: true },
 });
 
 export const RegistrationAttachmentModel =

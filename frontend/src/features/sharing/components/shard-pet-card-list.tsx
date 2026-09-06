@@ -1,4 +1,3 @@
-import { IconEye, IconUser } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import type { SharedPet } from "../pages/shared-with-me";
 
@@ -6,38 +5,57 @@ interface SharedPetCardListProps {
   pet: SharedPet;
 }
 
+const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
+
 /**
- * Card component that displays information about a shared pet in a list layout, including its photo, name, breed, species, and owner.
+ * Card component that displays information about a shared pet in a list layout,
+ * including its photo, name, breed, species, and owner.
+ *
  * @param param0 The props for the component.
  * @returns The rendered SharedPetCardList component.
  */
 export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
   return (
     <Link
-      className="flex items-center gap-3 border border-neutral-200 rounded-md p-3"
+      className="group w-full border-neutral-200 rounded-md"
       to={`${pet.id}`}
     >
-      <img
-        src={pet.photoUrl || "/src/assets/cat.jpg"}
-        alt={pet.name}
-        className="h-16 w-16 rounded-md object-cover"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold">{pet.name}</h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-            <IconEye size={12} />
-            Shared
-          </span>
+      <article className="flex items-center gap-x-5 py-2">
+        <div className="relative h-10 w-20 flex-none overflow-hidden rounded-md bg-accent">
+          <img
+            src={pet.photoUrl || "/src/assets/cat.jpg"}
+            alt={pet.name}
+            className="
+              absolute inset-0
+              w-full h-full
+              object-cover
+              rounded-md
+              transition-transform duration-150 ease-out
+              group-hover:translate-x-1 group-hover:-translate-y-1
+            "
+          />
         </div>
-        <p className="text-sm text-zinc-500">
-          {pet.breed} · {pet.species}
+
+        <h2 className="flex-1 text-lg font-semibold">{pet.name}</h2>
+
+        <p className="flex-1 text-zinc-500">{pet.breed}</p>
+
+        <div className="flex flex-1 items-center gap-1.5 text-sm text-zinc-500">
+          <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+            <img
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(pet.ownerName)}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+              alt={pet.ownerName}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <span className="truncate">{pet.ownerName}</span>
+        </div>
+
+        <p className="flex w-20 items-center justify-center rounded-full bg-neutral-200 px-4 py-0.5 text-center text-sm font-semibold">
+          {pet.species}
         </p>
-        <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-          <IconUser size={14} />
-          {pet.ownerName}
-        </span>
-      </div>
+      </article>
     </Link>
   );
 };

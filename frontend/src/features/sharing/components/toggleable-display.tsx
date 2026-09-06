@@ -19,7 +19,7 @@ export const ToggleableDisplay = ({
   return (
     <div
       className={`mt-5 ${
-        layoutMode === "grid" ? "grid grid-cols-3 gap-4" : "flex flex-col gap-3"
+        layoutMode === "grid" ? "grid grid-cols-3 gap-4" : "flex flex-col gap-0"
       }`}
     >
       {filteredPets.map((pet) =>

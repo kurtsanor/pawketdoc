@@ -7,7 +7,7 @@ import { Header } from "@/shared/components/header";
 export interface SharedPet {
   id: string;
   name: string;
-  species: "dog" | "cat";
+  species: "Dog" | "Cat";
   breed: string;
   photoUrl?: string;
   ownerName: string;
@@ -18,7 +18,7 @@ const MOCK_PETS: SharedPet[] = [
   {
     id: "1",
     name: "Mikado",
-    species: "cat",
+    species: "Cat",
     breed: "British Shorthair",
     photoUrl: "/src/assets/cat.jpg",
     ownerName: "Anna Reyes",
@@ -27,7 +27,7 @@ const MOCK_PETS: SharedPet[] = [
   {
     id: "2",
     name: "Bella",
-    species: "dog",
+    species: "Dog",
     breed: "Golden Retriever",
     photoUrl: "/src/assets/cat.jpg",
     ownerName: "Mark Santos",
@@ -36,7 +36,7 @@ const MOCK_PETS: SharedPet[] = [
   {
     id: "3",
     name: "Luna",
-    species: "cat",
+    species: "Cat",
     breed: "Siamese",
     photoUrl: "/src/assets/cat.jpg",
     ownerName: "Jen Cruz",
@@ -45,7 +45,7 @@ const MOCK_PETS: SharedPet[] = [
   {
     id: "4",
     name: "Max",
-    species: "dog",
+    species: "Dog",
     breed: "Labrador",
     photoUrl: "/src/assets/cat.jpg",
     ownerName: "Paul Dizon",
@@ -54,7 +54,7 @@ const MOCK_PETS: SharedPet[] = [
   {
     id: "5",
     name: "Charlie",
-    species: "dog",
+    species: "Dog",
     breed: "Beagle",
     photoUrl: "/src/assets/cat.jpg",
     ownerName: "Liza Tan",
@@ -63,7 +63,7 @@ const MOCK_PETS: SharedPet[] = [
   {
     id: "6",
     name: "Simba",
-    species: "cat",
+    species: "Cat",
     breed: "Persian",
     photoUrl: "/src/assets/cat.jpg",
     ownerName: "Kim Lopez",

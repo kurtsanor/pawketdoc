@@ -17,7 +17,7 @@ export class AuthController {
     const filesArray = req.files as Express.Multer.File[] | undefined;
     const payload: RegisterDto = {
       ...req.body,
-      files: filesArray ? filesArray.map((file) => file.buffer) : [],
+      files: filesArray ?? [],
     };
     try {
       const response = await this.authService.register(payload);
