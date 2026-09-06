@@ -27,7 +27,12 @@ export const Topbar = () => {
 
   return (
     <div className="p-4">
-      <Breadcrumbs items={items} />
+      {
+        // TODO: This literally leads and defaults to the log-in screen. This does not seem
+        // to be convenient UX behaviour. I set this to the owner dashboard link for now, but it must
+        // always default to the correct dashboard link based on the users' roles.
+      }
+      <Breadcrumbs items={items} homeHref="/dashboard"/>
     </div>
   );
 };
