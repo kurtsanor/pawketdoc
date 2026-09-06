@@ -4,13 +4,18 @@ import {
   IconChevronDown,
   IconLink,
   IconStethoscope,
+  IconTrash
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { PetStats } from "./pet-stats";
 import type { Pet } from "../types/pet.types";
+import { ConfirmationBox } from "@/features/sharing/components/modals/confirmation-box";
+import { useDeletePet } from "../hooks/useDeletePet";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface OverviewHeaderProps {
   pet: Pet;
+  whenPetDeleted: () => void;
   setIsQuickShareOpen: (isOpen: boolean) => void;
   setIsGrantVetOpen: (isOpen: boolean) => void;
   setIsEditModalOpen: (isOpen: boolean) => void;
@@ -23,12 +28,23 @@ interface OverviewHeaderProps {
  */
 export const OverviewHeader = ({
   pet,
+  whenPetDeleted,
   setIsQuickShareOpen,
   setIsGrantVetOpen,
   setIsEditModalOpen,
 }: OverviewHeaderProps) => {
   const [isShareDropdownOpen, setIsShareDropdownOpen] = useState(false);
+  const [isDeleteConfirmationVisible, setDelectConfirmationVisible] = useState(false);
+
+  const { mutateAsync : deletePet, isSuccess } = useDeletePet()
+
   const dropdownRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (isSuccess) {
+      whenPetDeleted()
+    }
+  }, [isSuccess])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -45,6 +61,16 @@ export const OverviewHeader = ({
 
   return (
     <>
+      {isDeleteConfirmationVisible && (
+        <ConfirmationBox
+          title={`You'll remove ${pet.name} from your list!`} content={"Do you want to proceed?"} choiceTitles={"yesNoReverse"}
+          whenAccepted={() => {
+            deletePet(pet._id)
+          }}
+          setDialogVisibility={setDelectConfirmationVisible} 
+        />
+      )}
+
       <header className="flex items-start justify-between">
         <div className="flex gap-4">
           <img
@@ -130,6 +156,13 @@ export const OverviewHeader = ({
               </div>
             )}
           </div>
+
+          <button
+            onClick={() => setDelectConfirmationVisible(true)}
+            className="group bg-red-300 border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-red-400 transition-colors"
+          >
+            <IconTrash size="20" className="transition-colors group-hover:text-white" />
+          </button>
         </div>
       </header>
       <PetStats pet={pet} />

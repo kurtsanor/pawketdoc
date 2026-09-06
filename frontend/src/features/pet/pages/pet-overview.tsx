@@ -3,7 +3,7 @@ import QuickShareModal from "../../sharing/components/modals/quick-share-modal";
 import GrantAccessModal from "../../sharing/components/modals/grant-access-modal";
 import { OverviewHeader } from "../components/overview-header";
 import { DetailsGrid } from "../components/details-grid";
-import { useRouteLoaderData } from "react-router-dom";
+import { useNavigate, useRouteLoaderData } from "react-router-dom";
 import type { Pet } from "../types/pet.types";
 import type { ApiResponse } from "@/shared/types/api-response";
 import { PetFormModal } from "../components/modals/pet-form-modal";
@@ -13,11 +13,16 @@ import { PetFormModal } from "../components/modals/pet-form-modal";
  * @returns The rendered pet overview page.
  */
 export const PetOverviewPage = () => {
+  const navigate = useNavigate()
   const result = useRouteLoaderData("pet-detail") as ApiResponse<Pet>;
 
   const [isQuickShareOpen, setIsQuickShareOpen] = useState(false);
   const [isGrantVetOpen, setIsGrantVetOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const exitCurrentPage = () => {
+    navigate("..", { replace : true })
+  }
 
   console.log(result.data);
 
@@ -27,6 +32,7 @@ export const PetOverviewPage = () => {
         {/* Header */}
         <OverviewHeader
           pet={result.data!}
+          whenPetDeleted={exitCurrentPage}
           setIsQuickShareOpen={setIsQuickShareOpen}
           setIsGrantVetOpen={setIsGrantVetOpen}
           setIsEditModalOpen={setIsEditModalOpen}
