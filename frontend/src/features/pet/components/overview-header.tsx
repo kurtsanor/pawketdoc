@@ -5,13 +5,18 @@ import {
   IconStethoscope,
   IconDotsVertical,
   IconSelector,
+  IconTrash,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { PetStats } from "./pet-stats";
 import type { Pet } from "../types/pet.types";
+import { ConfirmationBox } from "@/features/sharing/components/modals/confirmation-box";
+import { useDeletePet } from "../hooks/useDeletePet";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface OverviewHeaderProps {
   pet: Pet;
+  whenPetDeleted: () => void;
   setIsQuickShareOpen: (isOpen: boolean) => void;
   setIsGrantVetOpen: (isOpen: boolean) => void;
   setIsEditModalOpen: (isOpen: boolean) => void;
@@ -24,12 +29,26 @@ interface OverviewHeaderProps {
  */
 export const OverviewHeader = ({
   pet,
+  whenPetDeleted,
   setIsQuickShareOpen,
   setIsGrantVetOpen,
   setIsEditModalOpen,
 }: OverviewHeaderProps) => {
   const [isShareDropdownOpen, setIsShareDropdownOpen] = useState(false);
+  const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
+  const [isDeleteConfirmationVisible, setDelectConfirmationVisible] =
+    useState(false);
+
+  const { mutateAsync: deletePet, isSuccess } = useDeletePet();
+
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const actionsDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isSuccess) {
+      whenPetDeleted();
+    }
+  }, [isSuccess]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -39,6 +58,12 @@ export const OverviewHeader = ({
       ) {
         setIsShareDropdownOpen(false);
       }
+      if (
+        actionsDropdownRef.current &&
+        !actionsDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsActionsDropdownOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -46,6 +71,18 @@ export const OverviewHeader = ({
 
   return (
     <>
+      {isDeleteConfirmationVisible && (
+        <ConfirmationBox
+          title={`You'll remove ${pet.name} from your list!`}
+          content={"Do you want to proceed?"}
+          choiceTitles={"yesNoReverse"}
+          whenAccepted={() => {
+            deletePet(pet._id);
+          }}
+          setDialogVisibility={setDelectConfirmationVisible}
+        />
+      )}
+
       <header className="flex items-start justify-between">
         <div className="flex gap-4">
           <img
@@ -116,9 +153,34 @@ export const OverviewHeader = ({
               </div>
             )}
           </div>
-          <button className="bg-off-white hover:cursor-pointer border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors">
-            <IconDotsVertical size={20} />
-          </button>
+          <div className="relative" ref={actionsDropdownRef}>
+            <button
+              onClick={() => {
+                setIsActionsDropdownOpen((prev) => !prev);
+                setIsShareDropdownOpen(false);
+              }}
+              className="bg-off-white hover:cursor-pointer h-full border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors"
+              aria-expanded={isActionsDropdownOpen}
+              aria-label="More pet actions"
+            >
+              <IconDotsVertical size={20} />
+            </button>
+
+            {isActionsDropdownOpen && (
+              <div className="absolute right-0 mt-1.5 w-48 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
+                <button
+                  onClick={() => {
+                    setIsActionsDropdownOpen(false);
+                    setDelectConfirmationVisible(true);
+                  }}
+                  className="w-full hover:cursor-pointer text-left p-2 text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors"
+                >
+                  <IconTrash size={20} className="shrink-0" />
+                  <span className="font-medium">Delete Pet</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
       <PetStats pet={pet} />

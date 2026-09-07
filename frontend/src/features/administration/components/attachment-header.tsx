@@ -24,11 +24,11 @@ export const AttachmentHeader = ({
   return (
     <header className="flex items-center justify-between gap-4 border-b border-neutral-100 bg-white px-4 py-3">
       <div className="min-w-0">
-        <h2 className="line-clamp-1 font-semibold text-zinc-900">
+        <h2 className="line-clamp-1 font-semibold tracking-tight">
           {attachment.fileName}
         </h2>
 
-        <p className="mt-0.5 text-xs text-zinc-500">
+        <p className="text-zinc-400 text-sm">
           Submitted {user.createdAt} · 1.2 MB
         </p>
       </div>

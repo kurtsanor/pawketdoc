@@ -1,9 +1,4 @@
-import {
-  IconChevronRight,
-  IconFileDescription,
-  IconUser,
-} from "@tabler/icons-react";
-import type { KeyboardEvent, MouseEvent } from "react";
+import { IconChevronRight, IconFileDescription } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import type { UnverifiedUser } from "../types/administration.types";
 
@@ -11,9 +6,11 @@ interface VerificationCardGridProps {
   details: UnverifiedUser;
 }
 
+const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
+
 /**
  * Card component that displays a pending account verification in a grid layout.
- * @param param0 the props for the VerificationCardGrid component, including the pending account and a callback function for handling the view action.
+ * @param param0 the props for the VerificationCardGrid component, including the pending account details.
  * @returns the rendered VerificationCardGrid component.
  */
 export const VerificationCardGrid = ({
@@ -25,56 +22,81 @@ export const VerificationCardGrid = ({
     ? details.clinicName
     : details.clinicName || "N/A";
 
+  const fullName = `${details.firstName} ${details.lastName}`;
+
   return (
     <Link
       to={details._id}
-      aria-label={`Review application from ${details.firstName} ${details.lastName}`}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-md
-                 border border-neutral-200 bg-white hover:shadow-sm"
+      aria-label={`Review application from ${fullName}`}
+      className="group flex flex-col rounded-md"
     >
-      <div className="p-4">
-        {/* Top row */}
-        <div className="grid grid-cols-[2fr_1fr] gap-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-saturated-accent text-accent">
-              {isVet ? (
-                <IconUser size={19} aria-hidden="true" />
-              ) : (
-                <IconUser size={19} aria-hidden="true" />
-              )}
+      {/* Visual Header */}
+      <div className="relative h-32 rounded-md bg-accent">
+        <img
+          src="/verification_bg.png"
+          alt=""
+          className="
+            absolute inset-0
+            h-full w-full
+            object-cover
+            rounded-md
+            transition-transform duration-150 ease-out
+            group-hover:translate-x-1 group-hover:-translate-y-1
+          "
+        />
+      </div>
+
+      <article className="py-2">
+        {/* Applicant */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+              <img
+                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                alt={fullName}
+                className="h-full w-full object-cover"
+              />
             </div>
 
-            <div>
-              <p className="text-xs text-zinc-500">{"Name"}</p>
-
-              <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
-                {details.firstName} {details.lastName}
+            <div className="min-w-0">
+              <h2 className="line-clamp-1 text-lg font-semibold leading-none text-zinc-900">
+                {fullName}
               </h2>
+
+              <p className="mt-1 text-sm text-zinc-500 lowercase first-letter:uppercase">
+                {details.role}
+              </p>
             </div>
           </div>
 
-          <section>
-            <p className="text-xs text-zinc-500 line-clamp-1">Registered</p>
-
-            <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
-              {new Date(details.createdAt).toLocaleDateString()}
-            </h2>
-          </section>
-
-          {/* Organization */}
-          <section>
-            <p className="text-xs text-zinc-500 line-clamp-1">Organization</p>
-
-            <h2 className="mt-0.5 line-clamp-1 font-semibold text-zinc-900">
-              {organizationName}
-            </h2>
-          </section>
+          <span className="shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold">
+            New
+          </span>
         </div>
 
-        {/* Document summary */}
-        <div className="mt-5 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
-            <IconFileDescription size={15} aria-hidden="true" />
+        {/* Details */}
+        <div className="mt-3 grid grid-cols-2 gap-x-5">
+          <div className="min-w-0">
+            <p className="text-xs text-zinc-400">Organization</p>
+
+            <p className="mt-0.5 line-clamp-1 text-sm font-medium text-zinc-700">
+              {organizationName}
+            </p>
+          </div>
+
+          <div className="min-w-0">
+            <p className="text-xs text-zinc-400">Registered</p>
+
+            <p className="mt-0.5 text-sm font-medium text-zinc-700">
+              {new Date(details.createdAt).toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+
+        {/* Review */}
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm text-zinc-500">
+            <IconFileDescription size={16} aria-hidden="true" />
 
             <span>
               {documentCount} document
@@ -82,37 +104,16 @@ export const VerificationCardGrid = ({
             </span>
           </div>
 
-          <span className="text-xs font-medium text-zinc-400">
-            Needs review
+          <span className="flex items-center gap-1 text-sm font-medium text-accent">
+            Review
+            <IconChevronRight
+              size={16}
+              className="transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </span>
         </div>
-
-        {/* Simple progress bar */}
-        <div
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100"
-          aria-hidden="true"
-        >
-          <div className="h-full w-1/3 rounded-full bg-accent" />
-        </div>
-      </div>
-
-      {/* Action */}
-      <div className="flex items-center justify-end border-t border-neutral-100 px-4 py-3">
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1
-                     text-sm font-medium text-teal-700 transition-colors
-                     hover:bg-teal-50 hover:text-teal-800 focus:outline-none
-                     focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
-        >
-          Review
-          <IconChevronRight
-            size={16}
-            className="transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </button>
-      </div>
+      </article>
     </Link>
   );
 };

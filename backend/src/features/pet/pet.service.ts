@@ -101,6 +101,8 @@ export class PetService {
   }
 
   async remove(petId: string) {
+    // TODO: Invalidate delete requests by users who do not 
+    // own this pet.
     const removedDocument = await PetModel.findByIdAndDelete(petId);
 
     // Don't silently handle this. I had to figure out why pet docs are not deleted for half an hour.

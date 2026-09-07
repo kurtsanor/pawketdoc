@@ -16,7 +16,7 @@ export const VerificationApplicant = ({ user }: VerificationApplicantProps) => {
 
   return (
     <div className="border-b border-neutral-100 p-4">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
             <img
@@ -27,11 +27,11 @@ export const VerificationApplicant = ({ user }: VerificationApplicantProps) => {
           </div>
 
           <div className="min-w-0">
-            <h1 className="line-clamp-1 text-lg font-semibold leading-none">
+            <h1 className="line-clamp-1 text-lg font-semibold leading-tight">
               {fullName}
             </h1>
 
-            <p className="text-zinc-500 lowercase first-letter:uppercase leading-normal">
+            <p className="text-zinc-500 lowercase first-letter:uppercase leading-tight">
               {user.role}
             </p>
           </div>
