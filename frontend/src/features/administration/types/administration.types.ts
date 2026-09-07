@@ -13,6 +13,7 @@ export type UnverifiedUser = {
   veterinaryLicenseNumber?: string; // Optional, only for VETERINARIAN
   createdAt: string;
   location: string;
+  enabled: boolean;
 };
 
 /**
@@ -40,4 +41,13 @@ export type RegistrationDetails = {
     format: string;
   }[];
   downloadableUrl: string; // URL to download the attachments
+};
+
+export type PaginatedUsersResponse = {
+  users: UnverifiedUser[];
+  pagination: {
+    total: number;
+    page: number;
+    pages: number;
+  };
 };

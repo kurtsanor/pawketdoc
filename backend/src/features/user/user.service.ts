@@ -213,4 +213,39 @@ export class UserService {
     await UserModel.findByIdAndDelete(userId);
     await RegistrationAttachmentModel.deleteMany({ userId });
   }
+
+  /**
+   * Retrieves a paginated list of users from the database.
+   * @param page the page number to retrieve (default is 1)
+   * @param limit the number of users to retrieve per page (default is 10)
+   * @returns the paginated list of users along with pagination information
+   */
+  async findPaginatedUsers(
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<{
+    users: (BaseUser | VetUser | LguUser)[];
+    pagination: {
+      total: number;
+      page: number;
+      pages: number;
+    };
+  }> {
+    const skip = (page - 1) * limit;
+    const [users, totalItems] = await Promise.all([
+      UserModel.find().skip(skip).limit(limit).select("-password"),
+      UserModel.countDocuments(),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / limit);
+
+    return {
+      users,
+      pagination: {
+        total: totalItems,
+        page: page,
+        pages: totalPages,
+      },
+    };
+  }
 }

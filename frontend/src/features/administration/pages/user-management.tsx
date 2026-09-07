@@ -12,6 +12,8 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { FilterableUserTable } from "../components/filterable-user-table";
+import { useUsers } from "../hooks/useUsers";
+import type { UnverifiedUser } from "../types/administration.types";
 
 export type Role = "vet" | "lgu" | "admin" | "owner";
 export type Status = "active" | "suspended" | "pending";
@@ -29,100 +31,43 @@ export interface UserAccount {
   lastActive: string;
 }
 
-const MOCK_USERS: UserAccount[] = [
-  {
-    id: "1",
-    name: "Dr. Maria Santos",
-    email: "maria.santos@vetclinic.ph",
-    role: "vet",
-    status: "active",
-    organization: "City Veterinary Clinic",
-    licenseNumber: "VET-2019-0045",
-    createdAt: "2025-01-10",
-    lastActive: "2025-08-09",
-  },
-  {
-    id: "2",
-    name: "Ms. Anna Cruz",
-    email: "anna.cruz@lgu-city.gov.ph",
-    role: "lgu",
-    status: "active",
-    lguOffice: "City Agriculture Office",
-    createdAt: "2025-02-15",
-    lastActive: "2025-08-08",
-  },
-  {
-    id: "3",
-    name: "Admin User",
-    email: "admin@pawketdoc.ph",
-    role: "admin",
-    status: "active",
-    createdAt: "2024-11-01",
-    lastActive: "2025-08-09",
-  },
-  {
-    id: "4",
-    name: "John Reyes",
-    email: "john.reyes@gmail.com",
-    role: "owner",
-    status: "active",
-    createdAt: "2025-03-20",
-    lastActive: "2025-08-07",
-  },
-  {
-    id: "5",
-    name: "Dr. Paul Dizon",
-    email: "paul.dizon@petvet.ph",
-    role: "vet",
-    status: "suspended",
-    organization: "PetVet Clinic",
-    licenseNumber: "VET-2020-0078",
-    createdAt: "2025-04-05",
-    lastActive: "2025-07-30",
-  },
-  {
-    id: "6",
-    name: "Ms. Liza Tan",
-    email: "liza.tan@lgu-city.gov.ph",
-    role: "lgu",
-    status: "pending",
-    lguOffice: "City Health Office",
-    createdAt: "2025-08-01",
-    lastActive: "2025-08-01",
-  },
-];
-
 /**
  * Page component for managing user accounts, including filtering, searching, and viewing user details. It displays a list of users in a table format with pagination and allows the admin to view detailed information about each user in a modal.
  * @returns The rendered UserManagementPage component.
  */
 export const UserManagementPage = () => {
-  const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
-  const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
-  const [selected, setSelected] = useState<UserAccount | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 4;
+  const { data: users, isLoading, isError } = useUsers({ page: 1, limit: 2 });
 
-  const filtered = MOCK_USERS.filter((user) => {
-    const matchesSearch =
-      user.name.toLowerCase().includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase()) ||
-      (user.organization ?? "").toLowerCase().includes(search.toLowerCase()) ||
-      (user.lguOffice ?? "").toLowerCase().includes(search.toLowerCase());
+  // const [search, setSearch] = useState("");
+  // const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
+  // const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
+  const [selected, setSelected] = useState<UnverifiedUser | null>(null);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const pageSize = 4;
 
-    const matchesRole = roleFilter === "all" || user.role === roleFilter;
-    const matchesStatus =
-      statusFilter === "all" || user.status === statusFilter;
+  // const filtered = MOCK_USERS.filter((user) => {
+  //   const matchesSearch =
+  //     user.name.toLowerCase().includes(search.toLowerCase()) ||
+  //     user.email.toLowerCase().includes(search.toLowerCase()) ||
+  //     (user.organization ?? "").toLowerCase().includes(search.toLowerCase()) ||
+  //     (user.lguOffice ?? "").toLowerCase().includes(search.toLowerCase());
 
-    return matchesSearch && matchesRole && matchesStatus;
-  });
+  //   const matchesRole = roleFilter === "all" || user.role === roleFilter;
+  //   const matchesStatus =
+  //     statusFilter === "all" || user.status === statusFilter;
 
-  const totalPages = Math.ceil(filtered.length / pageSize);
-  const paginated = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+  //   return matchesSearch && matchesRole && matchesStatus;
+  // });
+
+  // const totalPages = Math.ceil(filtered.length / pageSize);
+  // const paginated = filtered.slice(
+  //   (currentPage - 1) * pageSize,
+  //   currentPage * pageSize,
+  // );
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="flex w-full justify-center">
@@ -140,8 +85,8 @@ export const UserManagementPage = () => {
             </div>
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              // value={search}
+              // onChange={(e) => setSearch(e.target.value)}
               className="border border-gray-200 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent-hover w-full"
               placeholder="Search by name, email, or organization"
             />
@@ -150,8 +95,8 @@ export const UserManagementPage = () => {
           <div className="flex items-center gap-2">
             <div className="relative">
               <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as any)}
+                // value={roleFilter}
+                // onChange={(e) => setRoleFilter(e.target.value as any)}
                 className="border border-gray-200 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-accent-hover"
               >
                 <option value="all">All roles</option>
@@ -163,8 +108,8 @@ export const UserManagementPage = () => {
             </div>
             <div className="relative">
               <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
+                // value={statusFilter}
+                // onChange={(e) => setStatusFilter(e.target.value as any)}
                 className="border border-gray-200 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-accent-hover"
               >
                 <option value="all">All statuses</option>
@@ -177,28 +122,31 @@ export const UserManagementPage = () => {
         </div>
 
         {/* Table */}
-        <FilterableUserTable paginated={paginated} setSelected={setSelected} />
+        <FilterableUserTable
+          paginated={users?.data?.users!}
+          setSelected={setSelected}
+        />
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {users?.data?.pagination?.pages! > 1 && (
           <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filtered.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
+            currentPage={users?.data?.pagination.page!}
+            totalPages={users?.data?.pagination.pages!}
+            totalItems={users?.data?.pagination.total!}
+            pageSize={10}
+            onPageChange={() => {}}
           />
         )}
       </div>
 
       {/* Detail modal */}
-      {selected && (
+      {/* {selected && (
         <UserDetailModal
           isOpen={!!selected}
           onClose={() => setSelected(null)}
           user={selected}
         />
-      )}
+      )} */}
     </div>
   );
 };

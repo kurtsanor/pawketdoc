@@ -1,9 +1,10 @@
 import type { UserAccount } from "../pages/user-management";
+import type { UnverifiedUser } from "../types/administration.types";
 import { UserRow } from "./user-row";
 
 interface FilterableUserTableProps {
-  paginated: UserAccount[];
-  setSelected: (user: UserAccount) => void;
+  paginated: UnverifiedUser[];
+  setSelected: (user: UnverifiedUser) => void;
 }
 
 /**
@@ -20,27 +21,27 @@ export const FilterableUserTable = ({
       <table className="min-w-full">
         <thead className="bg-off-white">
           <tr>
-            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
-              User
+            <th className="p-3 text-left font-semibold tracking-tight border-r border-neutral-100">
+              Full Name
             </th>
-            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
+            <th className="p-3 text-left font-semibold tracking-tight border-r border-neutral-100">
               Role
             </th>
-            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
+            <th className="p-3 text-left font-semibold tracking-tight border-r border-neutral-100">
               Status
             </th>
-            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
+            <th className="p-3 text-left font-semibold tracking-tight border-r border-neutral-100">
               Clinic / Office
             </th>
-            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
+            <th className="p-3 text-left font-semibold tracking-tight border-r border-neutral-100">
               Joined on
             </th>
-            <th className="px-4 py-5 text-left font-semibold text-zinc-500">
+            <th className="p-3 text-left font-semibold tracking-tight">
               Actions
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-200 bg-white">
+        <tbody className="divide-y divide-neutral-100 bg-white">
           {paginated.length === 0 ? (
             <tr>
               <td

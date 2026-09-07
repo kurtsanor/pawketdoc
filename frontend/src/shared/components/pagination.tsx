@@ -27,17 +27,17 @@ export const Pagination = ({
 
   return (
     <div className="mt-4 flex items-center justify-end gap-5">
-      <p className="text-sm text-zinc-500">
+      <p className="text-base text-zinc-500">
         Showing {startItem} to {endItem} of {totalItems} users
       </p>
       <div className="flex items-center gap-2">
         <button
           onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
           disabled={currentPage === 1}
-          className="rounded-md border border-neutral-200 px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-off-white disabled:opacity-50"
+          className="rounded-full bg-neutral-100 hover:cursor-pointer p-1.5 text-base transition-colors hover:bg-neutral-200 disabled:opacity-50"
           aria-label="Previous page"
         >
-          <IconChevronLeft size={16} />
+          <IconChevronLeft size={20} stroke={2.5} />
         </button>
         <span className="text-sm text-zinc-600">
           Page {currentPage} of {totalPages}
@@ -45,10 +45,10 @@ export const Pagination = ({
         <button
           onClick={() => onPageChange(Math.min(currentPage + 1, totalPages))}
           disabled={currentPage === totalPages}
-          className="rounded-md border border-neutral-200 px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-off-white disabled:opacity-50"
+          className="rounded-full bg-neutral-100 hover:cursor-pointer p-1.5 text-base transition-colors hover:bg-neutral-200 disabled:opacity-50"
           aria-label="Next page"
         >
-          <IconChevronRight size={16} />
+          <IconChevronRight size={20} stroke={2.5} />
         </button>
       </div>
     </div>

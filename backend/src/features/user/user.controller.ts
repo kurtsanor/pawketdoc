@@ -1,6 +1,7 @@
 import { inject, injectable } from "tsyringe";
 import { UserService } from "./user.service.js";
 import { Request, Response, NextFunction } from "express";
+import { BaseUser } from "./user.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserController {
@@ -85,6 +86,28 @@ export class UserController {
       const userId: string = req.params.id as string;
       await this.userService.reject(userId);
       res.status(200).json({ message: "User has been rejected" });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Retrieves a paginated list of users based on the provided page and limit query parameters.
+   * @returns a paginated list of users along with pagination information.
+   */
+  findPaginatedUsers = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const page: number = parseInt(req.query.page as string) || 1;
+      const limit: number = parseInt(req.query.limit as string) || 10;
+      const response = await this.userService.findPaginatedUsers(page, limit);
+      res.status(200).json({
+        message: "Paginated users fetched.",
+        data: response,
+      });
     } catch (error) {
       next(error);
     }

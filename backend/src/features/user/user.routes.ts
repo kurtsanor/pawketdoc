@@ -10,6 +10,17 @@ const router = Router();
 const userController = container.resolve(UserController);
 
 /**
+ * Retrieves a paginated list of users based on the provided page and limit query parameters.
+ * @route GET api/users?page={page}&limit={limit}
+ */
+router.get(
+  "/",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  userController.findPaginatedUsers,
+);
+
+/**
  * Verifies a user account.
  * @route POST api/users/:id/verify
  * @param id the ID of the user to verify.
