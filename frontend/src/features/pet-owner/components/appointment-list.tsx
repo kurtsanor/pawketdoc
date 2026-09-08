@@ -20,12 +20,15 @@ interface AppointmentListProps {
 export const AppointmentList = ({ appointments }: AppointmentListProps) => {
   return (
     <aside className="lg:col-span-1">
-      <div className="h-full rounded-md border border-neutral-200 bg-white p-4">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="h-full rounded-md border-neutral-200 bg-white">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex flex-col">
-            <h2 className="text-lg font-semibold">Upcoming events</h2>
+            <h2 className="text-xl font-semibold tracking-tight">
+              Upcoming events
+            </h2>
             <p className="text-sm opacity-70">See whats coming.</p>
           </div>
+
           <button
             type="button"
             aria-label="View all appointments"
@@ -36,9 +39,13 @@ export const AppointmentList = ({ appointments }: AppointmentListProps) => {
         </div>
 
         {/* Clean Outline Cards List */}
-        <div className="space-y-3">
+        <div className="">
           {appointments.map((item, idx) => (
-            <AppointmentCard appointment={item} idx={idx} />
+            <AppointmentCard
+              key={`${item.pet}-${idx}`}
+              appointment={item}
+              idx={idx}
+            />
           ))}
         </div>
       </div>

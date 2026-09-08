@@ -6,7 +6,6 @@ import { PetToolbar } from "../components/pet-toolbar";
 import { PetGrid } from "../components/pet-grid";
 import { PetList } from "../components/pet-list";
 import { usePets } from "../hooks/usePets";
-import type { Pet } from "../types/pet.types";
 import { IconChevronDown } from "@tabler/icons-react";
 
 const LOCAL_STORE_PETS_SEARCHVIEW_LAYOUT = "pawketdoc:pets.search_view.layout";
@@ -34,7 +33,6 @@ export const PetsPage = () => {
   } = usePets({
     // TODO: Advanced options needed. Maybe a small modal is needed with a button to it.
     name: activeNameSearchQuery,
-
     // nameMatching : ??? <- This should, design-wise, allow advanced name matching using regex, but there is no front-end function as of writing.
   });
 

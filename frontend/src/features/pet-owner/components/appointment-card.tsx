@@ -1,4 +1,5 @@
-import { IconCalendar, IconClockHeart } from "@tabler/icons-react";
+import { formatMonthDay, formatYear } from "@/utils/dateFormatter";
+import { IconCalendar, IconClock, IconClockHeart } from "@tabler/icons-react";
 
 interface AppointmentCardProps {
   appointment: {
@@ -19,34 +20,44 @@ interface AppointmentCardProps {
  */
 export const AppointmentCard = ({ appointment, idx }: AppointmentCardProps) => {
   return (
-    <div
-      key={`${appointment.pet}-${idx}`}
-      className={`rounded-md border bg-white p-3 hover:shadow-sm ${
-        appointment.urgent ? "border-yellow-500" : "border-neutral-200"
-      }`}
-    >
-      <div className="flex items-center justify-between">
-        <span className="font-semibold text-neutral-900">
-          {appointment.pet}
+    <div key={`${appointment.pet}-${idx}`} className="flex min-h-16 bg-white">
+      {/* Left — Date */}
+      <div className="flex w-20 shrink-0 flex-col items-end bg-neutral-100 px-3 py-3">
+        <span className="text-right font-medium leading-tight">
+          {formatMonthDay(appointment.date)}
         </span>
-        <span
-          className={`inline-flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-xs font-medium ${
-            appointment.urgent
-              ? "border-yellow-500 text-yellow-600"
-              : "border-neutral-200 text-neutral-600"
-          }`}
-        >
-          <IconClockHeart className="h-3 w-3" />
-          {appointment.due}
+
+        <span className="text-sm text-zinc-500">
+          {formatYear(appointment.date)}
         </span>
       </div>
 
-      <p className="text-sm font-medium text-neutral-800">{appointment.type}</p>
+      {/* Right — Appointment */}
+      <div className="flex flex-col justify-between gap-1 px-3 py-2 flex-1">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="truncate font-semibold text-neutral-900">
+              {appointment.pet}
+            </span>
 
-      <div className="mt-2 flex items-center gap-1.5 text-xs text-neutral-500">
-        <IconCalendar className="h-3.5 w-3.5 opacity-70" />
-        <span>
-          {appointment.date} • {appointment.time}
+            <span className="text-sm text-zinc-500">{appointment.type}</span>
+          </div>
+
+          {/* Due */}
+          <span
+            className={`mt-0.5 inline-flex items-center gap-1 text-xs font-medium ${
+              appointment.urgent ? "text-yellow-600" : "text-neutral-500"
+            }`}
+          >
+            <IconClockHeart className="h-3 w-3" />
+            {appointment.due}
+          </span>
+        </div>
+
+        {/* Time */}
+        <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-zinc-600">
+          <IconClock size={16} />
+          {appointment.time}
         </span>
       </div>
     </div>

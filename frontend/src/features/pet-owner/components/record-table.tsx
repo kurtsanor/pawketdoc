@@ -16,22 +16,22 @@ interface RecordTableProps {
  */
 export const RecordTable = ({ records }: RecordTableProps) => {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full rounded-md">
+    <div className="mt-1 overflow-hidden rounded-md border border-neutral-200">
+      <table className="min-w-full">
         <thead className="bg-off-white">
           <tr>
-            <th className="px-4 py-3.5 text-left text-sm font-semibold text-zinc-500">
+            <th className="border-r border-neutral-100 p-3 text-left font-semibold tracking-tight">
               Pet
             </th>
-            <th className="px-4 py-3.5 text-left text-sm font-semibold text-zinc-500">
+            <th className="border-r border-neutral-100 p-3 text-left font-semibold tracking-tight">
               Action / Service
             </th>
-            <th className="px-4 py-3.5 text-right text-sm font-semibold text-zinc-500">
+            <th className="border-r border-neutral-100 p-3 text-left font-semibold tracking-tight">
               Date
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-200 bg-white">
+        <tbody className="divide-y divide-neutral-100 bg-white">
           {records.length === 0 ? (
             <tr>
               <td

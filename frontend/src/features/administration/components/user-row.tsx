@@ -1,6 +1,5 @@
 import { formatDisplayDate } from "@/utils/dateFormatter";
 import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
-import type { Role, Status } from "../pages/user-management";
 import type { UnverifiedUser } from "../types/administration.types";
 
 interface UserRowProps {

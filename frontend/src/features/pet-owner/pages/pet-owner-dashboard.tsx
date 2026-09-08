@@ -105,11 +105,11 @@ export const PetOwnerDashboardPage = () => {
             {/* Metric Cards */}
             <MetricGrid stats={stats} />
 
-            {/* Recent Health Records (Table styling matched to UserManagementPage) */}
+            {/* Recent Health Records */}
             <section className="overflow-hidden rounded-md bg-white">
-              <div className="flex items-center justify-between p-4 pl-0 pt-0">
+              <div className="flex items-center justify-between mb-2">
                 <div>
-                  <h2 className="text-lg font-semibold">
+                  <h2 className="text-xl font-semibold tracking-tight">
                     Recent Health Records
                   </h2>
                   <p className="text-sm opacity-70">
