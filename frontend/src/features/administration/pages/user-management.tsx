@@ -14,6 +14,7 @@ import { useState } from "react";
 import { FilterableUserTable } from "../components/filterable-user-table";
 import { useUsers } from "../hooks/useUsers";
 import type { UnverifiedUser } from "../types/administration.types";
+import { useSearchParams } from "react-router-dom";
 
 export type Role = "vet" | "lgu" | "admin" | "owner";
 export type Status = "active" | "suspended" | "pending";
@@ -36,34 +37,16 @@ export interface UserAccount {
  * @returns The rendered UserManagementPage component.
  */
 export const UserManagementPage = () => {
-  const { data: users, isLoading, isError } = useUsers({ page: 1, limit: 2 });
+  const [searchParams, setSearchParams] = useSearchParams({
+    page: "1",
+    limit: "3",
+  });
+  const page = Number(searchParams.get("page")) || 1;
+  const limit = Number(searchParams.get("limit")) || 3;
 
-  // const [search, setSearch] = useState("");
-  // const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
-  // const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
+  const { data: users, isLoading, isError } = useUsers({ page, limit });
+
   const [selected, setSelected] = useState<UnverifiedUser | null>(null);
-  // const [currentPage, setCurrentPage] = useState(1);
-  // const pageSize = 4;
-
-  // const filtered = MOCK_USERS.filter((user) => {
-  //   const matchesSearch =
-  //     user.name.toLowerCase().includes(search.toLowerCase()) ||
-  //     user.email.toLowerCase().includes(search.toLowerCase()) ||
-  //     (user.organization ?? "").toLowerCase().includes(search.toLowerCase()) ||
-  //     (user.lguOffice ?? "").toLowerCase().includes(search.toLowerCase());
-
-  //   const matchesRole = roleFilter === "all" || user.role === roleFilter;
-  //   const matchesStatus =
-  //     statusFilter === "all" || user.status === statusFilter;
-
-  //   return matchesSearch && matchesRole && matchesStatus;
-  // });
-
-  // const totalPages = Math.ceil(filtered.length / pageSize);
-  // const paginated = filtered.slice(
-  //   (currentPage - 1) * pageSize,
-  //   currentPage * pageSize,
-  // );
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -133,8 +116,14 @@ export const UserManagementPage = () => {
             currentPage={users?.data?.pagination.page!}
             totalPages={users?.data?.pagination.pages!}
             totalItems={users?.data?.pagination.total!}
-            pageSize={10}
-            onPageChange={() => {}}
+            pageSize={limit}
+            onPageChange={(page) => {
+              setSearchParams((prev) => ({
+                ...prev,
+                page: page.toString(),
+                limit: limit.toString(),
+              }));
+            }}
           />
         )}
       </div>
