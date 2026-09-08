@@ -44,3 +44,12 @@ export type PetSearchResultsDto = {
 
   results: [PetSearchResultEntryDto];
 };
+
+export type PaginatedPets = {
+  pets: PetSearchResultEntryDto[];
+  pagination: {
+    total: number;
+    page: number;
+    pages: number;
+  };
+};

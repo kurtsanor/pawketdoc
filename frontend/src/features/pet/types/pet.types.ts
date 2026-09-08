@@ -22,3 +22,12 @@ export type UpdatePetDto = {
 //   Pet,
 //   "_id" | "createdAt" | "updatedAt" | "photoUrl" | "userId"
 // > & {};
+
+export type PaginatedPets = {
+  pets: Pet[];
+  pagination: {
+    total: number;
+    page: number;
+    pages: number;
+  };
+};

@@ -6,6 +6,7 @@ import {
   NewPetDto,
   UpdatePetDto,
   SearchPetDto,
+  PaginatedPets,
 } from "./pet.types.js";
 import { UploadService } from "../../lib/upload.service.js";
 
@@ -101,7 +102,7 @@ export class PetService {
   }
 
   async remove(petId: string) {
-    // TODO: Invalidate delete requests by users who do not 
+    // TODO: Invalidate delete requests by users who do not
     // own this pet.
     const removedDocument = await PetModel.findByIdAndDelete(petId);
 
@@ -115,30 +116,43 @@ export class PetService {
 
   async search(
     parameters: SearchPetDto,
-    entryCount: number = 20,
-    pageNumber: number = 1,
+    limit: number = 3,
+    page: number = 1,
     verbosity: "names" | "profile" | "full" = "full",
-  ): Promise<PetSearchResultEntryDto[]> {
+  ): Promise<PaginatedPets> {
     var fieldSelection;
 
     switch (verbosity) {
       case "full":
-        return await PetModel.find(parameters)
-          .skip(entryCount * (pageNumber - 1))
-          .limit(entryCount)
-          .lean();
-
+        fieldSelection = ""; // Select all fields
+        break;
       case "names":
         fieldSelection = "userId name";
+        break;
       case "profile":
         fieldSelection = "userId name gender photoUrl";
+        break;
     }
 
-    return await PetModel.find(parameters)
-      .select(fieldSelection)
-      .skip(entryCount * (pageNumber - 1))
-      .limit(entryCount)
-      .lean();
+    const [pets, totalItems] = await Promise.all([
+      PetModel.find(parameters)
+        .select(fieldSelection)
+        .skip(limit * (page - 1))
+        .limit(limit)
+        .lean(),
+      PetModel.countDocuments(parameters),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / limit);
+
+    return {
+      pets,
+      pagination: {
+        total: totalItems,
+        page: page,
+        pages: totalPages,
+      },
+    };
   }
 
   /**

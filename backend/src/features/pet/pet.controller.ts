@@ -111,32 +111,43 @@ export class PetController {
 
   search = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parameters: Record<string, unknown> = { ...req.query };
+      const { page, limit, ...parameters } = req.query as Record<
+        string,
+        unknown
+      >;
 
-      if (parameters.name && typeof(parameters.name) == "string") {
-        if (parameters.nameMatching == null || parameters.nameMatching === "true") {
+      if (parameters.name && typeof parameters.name == "string") {
+        if (
+          parameters.nameMatching == null ||
+          parameters.nameMatching === "true"
+        ) {
           parameters.name = {
-            $regex : parameters.name,
-            $options : "i"
-          }
+            $regex: parameters.name,
+            $options: "i",
+          };
 
           delete parameters.nameMatching;
         }
       } else {
-        delete parameters.name
-        delete parameters.nameMatching
+        delete parameters.name;
+        delete parameters.nameMatching;
       }
 
       // Discriminate by role, exclude search results whose userId fields
-      // do not match requestee. 
+      // do not match requestee.
       if (req.user?.role === "OWNER") {
-        parameters.userId = req.user.userId
+        parameters.userId = req.user.userId;
       }
 
-      const response = await this.petService.search(parameters as any);
-      res
-        .status(200)
-        .json({ message: "Pets fetched successfully", data: response });
+      const response = await this.petService.search(
+        parameters,
+        Number(limit) || undefined,
+        Number(page) || undefined,
+      );
+      res.status(200).json({
+        message: "Paginated pets fetched successfully",
+        data: response,
+      });
     } catch (error) {
       next(error);
     }
