@@ -11,7 +11,7 @@ export const PetSidebar = () => {
   ));
 
   return (
-    <div className="w-48 shrink-0 border-r border-zinc-200">
+    <div className="w-48 shrink-0 border-r border-zinc-200 sticky top-[108px] max-h-[calc(100vh-108px)] overflow-y-auto">
       <nav className="p-3">
         <ul className="flex flex-col">{navigationItems}</ul>
       </nav>

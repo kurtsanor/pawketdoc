@@ -282,7 +282,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="relative flex h-30 w-30 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-zinc-50 transition-all duration-200 hover:ring-1 hover:ring-zinc-100 hover:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent/10"
+                className="relative flex h-28 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-zinc-50 transition-all duration-200 hover:ring-1 hover:ring-zinc-100 hover:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent/10"
               >
                 {photo ? (
                   <>
