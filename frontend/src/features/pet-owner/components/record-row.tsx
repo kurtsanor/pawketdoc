@@ -23,7 +23,7 @@ export const RecordRow = ({ record }: RecordRowProps) => {
     >
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+          <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-neutral-200">
             <img
               src={"/src/assets/cat.jpg"}
               alt={record.pet}

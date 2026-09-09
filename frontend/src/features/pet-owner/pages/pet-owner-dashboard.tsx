@@ -56,6 +56,14 @@ const upcomingAppointments = [
     due: "In 14 days",
     urgent: false,
   },
+  {
+    pet: "Max",
+    type: "Routine Deworming",
+    date: "Aug 27, 2026",
+    time: "11:15 AM",
+    due: "In 14 days",
+    urgent: false,
+  },
 ];
 
 const records = [
