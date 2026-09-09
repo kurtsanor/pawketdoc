@@ -4,10 +4,7 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { useCreateAppointment } from "../../hooks/useCreateAppointment";
 import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import type {
-  AppointmentRequest,
-  CreateAppointmentDto,
-} from "../../types/appointment.types";
+import type { AppointmentRequest } from "../../types/appointment.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { appointmentSchema } from "../../schemas/appointment.schema";
 import { Button } from "@/shared/components/button";
@@ -100,6 +97,7 @@ export const AppointmentModal = ({
       petId: petId!,
     };
     await createAppointment(payload);
+    onClose();
   };
 
   if (!isOpen) return null;

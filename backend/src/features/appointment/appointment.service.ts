@@ -1,10 +1,11 @@
-import { injectable } from "tsyringe";
+import { inject, injectable } from "tsyringe";
 import { AppointmentModel } from "./appointment.model.js";
 import { Appointment, CreateAppointmentDto } from "./appointment.types.js";
+import { PetService } from "../pet/pet.service.js";
 
 @injectable()
 export class AppointmentService {
-  constructor() {}
+  constructor(@inject(PetService) private petService: PetService) {}
 
   /**
    * Creates a new appointment in the database based on the provided payload.
@@ -27,9 +28,25 @@ export class AppointmentService {
   /**
    * Retrieves all appointments associated with a specific pet ID from the database.
    * @param petId the unique identifier of the pet for which to retrieve appointments.
+   * @param requesterId the unique identifier of the user making the request.
    * @returns the list of appointments associated with the specified pet ID.
    */
-  async findAllByPetId(petId: string): Promise<Appointment[]> {
+  async findAllByPetId(
+    petId: string,
+    requesterId: string,
+  ): Promise<Appointment[]> {
+    const pet = await this.petService.findById(petId);
+
+    if (!pet) {
+      throw new Error("Pet not found");
+    }
+
+    if (pet.userId.toString() !== requesterId) {
+      throw new Error(
+        "Forbidden: You do not have permission to access this pet's appointments",
+      );
+    }
+
     return await AppointmentModel.find({ petId });
   }
 }

@@ -2,6 +2,7 @@ import type z from "zod";
 import type { appointmentSchema } from "../schemas/appointment.schema";
 
 export type Appointment = {
+  _id: string;
   petId: string;
   title: string;
   dateTime: string; // ISO 8601 format

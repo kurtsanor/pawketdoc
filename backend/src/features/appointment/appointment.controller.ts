@@ -32,7 +32,11 @@ export class AppointmentController {
   findAllByPetId = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { petId } = req.params as { petId: string };
-      const appointments = await this.appointmentService.findAllByPetId(petId);
+      const userId = req.user?.userId as string;
+      const appointments = await this.appointmentService.findAllByPetId(
+        petId,
+        userId,
+      );
       res.status(200).json({
         message: "Appointments retrieved successfully",
         data: appointments,
