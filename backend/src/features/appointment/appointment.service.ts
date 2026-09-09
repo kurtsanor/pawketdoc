@@ -2,6 +2,7 @@ import { inject, injectable } from "tsyringe";
 import { AppointmentModel } from "./appointment.model.js";
 import { Appointment, CreateAppointmentDto } from "./appointment.types.js";
 import { PetService } from "../pet/pet.service.js";
+import { Types } from "mongoose";
 
 @injectable()
 export class AppointmentService {
@@ -48,5 +49,35 @@ export class AppointmentService {
     }
 
     return await AppointmentModel.find({ petId });
+  }
+
+  /**
+   * Retrieves all incoming appointments for a specific user ID from the database.
+   * @param userId the unique identifier of the user for whom to retrieve incoming appointments.
+   * @returns the list of incoming appointments associated with the specified user ID.
+   */
+  async findIncomingByUserId(userId: string) {
+    return await AppointmentModel.aggregate([
+      {
+        $lookup: {
+          from: "pets",
+          localField: "petId",
+          foreignField: "_id",
+          as: "pet",
+        },
+      },
+      {
+        $unwind: "$pet",
+      },
+      {
+        $match: {
+          "pet.userId": new Types.ObjectId(userId),
+          dateTime: { $gte: new Date() },
+        },
+      },
+      {
+        $sort: { dateTime: -1 },
+      },
+    ]);
   }
 }

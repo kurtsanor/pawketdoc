@@ -354,4 +354,92 @@ export class RecordService {
     );
     await record.deleteOne();
   }
+
+  /**
+   * Finds the most recent records for a given owner.
+   * @param ownerId the ID of the owner
+   * @param limit the maximum number of records to return
+   * @returns a promise that resolves to the list of recent records
+   */
+  async findRecentsByOwnerId(ownerId: string, limit = 3) {
+    return await RecordModel.aggregate([
+      // Find pets belonging to this owner
+      {
+        $lookup: {
+          from: "pets", // Select from the "pets" collection
+          localField: "petId", // Use the "petId" field in the Record Model
+          foreignField: "_id", // Match it with the "_id" field in the Pet Model
+          as: "pet", // Store the result in a field called "pet"
+        },
+      },
+      // Turn pet array into an object
+      {
+        $unwind: "$pet",
+      },
+      // Only records whose pet belongs to this owner
+      {
+        $match: {
+          "pet.userId": new Types.ObjectId(ownerId),
+        },
+      },
+      // Most recent first
+      {
+        $sort: { recordDate: -1 },
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $project: {
+          _id: 1, // 1 = include, 0 = exclude
+          title: 1,
+          type: 1,
+          recordDate: 1,
+          pet: {
+            _id: 1,
+            name: 1,
+            photoUrl: 1,
+          },
+        },
+      },
+    ]);
+  }
+
+  /**
+   * Retrieves the count of records for a specific user, filtered by record type and a next due date that is greater than the specified date.
+   * @param userId the ID of the user for whom to count records
+   * @param type the type of records to count (e.g., "VACCINATION", "CHECKUP", etc.)
+   * @param nextDueDate the date to compare against the next due date of the records; only records with a next due date greater than this value will be counted
+   * @returns the count of records matching the specified criteria
+   */
+  async countByTypeAndNextDueDateGreaterThan(
+    userId: string,
+    type: string,
+    nextDueDate: Date,
+  ): Promise<number> {
+    const result = await RecordModel.aggregate([
+      {
+        $lookup: {
+          from: "pets",
+          localField: "petId",
+          foreignField: "_id",
+          as: "pet",
+        },
+      },
+      {
+        $unwind: "$pet",
+      },
+      {
+        $match: {
+          "pet.userId": new Types.ObjectId(userId),
+          type: type,
+          nextDueDate: { $gt: nextDueDate },
+        },
+      },
+      {
+        $count: "dueSoonCount",
+      },
+    ]);
+    return result[0]?.dueSoonCount ?? 0;
+  }
 }

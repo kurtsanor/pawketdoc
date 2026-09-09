@@ -2,7 +2,6 @@ import { inject, injectable } from "tsyringe";
 import { PetModel } from "./pet.model.js";
 import {
   Pet,
-  PetSearchResultEntryDto,
   NewPetDto,
   UpdatePetDto,
   SearchPetDto,
@@ -181,5 +180,14 @@ export class PetService {
    */
   async findByIdOwnedBy(petId: string, userId: string): Promise<Pet | null> {
     return await PetModel.findOne({ _id: petId, userId }).lean();
+  }
+
+  /**
+   * Counts the number of pets associated with a specific user ID.
+   * @param userId the ID of the user whose pets are to be counted
+   * @returns the count of pets associated with the user
+   */
+  async countByOwnerId(userId: string) {
+    return await PetModel.countDocuments({ userId });
   }
 }
