@@ -17,3 +17,5 @@ router.get("/pets/:petId", authenticate, appointmentController.findAllByPetId);
  * @route POST api/appointments
  */
 router.post("/", authenticate, appointmentController.create);
+
+export default router;

@@ -75,7 +75,7 @@ const parseLocalDate = (dateStr: string) => {
 const getFormDefaults = (date: Date): AppointmentFormState => ({
   title: "",
   date: toISODate(date),
-  time: "09:00 AM",
+  time: "09:00",
   clinic: "",
   notes: "",
 });
@@ -252,16 +252,15 @@ export const PetAppointmentsPage = () => {
         />
       </div>
 
-      <AppointmentModal
-        isOpen={isFormOpen}
-        formState={formState}
-        onClose={() => setIsFormOpen(false)}
-        onFormStateChange={setFormState}
-        onSubmit={handleSubmit}
-        formatDate={formatDate}
-        toISODate={toISODate}
-        parseTimeValue={parseTimeValue}
-      />
+      {isFormOpen && (
+        <AppointmentModal
+          isOpen={isFormOpen}
+          formState={formState}
+          onClose={() => setIsFormOpen(false)}
+          toISODate={toISODate}
+          parseTimeValue={parseTimeValue}
+        />
+      )}
     </div>
   );
 };

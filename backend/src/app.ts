@@ -5,6 +5,7 @@ import documentRoutes from "./features/document/document.routes.js";
 import recordRoutes from "./features/record/record.routes.js";
 import userRoutes from "./features/user/user.routes.js";
 import petRoutes from "./features/pet/pet.routes.js";
+import appointmentRoutes from "./features/appointment/appointment.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import multer from "multer";
@@ -33,6 +34,7 @@ app.use("/api/documents", documentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/records", recordRoutes);
 app.use("/api/pets", petRoutes);
+app.use("/api/appointments", appointmentRoutes);
 
 // Global error handler
 app.use(

@@ -1,6 +1,16 @@
 import { useState } from "react";
 import DatePicker from "react-datepicker";
-import { IconArrowLeft, IconChevronDown } from "@tabler/icons-react";
+import { IconArrowLeft } from "@tabler/icons-react";
+import { useCreateAppointment } from "../../hooks/useCreateAppointment";
+import { useParams } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import type {
+  AppointmentRequest,
+  CreateAppointmentDto,
+} from "../../types/appointment.types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { appointmentSchema } from "../../schemas/appointment.schema";
+import { Button } from "@/shared/components/button";
 
 interface AppointmentFormState {
   title: string;
@@ -14,9 +24,6 @@ interface AppointmentModalProps {
   isOpen: boolean;
   formState: AppointmentFormState;
   onClose: () => void;
-  onFormStateChange: (state: AppointmentFormState) => void;
-  onSubmit: (event: React.FormEvent) => void;
-  formatDate: (dateStr: string) => string;
   toISODate: (date: Date) => string;
   parseTimeValue: (time: string) => Date;
 }
@@ -25,24 +32,44 @@ export const AppointmentModal = ({
   isOpen,
   formState,
   onClose,
-  onFormStateChange,
-  onSubmit,
-  formatDate,
   toISODate,
   parseTimeValue,
 }: AppointmentModalProps) => {
+  const { petId } = useParams<{ petId: string }>();
+  const { mutateAsync: createAppointment, isPending } = useCreateAppointment();
+
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
 
-  if (!isOpen) return null;
+  const {
+    register,
+    setValue,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<AppointmentRequest>({
+    resolver: zodResolver(appointmentSchema),
+    defaultValues: {
+      title: formState.title || undefined,
+      date: formState.date || undefined,
+      time: formState.time || undefined,
+      clinic: formState.clinic || undefined,
+      notes: formState.notes || undefined,
+    },
+  });
+
+  const watchedDate = watch("date");
+  const watchedTime = watch("time");
 
   const handleDateChange = (date: Date | null) => {
     if (!date) return;
 
-    onFormStateChange({
-      ...formState,
-      date: toISODate(date),
-    });
+    // onFormStateChange({
+    //   ...formState,
+    //   date: toISODate(date),
+    // });
+
+    setValue("date", toISODate(date));
 
     setIsDatePickerOpen(false);
   };
@@ -50,19 +77,32 @@ export const AppointmentModal = ({
   const handleTimeChange = (date: Date | null) => {
     if (!date) return;
 
-    const formatted = date.toLocaleTimeString("en-US", {
+    const formatted = date.toLocaleTimeString("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
-      hour12: true,
+      hour12: false,
     });
 
-    onFormStateChange({
-      ...formState,
-      time: formatted,
-    });
+    // onFormStateChange({
+    //   ...formState,
+    //   time: formatted,
+    // });
+
+    setValue("time", formatted);
 
     setIsTimePickerOpen(false);
   };
+
+  const executeSubmit = async (data: AppointmentRequest) => {
+    console.log(errors);
+    const payload = {
+      ...data,
+      petId: petId!,
+    };
+    await createAppointment(payload);
+  };
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/50 p-4">
@@ -92,7 +132,7 @@ export const AppointmentModal = ({
         </div>
 
         {/* Modal Body / Form */}
-        <form onSubmit={onSubmit} className="flex flex-col">
+        <form onSubmit={handleSubmit(executeSubmit)} className="flex flex-col">
           {/* Reminder Title */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
@@ -101,16 +141,17 @@ export const AppointmentModal = ({
 
             <input
               type="text"
-              value={formState.title}
-              onChange={(event) =>
-                onFormStateChange({
-                  ...formState,
-                  title: event.target.value,
-                })
-              }
+              {...register("title")}
+              disabled={isPending}
               placeholder="e.g. Vaccination checkup"
               className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             />
+
+            {errors.title && (
+              <p className="text-red-error text-sm mt-1">
+                {errors.title.message}
+              </p>
+            )}
           </div>
 
           {/* Date + Time */}
@@ -122,9 +163,8 @@ export const AppointmentModal = ({
               </label>
 
               <DatePicker
-                selected={
-                  formState.date ? new Date(`${formState.date}T12:00:00`) : null
-                }
+                disabled={isPending}
+                selected={watchedDate ? new Date(watchedDate) : null}
                 onChange={handleDateChange}
                 open={isDatePickerOpen}
                 onInputClick={() => setIsDatePickerOpen(true)}
@@ -134,6 +174,12 @@ export const AppointmentModal = ({
                 className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
                 popperPlacement="bottom-start"
               />
+
+              {errors.date && (
+                <p className="text-red-error text-sm mt-1">
+                  {errors.date.message}
+                </p>
+              )}
             </div>
 
             {/* Time */}
@@ -143,9 +189,8 @@ export const AppointmentModal = ({
               </label>
 
               <DatePicker
-                selected={
-                  formState.time ? parseTimeValue(formState.time) : null
-                }
+                disabled={isPending}
+                selected={watchedTime ? parseTimeValue(watchedTime) : null}
                 onChange={handleTimeChange}
                 open={isTimePickerOpen}
                 onInputClick={() => setIsTimePickerOpen(true)}
@@ -159,6 +204,12 @@ export const AppointmentModal = ({
                 className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
                 popperPlacement="bottom-start"
               />
+
+              {errors.time && (
+                <p className="text-red-error text-sm mt-1">
+                  {errors.time.message}
+                </p>
+              )}
             </div>
           </div>
 
@@ -170,16 +221,17 @@ export const AppointmentModal = ({
 
             <input
               type="text"
-              value={formState.clinic}
-              onChange={(event) =>
-                onFormStateChange({
-                  ...formState,
-                  clinic: event.target.value,
-                })
-              }
+              disabled={isPending}
+              {...register("clinic")}
               placeholder="e.g. Pawfect Care Veterinary Clinic"
               className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             />
+
+            {errors.clinic && (
+              <p className="text-red-error text-sm mt-1">
+                {errors.clinic.message}
+              </p>
+            )}
           </div>
 
           {/* Notes */}
@@ -187,17 +239,18 @@ export const AppointmentModal = ({
             <label className="mb-1 block text-sm font-semibold">Notes</label>
 
             <textarea
-              value={formState.notes}
-              onChange={(event) =>
-                onFormStateChange({
-                  ...formState,
-                  notes: event.target.value,
-                })
-              }
+              disabled={isPending}
+              {...register("notes")}
               placeholder="e.g. Send reminder email 3 days before the appointment"
               rows={3}
               className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             />
+
+            {errors.notes && (
+              <p className="text-red-error text-sm mt-1">
+                {errors.notes.message}
+              </p>
+            )}
           </div>
 
           {/* Actions */}
@@ -210,12 +263,9 @@ export const AppointmentModal = ({
               Cancel
             </button>
 
-            <button
-              type="submit"
-              className="rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-hover"
-            >
+            <Button type="submit" isLoading={isPending}>
               Save Reminder
-            </button>
+            </Button>
           </div>
         </form>
       </div>
