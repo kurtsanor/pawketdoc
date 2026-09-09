@@ -85,3 +85,10 @@ export type AttachmentResponse = {
   mimeType: string;
   url: string;
 };
+
+export type GetRecordsParams = {
+  petId: string;
+  page?: number;
+  limit?: number;
+  type?: RecordType;
+};

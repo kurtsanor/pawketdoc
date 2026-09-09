@@ -4,6 +4,7 @@ import { RecordHeader } from "../components/record-header";
 import { TimelineItem } from "../components/timeline-item";
 import { useRecords } from "../hooks/useRecords";
 import { useParams } from "react-router-dom";
+import { IconChevronDown } from "@tabler/icons-react";
 
 /**
  * Renders the pet records page with a timeline of health records.
@@ -11,8 +12,17 @@ import { useParams } from "react-router-dom";
  */
 export const PetRecordsPage = () => {
   const { petId } = useParams() as { petId: string };
-  const { data: records, isLoading, isError } = useRecords(petId);
+  const {
+    data: records,
+    isLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useRecords({ petId, limit: 3 });
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const recordsList =
+    records?.pages.flatMap((page) => page.data?.records ?? []) ?? [];
 
   if (isLoading) {
     return (
@@ -32,15 +42,29 @@ export const PetRecordsPage = () => {
       <RecordHeader setIsModalOpen={setIsModalOpen} />
 
       {/* Timeline */}
-      {records?.data?.records.length === 0 ? (
+      {recordsList.length === 0 ? (
         <div className="border border-neutral-200 rounded-md p-10 text-center text-zinc-400 text-sm">
           No health records found.
         </div>
       ) : (
         <div className="flex flex-col">
-          {records?.data?.records.map((record, index) => {
+          {recordsList.map((record, index) => {
             return <TimelineItem key={record._id} record={record} />;
           })}
+        </div>
+      )}
+      {hasNextPage && (
+        <div className="flex items-center">
+          <div className="border-t h-px border-neutral-200 flex-1" />
+          <button
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+            className="rounded-full items-center inline-flex gap-2 py-1.5 hover:cursor-pointer text-accent px-4 hover:bg-neutral-200 font-semibold mx-2 tracking-tight"
+          >
+            Show more
+            <IconChevronDown size={16} />
+          </button>
+          <div className="border-t h-px border-neutral-200 flex-1" />
         </div>
       )}
     </div>

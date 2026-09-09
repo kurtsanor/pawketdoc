@@ -1,15 +1,18 @@
 import axiosInstance from "@/lib/axios";
 import type { ApiResponse } from "@/shared/types/api-response";
-import type { PaginatedRecords, Record } from "../types/record.types";
+import type { GetRecordsParams, PaginatedRecords } from "../types/record.types";
 
 /**
  * Retrieves all records associated with a specific pet by its ID.
- * @param petId The ID of the pet for which to retrieve records.
+ * @param payload An object containing the pet ID and optional query parameters for pagination and filtering.
  * @returns A promise that resolves to the response data containing the records for the specified pet.
  */
 export const getRecordsByPetId = async (
-  petId: string,
+  payload: GetRecordsParams,
 ): Promise<ApiResponse<PaginatedRecords>> => {
-  const response = await axiosInstance.get(`/api/records/pets/${petId}`);
+  const response = await axiosInstance.get(
+    `/api/records/pets/${payload.petId}`,
+    { params: payload },
+  );
   return response.data;
 };
