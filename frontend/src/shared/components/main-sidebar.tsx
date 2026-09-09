@@ -1,13 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { navLinks } from "../constants/navigation";
 import { NavButton } from "./nav-button";
-import {
-  IconUserCircle,
-  IconChevronRight,
-  IconChevronsLeft,
-  IconChevronsRight,
-} from "@tabler/icons-react";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { IconChevronsLeft, IconChevronsRight } from "@tabler/icons-react";
 import { useState } from "react";
 
 /**
@@ -16,12 +10,7 @@ import { useState } from "react";
  */
 export const MainSidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const { data: user, isLoading } = useAuth();
   const pathnames = useLocation().pathname.split("/").filter(Boolean);
-
-  if (isLoading) {
-    return <div>Loading User...</div>;
-  }
 
   const navigationItems = navLinks.map((link) => {
     const isActive = pathnames.includes(link.normalizedPath);
@@ -43,12 +32,17 @@ export const MainSidebar = () => {
 
   return (
     <aside
-      className={`flex flex-col p-3 transition-all duration-300 ${isCollapsed ? "w-16" : "w-56"}`}
+      className={`flex max-h-[calc(100vh-56px)] sticky top-[56px] flex-col p-3 transition-all duration-300 ${isCollapsed ? "w-16" : "w-56"}`}
     >
-      <div className={`mt-2 ${isCollapsed ? "" : "-ml-2"} flex flex-col gap-1`}>
-        <div
-          className={`${isCollapsed ? "justify-center" : "justify-end"} flex`}
-        >
+      <div
+        className={`mt-0.5 ${isCollapsed ? "items-center" : "-ml-2"} flex flex-col gap-1`}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className={`text-neutral-500 tracking-tight ${isCollapsed ? "hidden" : "block ml-4"}`}
+          >
+            Explore
+          </span>
           <button
             onClick={() => setIsCollapsed((prev) => !prev)}
             className="p-1 rounded md:hover:bg-neutral-100 transition-colors hover:cursor-pointer"
@@ -60,33 +54,10 @@ export const MainSidebar = () => {
             )}
           </button>
         </div>
-        <img
-          src={isCollapsed ? "/purelogo.png" : "/pawlogo.png"}
-          alt="Logo"
-          className={isCollapsed ? "h-10 w-10" : "h-10 w-45"}
-        />
       </div>
-      <nav className="mt-5 flex-1">
+      <nav className="mt-1 flex-1">
         <ul className="flex flex-col gap-1">{navigationItems}</ul>
       </nav>
-
-      {/* User Profile Section */}
-      <div className="mt-4 rounded-md mb-1 flex justify-between items-center hover:bg-neutral-100 cursor-pointer">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-            <IconUserCircle size={30} />
-          </div>
-          <div className={`min-w-0 flex-1 ${isCollapsed ? "hidden" : "block"}`}>
-            <p className="truncate font-semibold text-neutral-900">
-              {user?.data.firstName} {user?.data.lastName}
-            </p>
-            <p className="truncate text-sm text-neutral-500 lowercase first-letter:uppercase">
-              {user?.data.role}
-            </p>
-          </div>
-        </div>
-        <IconChevronRight className="ml-2 h-4 w-4 text-neutral-400" />
-      </div>
     </aside>
   );
 };

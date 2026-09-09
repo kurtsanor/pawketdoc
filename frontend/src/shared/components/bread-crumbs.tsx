@@ -34,7 +34,7 @@ export const Breadcrumbs = ({
               aria-label="Home"
               className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-gray-300"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white shadow-sm">
+              <span className="flex h-6.5 w-6.5 items-center justify-center rounded-full bg-accent text-white shadow-sm">
                 <IconHomeFilled className="h-5 w-5 fill-white" />
               </span>
             </Link>
