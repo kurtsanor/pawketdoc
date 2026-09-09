@@ -12,7 +12,7 @@ export const useCreateRecord = () => {
     mutationFn: createRecord,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["records", data.data!.petId],
+        queryKey: ["records"],
       });
       toast("Record created successfully!");
     },
