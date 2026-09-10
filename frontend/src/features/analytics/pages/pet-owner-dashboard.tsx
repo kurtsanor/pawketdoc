@@ -3,25 +3,7 @@ import { IconPaw, IconClockHeart, IconArrowRight } from "@tabler/icons-react";
 import { MetricGrid } from "../components/metric-grid";
 import { AppointmentList } from "../components/appointment-list";
 import { RecordTable } from "../components/record-table";
-
-const stats = [
-  {
-    title: "Total Pets",
-    value: "4",
-    trend: "+2.90%",
-    trendColor: "text-emerald-500",
-    icon: IconPaw,
-    iconColor: "text-accent",
-  },
-  {
-    title: "Vaccinations Due Soon",
-    value: "2",
-    trend: "+1.20%",
-    trendColor: "text-emerald-500",
-    icon: IconClockHeart,
-    iconColor: "text-accent",
-  },
-];
+import { useAnalytics } from "../hooks/useAnalytics";
 
 const upcomingAppointments = [
   {
@@ -95,6 +77,31 @@ const records = [
  * @returns The rendered component.
  */
 export const PetOwnerDashboardPage = () => {
+  const { data, isLoading, isError } = useAnalytics();
+
+  const stats = [
+    {
+      title: "Total Pets",
+      value: data?.data?.totalPets.toString() || "0",
+    },
+    {
+      title: "Vaccinations Due Soon",
+      value: data?.data?.dueSoonCount.toString() || "0",
+    },
+  ];
+
+  if (isLoading) {
+    return <div className="flex w-full justify-center">Loading...</div>;
+  }
+
+  if (isError) {
+    return (
+      <div className="flex w-full justify-center">
+        Error occurred while fetching analytics data.
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-6xl m-6">
@@ -133,12 +140,14 @@ export const PetOwnerDashboardPage = () => {
                 </button>
               </div>
 
-              <RecordTable records={records} />
+              <RecordTable records={data?.data?.recentRecords || []} />
             </section>
           </div>
 
           {/* RIGHT COLUMN: Upcoming Appointments List Card */}
-          <AppointmentList appointments={upcomingAppointments} />
+          <AppointmentList
+            appointments={data?.data?.upcomingAppointments || []}
+          />
         </div>
       </div>
     </div>

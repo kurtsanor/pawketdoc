@@ -3,7 +3,7 @@ import { LoginPage, RegisterPage } from "./features/auth";
 import { AuthLayout } from "./features/auth/layouts/auth-layout";
 import MainLayout from "./shared/layouts/main-layout";
 import { PetsPage } from "./features/pet";
-import { PetOwnerDashboardPage } from "./features/pet-owner";
+import { PetOwnerDashboardPage } from "./features/analytics";
 import { UserProfilePage } from "./shared/pages/user-profile";
 import PetLayout from "./features/pet/layouts/pet-layout";
 import { PetOverviewPage } from "./features/pet";

@@ -4,10 +4,6 @@ interface MetricGridProps {
   stats: {
     title: string;
     value: string | number;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-    iconColor: string;
-    trend?: string;
-    trendColor?: string;
   }[];
 }
 
@@ -19,7 +15,7 @@ export const MetricGrid = ({ stats }: MetricGridProps) => {
   return (
     <section className="grid gap-4 sm:grid-cols-2">
       {stats.map((stat) => (
-        <MetricCard stat={stat} />
+        <MetricCard key={stat.title} stat={stat} />
       ))}
     </section>
   );

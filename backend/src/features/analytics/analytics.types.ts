@@ -5,5 +5,7 @@ export type PetOwnerAnalytics = {
   totalPets: number;
   dueSoonCount: number;
   recentRecords: BaseRecord[];
-  upcomingAppointments: Appointment[];
+  upcomingAppointments: (Pick<Appointment, "title" | "dateTime" | "_id"> & {
+    pet: { _id: string; name: string; photoUrl: string };
+  })[];
 };

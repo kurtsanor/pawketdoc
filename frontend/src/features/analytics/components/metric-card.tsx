@@ -2,9 +2,6 @@ interface MetricCardProps {
   stat: {
     title: string;
     value: string | number;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-    iconColor: string;
-    description?: string;
   };
 }
 
@@ -14,8 +11,6 @@ interface MetricCardProps {
  * @returns The rendered MetricCard component.
  */
 export const MetricCard = ({ stat }: MetricCardProps) => {
-  const Icon = stat.icon;
-
   return (
     <div
       key={stat.title}

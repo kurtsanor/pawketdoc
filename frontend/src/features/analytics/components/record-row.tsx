@@ -1,12 +1,14 @@
+import type { Pet } from "@/features/pet/types/pet.types";
+import { formatDate } from "@/utils/dateFormatter";
 import { IconCalendar } from "@tabler/icons-react";
 
 interface RecordRowProps {
   record: {
-    pet: string;
-    petImage?: string;
-    action: string;
-    date: string;
+    _id: string;
+    title: string;
     type: string;
+    recordDate: string;
+    pet: Pick<Pet, "_id" | "name" | "photoUrl">;
   };
 }
 
@@ -17,30 +19,27 @@ interface RecordRowProps {
  */
 export const RecordRow = ({ record }: RecordRowProps) => {
   return (
-    <tr
-      key={`${record.pet}-${record.action}`}
-      className="cursor-pointer transition-colors hover:bg-off-white"
-    >
+    <tr className="cursor-pointer transition-colors hover:bg-off-white">
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-neutral-200">
             <img
-              src={"/src/assets/cat.jpg"}
-              alt={record.pet}
+              src={record.pet.photoUrl}
+              alt={record.pet.name}
               className="h-full w-full object-fill"
             />
           </div>
 
-          <span className="font-semibold text-zinc-900">{record.pet}</span>
+          <span className="font-semibold text-zinc-900">{record.pet.name}</span>
         </div>
       </td>
 
-      <td className="px-4 py-3 text-sm text-zinc-600">{record.action}</td>
+      <td className="px-4 py-3 text-sm text-zinc-600">{record.title}</td>
 
       <td className="px-4 py-3 text-right">
         <span className="inline-flex items-center gap-1 text-sm text-zinc-500">
           <IconCalendar className="h-3.5 w-3.5" />
-          {record.date}
+          {formatDate(record.recordDate)}
         </span>
       </td>
     </tr>

@@ -1,11 +1,13 @@
+import type { Pet } from "@/features/pet/types/pet.types";
 import { RecordRow } from "./record-row";
 
 interface RecordTableProps {
   records: {
-    pet: string;
-    action: string;
-    date: string;
+    _id: string;
+    title: string;
     type: string;
+    recordDate: string;
+    pet: Pick<Pet, "_id" | "name" | "photoUrl">;
   }[];
 }
 
@@ -24,7 +26,7 @@ export const RecordTable = ({ records }: RecordTableProps) => {
               Pet
             </th>
             <th className="border-r border-neutral-100 p-3 text-left font-semibold tracking-tight">
-              Action / Service
+              Subject
             </th>
             <th className="border-r border-neutral-100 p-3 text-left font-semibold tracking-tight">
               Date
@@ -43,10 +45,7 @@ export const RecordTable = ({ records }: RecordTableProps) => {
             </tr>
           ) : (
             records.map((record) => (
-              <RecordRow
-                key={`${record.pet}-${record.action}`}
-                record={record}
-              />
+              <RecordRow key={record._id} record={record} />
             ))
           )}
         </tbody>

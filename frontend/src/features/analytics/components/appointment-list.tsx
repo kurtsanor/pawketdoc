@@ -1,15 +1,12 @@
 import { IconArrowRight } from "@tabler/icons-react";
 import { AppointmentCard } from "./appointment-card";
+import type { Appointment } from "@/features/appointment/types/appointment.types";
+import type { Pet } from "@/features/pet/types/pet.types";
 
 interface AppointmentListProps {
-  appointments: {
-    pet: string;
-    type: string;
-    date: string;
-    time: string;
-    urgent: boolean;
-    due: string;
-  }[];
+  appointments: (Pick<Appointment, "_id" | "title" | "dateTime"> & {
+    pet: Pick<Pet, "_id" | "name" | "photoUrl">;
+  })[];
 }
 
 /**
@@ -40,12 +37,8 @@ export const AppointmentList = ({ appointments }: AppointmentListProps) => {
 
         {/* Clean Outline Cards List */}
         <div className="">
-          {appointments.map((item, idx) => (
-            <AppointmentCard
-              key={`${item.pet}-${idx}`}
-              appointment={item}
-              idx={idx}
-            />
+          {appointments.map((item) => (
+            <AppointmentCard key={item._id} appointment={item} />
           ))}
         </div>
       </div>

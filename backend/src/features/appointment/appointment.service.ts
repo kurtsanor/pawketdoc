@@ -56,7 +56,13 @@ export class AppointmentService {
    * @param userId the unique identifier of the user for whom to retrieve incoming appointments.
    * @returns the list of incoming appointments associated with the specified user ID.
    */
-  async findIncomingByUserId(userId: string) {
+  async findIncomingByUserId(
+    userId: string,
+  ): Promise<
+    (Pick<Appointment, "_id" | "title" | "dateTime"> & {
+      pet: { _id: string; name: string; photoUrl: string };
+    })[]
+  > {
     return await AppointmentModel.aggregate([
       {
         $lookup: {
@@ -77,6 +83,18 @@ export class AppointmentService {
       },
       {
         $sort: { dateTime: -1 },
+      },
+      {
+        $project: {
+          _id: 1,
+          title: 1,
+          dateTime: 1,
+          pet: {
+            _id: 1,
+            name: 1,
+            photoUrl: 1,
+          },
+        },
       },
     ]);
   }
