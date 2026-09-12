@@ -29,7 +29,6 @@ export const validateRequest =
       });
     }
 
-    // Express 5 query is a getter. Controllers parse query schemas for defaults/transforms.
     if (target === "body") req.body = result.data;
     next();
   };
