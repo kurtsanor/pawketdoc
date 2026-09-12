@@ -14,6 +14,7 @@ import type {
   UpdateRecordDto,
 } from "./record.types.js";
 import { createRecordSchema } from "./record.schema.js";
+import { hasVetAccess } from "../sharing/sharing.policy.js";
 
 type RequestUser = { userId: string; role: Roles };
 
@@ -47,6 +48,12 @@ export class RecordService {
     if (!pet) throw httpError(404, "Pet not found");
 
     if (user.role === "OWNER" && pet.userId.toString() !== user.userId) {
+      throw httpError(403, "You do not have access to this pet");
+    }
+    if (
+      user.role === "VETERINARIAN" &&
+      !(await hasVetAccess(petId, user.userId))
+    ) {
       throw httpError(403, "You do not have access to this pet");
     }
   }

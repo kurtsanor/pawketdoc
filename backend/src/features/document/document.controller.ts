@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from "express";
+﻿import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { DocumentService } from "./document.service.js";
 
@@ -8,6 +8,10 @@ export class DocumentController {
     @inject(DocumentService) private documentService: DocumentService,
   ) {}
 
+  /**
+   * Uploads a document for a pet.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
   upload = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const document = await this.documentService.upload(
@@ -23,6 +27,10 @@ export class DocumentController {
     }
   };
 
+  /**
+   * Retrieves documents for a pet.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
   findByPet = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const documents = await this.documentService.findByPet(
@@ -35,6 +43,10 @@ export class DocumentController {
     }
   };
 
+  /**
+   * Generates a temporary download URL for a document.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
   download = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const download = await this.documentService.getDownloadUrl(
@@ -50,6 +62,10 @@ export class DocumentController {
     }
   };
 
+  /**
+   * Removes a document and its stored file.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
   remove = async (req: Request, res: Response, next: NextFunction) => {
     try {
       await this.documentService.remove(

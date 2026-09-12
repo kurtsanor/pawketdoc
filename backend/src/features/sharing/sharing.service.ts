@@ -1,8 +1,202 @@
-import { injectable } from "tsyringe";
+﻿import { inject, injectable } from "tsyringe";
+import { createHash, randomBytes } from "node:crypto";
+import { SharingModel } from "./sharing.model.js";
+import { assertId, assertOwner, httpError } from "./sharing.policy.js";
+import { VetModel } from "../user/user.model.js";
+import { VetAccessModel } from "../veterinarian/vetAccess.model.js";
+import { PetModel } from "../pet/pet.model.js";
+import { RecordModel } from "../record/record.model.js";
+import { PetDocumentModel } from "../document/document.model.js";
+import {
+  UploadService,
+  type CloudinaryResourceType,
+} from "../../lib/upload.service.js";
+import type {
+  PetSharingDto,
+  VetAccessDto,
+  SearchVerifiedVetsDto,
+  SharingLink,
+  SharedFileSource,
+  SharedFile,
+} from "./sharing.types.js";
 
-@injectable() // Marks the class as a singleton to be managed by the engine
+const LINK_LIFETIME_MS = 15 * 60 * 1000;
+
+/**
+ * Hashes a sharing token for storage and lookup without storing the original token.
+ * @param token the sharing token to hash
+ * @returns the SHA-256 hash of the token
+ */
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+@injectable()
 export class SharingService {
-  constructor() {}
+  constructor(@inject(UploadService) private uploadService: UploadService) {}
 
-  async create() {}
+  /**
+   * Creates a sharing link for a pet after verifying that the requester is its owner.
+   * The link expires after 15 minutes, and only the token hash is stored in the database.
+   * @param payload the sharing details, including petId and requesterId
+   * @returns the sharing token and its expiration date
+   */
+  async createLink({ petId, requesterId }: PetSharingDto): Promise<SharingLink> {
+    await assertOwner(petId, requesterId);
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + LINK_LIFETIME_MS);
+    await SharingModel.create({
+      tokenHash: hashToken(token),
+      petId,
+      ownerId: requesterId,
+      expiresAt,
+    });
+    return { token, expiresAt };
+  }
+
+  /**
+   * Retrieves a pet's full records and documents using a sharing token.
+   * Checks expiration on every request, independently of MongoDB TTL cleanup,
+   * and limits attachment download URLs to the remaining lifetime of the link.
+   * @param token the sharing token used to access the pet's records
+   * @returns the pet, records, documents, and sharing expiration date
+   */
+  async findByToken(token: string) {
+    const share = await SharingModel.findOne({
+      tokenHash: hashToken(token),
+      expiresAt: { $gt: new Date() },
+    });
+    if (!share) throw httpError(410, "This sharing link is invalid or expired");
+    const pet = await PetModel.findOne({
+      _id: share.petId,
+      userId: share.ownerId,
+    })
+      .select("-userId")
+      .lean();
+    if (!pet) throw httpError(410, "This sharing link is no longer available");
+    const [records, documents] = await Promise.all([
+      RecordModel.find({ petId: share.petId })
+        .sort({ recordDate: -1 })
+        .populate("userId", "firstName lastName role")
+        .lean(),
+      PetDocumentModel.find({ petId: share.petId }).lean(),
+    ]);
+    const remaining = Math.floor(
+      (share.expiresAt.getTime() - Date.now()) / 1000,
+    );
+    if (remaining <= 0) throw httpError(410, "This sharing link has expired");
+    const toFile = (item: SharedFileSource) =>
+      this.createSharedFile(item, remaining);
+    return {
+      pet,
+      records: records.map((record) => ({
+        ...record,
+        attachments: record.attachments.map(toFile),
+      })),
+      documents: documents.map(toFile),
+      expiresAt: share.expiresAt,
+    };
+  }
+
+  /**
+   * Creates a temporary download URL for a shared attachment or document.
+   * @param item the stored file details used to generate the download URL
+   * @param expiresInSeconds the remaining lifetime of the sharing link in seconds
+   * @returns the file name and temporary download URL
+   */
+  private createSharedFile(
+    item: SharedFileSource,
+    expiresInSeconds: number,
+  ): SharedFile {
+    return {
+      fileName: item.fileName,
+      url: this.uploadService.createPrivateDownloadUrl(
+        item.publicId,
+        item.format,
+        item.resourceType as CloudinaryResourceType,
+        expiresInSeconds,
+      ),
+    };
+  }
+
+  /**
+   * Searches enabled, verified veterinarians by name, clinic, or location.
+   * Treats search terms as literal text and returns up to 30 matching veterinarians.
+   * @param query the search criteria, including the search text q
+   * @returns the matching veterinarians with their public directory details
+   */
+  async searchVerifiedVets({ q }: SearchVerifiedVetsDto) {
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const words = escaped.split(/\s+/).filter(Boolean);
+    return VetModel.find({
+      enabled: true,
+      isVerified: true,
+      ...(words.length
+        ? {
+            $and: words.map((word) => ({
+              $or: ["firstName", "lastName", "clinicName", "location"].map(
+                (field) => ({ [field]: { $regex: word, $options: "i" } }),
+              ),
+            })),
+          }
+        : {}),
+    })
+      .select("firstName lastName clinicName location isVerified")
+      .sort({ lastName: 1, _id: 1 })
+      .limit(30)
+      .lean();
+  }
+
+  /**
+   * Retrieves all active access grants for a pet after verifying its owner.
+   * Populates the veterinarian details for each grant.
+   * @param payload the access lookup details, including petId and requesterId
+   * @returns the active access grants with veterinarian details
+   */
+  async findAllWithAccess({ petId, requesterId }: PetSharingDto) {
+    await assertOwner(petId, requesterId);
+    return VetAccessModel.find({ petId, status: "active" })
+      .populate("vetId", "firstName lastName clinicName isVerified")
+      .lean();
+  }
+
+  /**
+   * Grants an enabled, verified veterinarian access to a pet after verifying its owner.
+   * Creates a new access grant or restores a previously revoked grant.
+   * @param payload the access grant details, including petId, vetId, and requesterId
+   * @returns the active access grant
+   */
+  async grant({ petId, vetId, requesterId }: VetAccessDto) {
+    await assertOwner(petId, requesterId);
+    assertId(vetId);
+    const vet = await VetModel.exists({
+      _id: vetId,
+      isVerified: true,
+      enabled: true,
+    });
+    if (!vet) {
+      throw httpError(400, "Select an enabled, verified veterinarian");
+    }
+    return VetAccessModel.findOneAndUpdate(
+      { petId, vetId },
+      {
+        $set: { grantedBy: requesterId, status: "active", grantedAt: new Date() },
+        $unset: { revokedAt: 1 },
+      },
+      { upsert: true, new: true, runValidators: true },
+    );
+  }
+
+  /**
+   * Revokes a veterinarian's access to a pet after verifying its owner.
+   * Sets the access status to revoked and records the revocation time.
+   * @param payload the revocation details, including petId, vetId, and requesterId
+   * @returns a promise that resolves when the access revocation is complete
+   */
+  async revoke({ petId, vetId, requesterId }: VetAccessDto): Promise<void> {
+    await assertOwner(petId, requesterId);
+    assertId(vetId);
+    await VetAccessModel.updateOne(
+      { petId, vetId },
+      { $set: { status: "revoked", revokedAt: new Date() } },
+    );
+  }
 }

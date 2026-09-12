@@ -3,27 +3,34 @@ import { z } from "zod";
 import type { ZodSchema } from "zod";
 
 /**
- * Validates the request body against a provided Zod schema.
- * If validation fails, it responds with a 400 status and the validation errors.
- * If validation succeeds, it attaches the validated data to req.body and calls next().
+ * Validates the selected request data against a provided Zod schema.
+ * If validation succeeds for the body, it attaches the parsed data to req.body.
  * @param schema the Zod schema to validate against
+ * @param target the request data to validate, defaulting to the body
+ * @param status the HTTP status to return when validation fails
  */
 export const validateRequest =
-  (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
+  (
+    schema: ZodSchema,
+    target: "body" | "params" | "query" = "body",
+    status = 400,
+  ) =>
+  (req: Request, res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req[target]);
 
     if (!result.success) {
       // Formats the errors in a tree structure for better readability
       const treeErrors = z.treeifyError(result.error);
 
-      return res.status(400).json({
+      return res.status(status).json({
         success: false,
         message: "Validation failed",
         errors: treeErrors,
       });
     }
 
-    req.body = result.data;
+    // Express 5 query is a getter. Controllers parse query schemas for defaults/transforms.
+    if (target === "body") req.body = result.data;
     next();
   };
 

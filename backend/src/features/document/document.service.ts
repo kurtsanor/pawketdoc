@@ -7,6 +7,7 @@ import {
   UploadService,
 } from "../../lib/upload.service.js";
 import { PetDocumentModel } from "./document.model.js";
+import { hasVetAccess } from "../sharing/sharing.policy.js";
 
 type RequestUser = { userId: string; role: Roles };
 
@@ -17,6 +18,11 @@ const httpError = (status: number, message: string) =>
 export class DocumentService {
   constructor(@inject(UploadService) private uploadService: UploadService) {}
 
+  /**
+   * Checks if the user has access to the pet with the given petId.
+   * @param petId the ID of the pet to check access for
+   * @param user the user making the request, including their userId and role
+   */
   private async assertPetAccess(petId: string, user: RequestUser) {
     if (!Types.ObjectId.isValid(petId)) throw httpError(400, "Invalid pet ID");
 
@@ -26,14 +32,32 @@ export class DocumentService {
     if (user.role === "OWNER" && pet.userId.toString() !== user.userId) {
       throw httpError(403, "You do not have access to this pet");
     }
+    if (
+      user.role === "VETERINARIAN" &&
+      !(await hasVetAccess(petId, user.userId))
+    ) {
+      throw httpError(403, "You do not have access to this pet");
+    }
   }
 
+  /**
+   * Ensures that the provided documentId is a valid MongoDB ObjectId.
+   * @param documentId the ID of the document to validate
+   */
   private assertDocumentId(documentId: string) {
     if (!Types.ObjectId.isValid(documentId)) {
       throw httpError(400, "Invalid document ID");
     }
   }
 
+  /**
+   * Uploads a document for a pet after checking the user's access.
+   * Removes the uploaded file if saving the document fails.
+   * @param petId the ID of the pet associated with the document
+   * @param file the file to upload
+   * @param user the user making the request, including their userId and role
+   * @returns the newly created document
+   */
   async upload(
     petId: string,
     file: Express.Multer.File | undefined,
@@ -48,9 +72,7 @@ export class DocumentService {
     );
     const resourceType = result.resource_type as CloudinaryResourceType;
     if (
-      !("image video raw".split(" ") as CloudinaryResourceType[]).includes(
-        resourceType,
-      )
+      !(["image", "video", "raw"] as const).includes(resourceType)
     ) {
       throw new Error("Cloudinary returned an unsupported resource type");
     }
@@ -74,6 +96,12 @@ export class DocumentService {
     }
   }
 
+  /**
+   * Retrieves documents for a pet, sorted by creation date.
+   * @param petId the ID of the pet for which to retrieve documents
+   * @param user the user making the request, including their userId and role
+   * @returns the pet's documents with uploader details
+   */
   async findByPet(petId: string, user: RequestUser) {
     await this.assertPetAccess(petId, user);
     return PetDocumentModel.find({ petId })
@@ -82,6 +110,12 @@ export class DocumentService {
       .lean();
   }
 
+  /**
+   * Gets a temporary download URL for a document after checking the user's access.
+   * @param documentId the ID of the document to download
+   * @param user the user making the request, including their userId and role
+   * @returns the file details, download URL, and URL lifetime in seconds
+   */
   async getDownloadUrl(documentId: string, user: RequestUser) {
     this.assertDocumentId(documentId);
     const document = await PetDocumentModel.findById(documentId);
@@ -100,6 +134,11 @@ export class DocumentService {
     };
   }
 
+  /**
+   * Removes a document and its stored file after verifying the uploader.
+   * @param documentId the ID of the document to remove
+   * @param user the user making the request, including their userId and role
+   */
   async remove(documentId: string, user: RequestUser) {
     this.assertDocumentId(documentId);
     const document = await PetDocumentModel.findById(documentId);
