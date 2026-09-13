@@ -201,6 +201,18 @@ export class RecordService {
   }
 
   /**
+   * Finds a record by its ID for sharing purposes, without checking if the user has access to the pet.
+   * @param recordId the ID of the record to find
+   * @returns the record if found, otherwise throws an error
+   */
+  async findByIdForSharing(recordId: string) {
+    const record = await RecordModel.findById(recordId);
+    if (!record) throw httpError(404, "Record not found");
+
+    return record.populate("userId", "firstName lastName role");
+  }
+
+  /**
    * Updates a record with the given recordId using the provided payload.
    * @param recordId the ID of the record to update
    * @param payload the data to update the record with, including any fields specific to the record type

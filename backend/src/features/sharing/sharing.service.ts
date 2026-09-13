@@ -5,8 +5,6 @@ import { assertId, assertOwner, httpError } from "./sharing.policy.js";
 import { VetModel } from "../user/user.model.js";
 import { VetAccessModel } from "../veterinarian/vetAccess.model.js";
 import { PetModel } from "../pet/pet.model.js";
-import { RecordModel } from "../record/record.model.js";
-import { PetDocumentModel } from "../document/document.model.js";
 import {
   UploadService,
   type CloudinaryResourceType,
@@ -81,26 +79,8 @@ export class SharingService {
       .select("-userId")
       .lean();
     if (!pet) throw httpError(410, "This sharing link is no longer available");
-    // const [records, documents] = await Promise.all([
-    //   RecordModel.find({ petId: share.petId })
-    //     .sort({ recordDate: -1 })
-    //     .populate("userId", "firstName lastName role")
-    //     .lean(),
-    //   PetDocumentModel.find({ petId: share.petId }).lean(),
-    // ]);
-    // const remaining = Math.floor(
-    //   (share.expiresAt.getTime() - Date.now()) / 1000,
-    // );
-    // if (remaining <= 0) throw httpError(410, "This sharing link has expired");
-    // const toFile = (item: SharedFileSource) =>
-    //   this.createSharedFile(item, remaining);
     return {
       pet,
-      // records: records.map((record) => ({
-      //   ...record,
-      //   attachments: record.attachments.map(toFile),
-      // })),
-      // documents: documents.map(toFile),
       expiresAt: share.expiresAt,
     };
   }
@@ -131,6 +111,38 @@ export class SharingService {
       paginatedRecords: response,
       expiresAt: share.expiresAt,
     };
+  }
+
+  /**
+   * Finds a specific record by its ID and sharing token, ensuring the link is valid and not expired.
+   * @param recordId the ID of the record to retrieve
+   * @param token the sharing token used to access the pet's records
+   * @returns the record details if found, otherwise throws an error if the link is invalid or expired
+   */
+  async findRecordByIdAndToken(recordId: string, token: string) {
+    const share = await ShareModel.findOne({
+      tokenHash: hashToken(token),
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!share) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
+    const record = await this.recordService.findByIdForSharing(recordId);
+
+    if (!record) {
+      throw httpError(404, "Record not found");
+    }
+
+    if (record.petId.toString() !== share.petId.toString()) {
+      throw httpError(
+        403,
+        "Access denied. This record does not belong to the shared pet",
+      );
+    }
+
+    return record;
   }
 
   /**

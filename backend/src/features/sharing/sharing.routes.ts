@@ -42,6 +42,11 @@ router.get(
   sharingController.findRecordsByToken,
 );
 
+router.get(
+  "/:token/records/:recordId",
+  sharingController.findRecordByIdAndToken,
+);
+
 router.post(
   "/pets/:petId",
   authenticate,

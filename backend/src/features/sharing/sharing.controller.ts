@@ -62,6 +62,24 @@ export class SharingController {
     }
   };
 
+  findRecordByIdAndToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const data = await this.sharingService.findRecordByIdAndToken(
+        req.params.recordId as string,
+        req.params.token as string,
+      );
+      res
+        .status(200)
+        .json({ message: "Shared pet record fetched successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   /**
    * Searches the directory of enabled, verified veterinarians.
    * @returns a success response if successful, otherwise forwards the error to middleware
