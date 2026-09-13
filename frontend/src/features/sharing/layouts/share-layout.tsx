@@ -91,7 +91,7 @@ export const ShareLayout = () => {
             </div>
           </div>
           <div className="overflow-hidden rounded-md bg-white">
-            <div className="no-scrollbar flex border-b border-neutral-200 gap-6 ">
+            <div className="no-scrollbar flex border-neutral-200 gap-6 ">
               {tabs.map((tab) => (
                 <NavLink
                   key={tab.key}

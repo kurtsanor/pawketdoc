@@ -16,35 +16,8 @@ import { Link, useParams } from "react-router-dom";
 import type { Record } from "@/features/record/types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import { useSharedRecord } from "../hooks/useSharedRecord";
-
-// const record: Record = {
-//   _id: "shared-record-1",
-//   petId: "shared-mikado",
-//   type: "Medical Examination",
-//   title: "Upper respiratory infection",
-//   notes:
-//     "Mikado should rest and stay hydrated while recovering. Return for a follow-up examination if symptoms persist or worsen.",
-//   recordDate: new Date("2025-03-10"),
-//   findings:
-//     "Mild nasal discharge and occasional sneezing. Temperature and breathing rate are within normal limits.",
-//   diagnosis: "Mild upper respiratory infection",
-//   userId: {
-//     _id: "shared-vet-1",
-//     firstName: "Maria",
-//     lastName: "Santos",
-//     role: "veterinarian",
-//     isVerified: true,
-//   },
-//   attachments: [
-//     {
-//       _id: "shared-attachment-1",
-//       fileName: "examination-summary.pdf",
-//       mimeType: "application/pdf",
-//       resourceType: "document",
-//       format: "pdf",
-//     },
-//   ],
-// };
+import { getSharedAttachment } from "../api/get-shared-attachment";
+import toast from "react-hot-toast";
 
 type RecordDetailItem = {
   label: string;
@@ -342,19 +315,34 @@ export const ShareRecordDetailPage = () => {
                   <p className="text-zinc-500">No attachments available.</p>
                 )}
                 {record?.data?.attachments?.map((attachment) => (
-                  <div key={attachment._id} className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-zinc-700">
-                      <IconFileText size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-accent">
-                        {attachment.fileName}
-                      </p>
-                      <p className="flex items-center gap-1 text-sm text-zinc-400">
-                        <IconCalendar size={14} /> Shared document
-                      </p>
-                    </div>
-                  </div>
+                  <button
+                    key={attachment._id}
+                    type="button"
+                    onClick={async () => {
+                      const newTab = window.open("", "_blank");
+                      try {
+                        const response = await getSharedAttachment(
+                          token!,
+                          record.data?._id!,
+                          attachment._id,
+                        );
+
+                        if (newTab) {
+                          newTab.location.href = response.data?.url!;
+                        }
+                      } catch (error: any) {
+                        newTab?.close();
+                        console.error(
+                          "Error fetching attachment:",
+                          error.response,
+                        );
+                        toast("Failed to fetch attachment.");
+                      }
+                    }}
+                    className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
+                  >
+                    {attachment.fileName}
+                  </button>
                 ))}
               </div>
             </div>

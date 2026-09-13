@@ -359,6 +359,11 @@ export class RecordService {
     };
   }
 
+  async getAttachmentDownloadUrlForSharing(
+    recordId: string,
+    attachmentId: string,
+  ) {}
+
   /**
    * Removes an attachment from a record.
    * @param recordId the ID of the record from which to remove the attachment

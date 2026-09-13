@@ -81,6 +81,30 @@ export class SharingController {
   };
 
   /**
+   * Generates a temporary download URL for a record attachment using a sharing token.
+   * @returns a success message and the generated URL metadata if successful, otherwise forwards the error to middleware
+   */
+  findRecordAttachmentByIdAndToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const data = await this.sharingService.findRecordAttachmentByIdAndToken(
+        req.params.recordId as string,
+        req.params.attachmentId as string,
+        req.params.token as string,
+      );
+      res.status(200).json({
+        message: "Shared pet record attachment fetched successfully",
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Searches the directory of enabled, verified veterinarians.
    * @returns a success response if successful, otherwise forwards the error to middleware
    */

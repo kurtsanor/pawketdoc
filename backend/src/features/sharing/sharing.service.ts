@@ -146,6 +146,53 @@ export class SharingService {
   }
 
   /**
+   * Gets a temporary download URL for a specific attachment of a shared record using the record ID, attachment ID, and sharing token.
+   * @param recordId the ID of the record containing the attachment
+   * @param attachmentId the ID of the attachment to retrieve
+   * @param token the sharing token used to access the pet's records
+   * @returns the file name, MIME type, and temporary download URL for the attachment if found, otherwise throws an error if the link is invalid or expired
+   */
+  async findRecordAttachmentByIdAndToken(
+    recordId: string,
+    attachmentId: string,
+    token: string,
+  ) {
+    const share = await ShareModel.findOne({
+      tokenHash: hashToken(token),
+      expiresAt: { $gt: new Date() },
+    });
+
+    const record = await this.recordService.findByIdForSharing(recordId);
+
+    if (record.petId.toString() !== share?.petId.toString()) {
+      throw httpError(
+        403,
+        "Access denied. This record does not belong to the shared pet",
+      );
+    }
+
+    const attachment = record.attachments.find(
+      (att) => att._id?.toString() === attachmentId,
+    );
+
+    if (!attachment) {
+      throw httpError(404, "Attachment not found");
+    }
+
+    const resourceType = attachment.resourceType as CloudinaryResourceType;
+    return {
+      fileName: attachment.fileName,
+      mimeType: attachment.mimeType,
+      url: this.uploadService.createPrivateDownloadUrl(
+        attachment.publicId,
+        attachment.format,
+        resourceType,
+      ),
+      expiresIn: 300,
+    };
+  }
+
+  /**
    * Creates a temporary download URL for a shared attachment or document.
    * @param item the stored file details used to generate the download URL
    * @param expiresInSeconds the remaining lifetime of the sharing link in seconds
