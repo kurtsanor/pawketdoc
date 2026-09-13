@@ -63,7 +63,7 @@ export class SharingService {
    * @param token the sharing token used to access the pet's records
    * @returns the pet, records, documents, and sharing expiration date
    */
-  async findByToken(token: string) {
+  async findPetByToken(token: string) {
     const share = await ShareModel.findOne({
       tokenHash: hashToken(token),
       expiresAt: { $gt: new Date() },
@@ -76,26 +76,26 @@ export class SharingService {
       .select("-userId")
       .lean();
     if (!pet) throw httpError(410, "This sharing link is no longer available");
-    const [records, documents] = await Promise.all([
-      RecordModel.find({ petId: share.petId })
-        .sort({ recordDate: -1 })
-        .populate("userId", "firstName lastName role")
-        .lean(),
-      PetDocumentModel.find({ petId: share.petId }).lean(),
-    ]);
-    const remaining = Math.floor(
-      (share.expiresAt.getTime() - Date.now()) / 1000,
-    );
-    if (remaining <= 0) throw httpError(410, "This sharing link has expired");
-    const toFile = (item: SharedFileSource) =>
-      this.createSharedFile(item, remaining);
+    // const [records, documents] = await Promise.all([
+    //   RecordModel.find({ petId: share.petId })
+    //     .sort({ recordDate: -1 })
+    //     .populate("userId", "firstName lastName role")
+    //     .lean(),
+    //   PetDocumentModel.find({ petId: share.petId }).lean(),
+    // ]);
+    // const remaining = Math.floor(
+    //   (share.expiresAt.getTime() - Date.now()) / 1000,
+    // );
+    // if (remaining <= 0) throw httpError(410, "This sharing link has expired");
+    // const toFile = (item: SharedFileSource) =>
+    //   this.createSharedFile(item, remaining);
     return {
       pet,
-      records: records.map((record) => ({
-        ...record,
-        attachments: record.attachments.map(toFile),
-      })),
-      documents: documents.map(toFile),
+      // records: records.map((record) => ({
+      //   ...record,
+      //   attachments: record.attachments.map(toFile),
+      // })),
+      // documents: documents.map(toFile),
       expiresAt: share.expiresAt,
     };
   }

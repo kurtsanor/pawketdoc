@@ -4,27 +4,14 @@ import {
   IconPaw,
   IconStethoscope,
 } from "@tabler/icons-react";
-import type { Pet } from "@/features/pet/types/pet.types";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useRouteLoaderData } from "react-router-dom";
+import type { ApiResponse } from "@/shared/types/api-response";
+import type { SharedPet } from "../types/sharing.types";
 
 type Tab = "overview" | "records";
 
 export const ShareLayout = () => {
-  const pet: Pet = {
-    _id: "shared-mikado",
-    name: "Mikado",
-    species: "Cat",
-    breed: "British Shorthair",
-    birthdate: new Date("2022-05-10"),
-    gender: "Male",
-    photoUrl: "/src/assets/cat.jpg",
-    biography:
-      "Mikado is a friendly and curious cat who loves to play and explore.",
-    isNeutered: true,
-    userId: "shared-owner",
-    createdAt: "2025-03-08T00:00:00.000Z",
-    updatedAt: "2025-03-10T00:00:00.000Z",
-  };
+  const pet = useRouteLoaderData("shared-pet") as ApiResponse<SharedPet>;
 
   const tabs: {
     key: Tab;
@@ -75,23 +62,23 @@ export const ShareLayout = () => {
           <div className="flex flex-col gap-8 rounded-md">
             <div className="flex flex-col gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-                {pet.photoUrl ? (
+                {pet.data?.pet.photoUrl ? (
                   <img
-                    src={pet.photoUrl}
-                    alt={pet.name}
+                    src={pet.data?.pet.photoUrl}
+                    alt={pet.data?.pet.name}
                     className="h-16 w-25 shrink-0 rounded-md border border-neutral-200 object-cover sm:h-16 sm:w-25"
                   />
                 ) : (
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 text-lg font-bold text-zinc-600 sm:h-20 sm:w-20 sm:text-xl">
-                    {pet.name[0]}
+                    {pet.data?.pet.name[0]}
                   </div>
                 )}
                 <div className="flex flex-col justify-center">
                   <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                    {pet.name}
+                    {pet.data?.pet.name}
                   </h1>
                   <p className="mt-0.5 text-xs text-zinc-500 sm:mt-0 sm:text-lg">
-                    {pet.breed}
+                    {pet.data?.pet.breed}
                   </p>
                 </div>
               </div>

@@ -17,7 +17,9 @@ export class SharingController {
         petId: req.params.petId as string,
         requesterId: req.user!.userId,
       });
-      res.status(201).json({ message: "Sharing link created successfully", data });
+      res
+        .status(201)
+        .json({ message: "Sharing link created successfully", data });
     } catch (error) {
       next(error);
     }
@@ -27,12 +29,14 @@ export class SharingController {
    * Retrieves shared pet records using a temporary token.
    * @returns a success response if successful, otherwise forwards the error to middleware
    */
-  findByToken = async (req: Request, res: Response, next: NextFunction) => {
+  findPetByToken = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await this.sharingService.findByToken(
+      const data = await this.sharingService.findPetByToken(
         req.params.token as string,
       );
-      res.status(200).json({ message: "Shared records fetched successfully", data });
+      res
+        .status(200)
+        .json({ message: "Shared pet fetched successfully", data });
     } catch (error) {
       next(error);
     }
@@ -42,7 +46,11 @@ export class SharingController {
    * Searches the directory of enabled, verified veterinarians.
    * @returns a success response if successful, otherwise forwards the error to middleware
    */
-  searchVerifiedVets = async (req: Request, res: Response, next: NextFunction) => {
+  searchVerifiedVets = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
     try {
       const query = searchVerifiedVetsSchema.parse(req.query);
       const data = await this.sharingService.searchVerifiedVets(query);
@@ -59,13 +67,19 @@ export class SharingController {
    * Retrieves the active veterinarian access grants for a pet.
    * @returns a success response if successful, otherwise forwards the error to middleware
    */
-  findAllWithAccess = async (req: Request, res: Response, next: NextFunction) => {
+  findAllWithAccess = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
     try {
       const data = await this.sharingService.findAllWithAccess({
         petId: req.params.petId as string,
         requesterId: req.user!.userId,
       });
-      res.status(200).json({ message: "Access list fetched successfully", data });
+      res
+        .status(200)
+        .json({ message: "Access list fetched successfully", data });
     } catch (error) {
       next(error);
     }

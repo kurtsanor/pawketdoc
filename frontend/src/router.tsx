@@ -10,7 +10,6 @@ import { PetOverviewPage } from "./features/pet";
 import { PetRecordsPage } from "./features/record";
 import { PetDocumentsPage } from "./features/document";
 import { PetAppointmentsPage } from "./features/appointment";
-import { SharedPetRecordPage } from "./shared/pages/shared-pet-record";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
 
 import {
@@ -33,6 +32,7 @@ import { ShareLayout } from "./features/sharing/layouts/share-layout";
 import { SharePetOverviewPage } from "./features/sharing/pages/share-pet-overview";
 import { SharedPetRecordsPage } from "./features/sharing/pages/share-pet-records";
 import { ShareRecordDetailPage } from "./features/sharing/pages/share-record-detail";
+import { getSharedPet } from "./features/sharing/api/get-shared-pet";
 
 /**
  * Creates a router for the application using React Router.
@@ -213,8 +213,15 @@ const router = createBrowserRouter([
   },
 
   {
-    path: "/share/:shareId",
+    path: "/share/:token",
     element: <ShareLayout />,
+    id: "shared-pet",
+    loader: async ({ params }) => {
+      return queryClient.fetchQuery({
+        queryKey: ["sharedPet", params.token],
+        queryFn: () => getSharedPet(params.token!),
+      });
+    },
     children: [
       {
         index: true,

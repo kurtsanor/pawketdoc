@@ -32,7 +32,7 @@ router.get(
 router.get(
   "/:token",
   validateRequest(sharingTokenParamsSchema, "params", 410),
-  sharingController.findByToken,
+  sharingController.findPetByToken,
 );
 
 router.post(
