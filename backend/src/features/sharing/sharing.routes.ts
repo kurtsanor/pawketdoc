@@ -10,6 +10,7 @@ import {
   sharingTokenParamsSchema,
   searchVerifiedVetsSchema,
 } from "./sharing.schema.js";
+import { validateRecordQuery } from "../record/record.routes.js";
 
 const router = Router();
 const sharingController = container.resolve(SharingController);
@@ -33,6 +34,12 @@ router.get(
   "/:token",
   validateRequest(sharingTokenParamsSchema, "params", 410),
   sharingController.findPetByToken,
+);
+
+router.get(
+  "/:token/records",
+  validateRecordQuery,
+  sharingController.findRecordsByToken,
 );
 
 router.post(

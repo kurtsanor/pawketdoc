@@ -127,6 +127,53 @@ export class RecordService {
   }
 
   /**
+   * Finds records for a specific pet without checking if the user has access to the pet.
+   * (For sharing purposes)
+   * @param petId the ID of the pet for which to find records
+   * @param filters the filters to apply when searching for records, including type, createdBy, fromDate, toDate, search, page, limit, and sortOrder
+   * @returns the records matching the filters, along with pagination information
+   */
+  async findByPetWithoutOwnershipCheck(petId: string, filters: RecordFilters) {
+    const query: QueryFilter<BaseRecord> = { petId };
+    if (filters.type) query.type = filters.type;
+    if (filters.createdBy) query.userId = filters.createdBy;
+    if (filters.fromDate || filters.toDate) {
+      query.recordDate = {
+        ...(filters.fromDate ? { $gte: filters.fromDate } : {}),
+        ...(filters.toDate ? { $lte: filters.toDate } : {}),
+      };
+    }
+    if (filters.search) {
+      const search = filters.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { notes: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const skip = (filters.page - 1) * filters.limit;
+    const [records, total] = await Promise.all([
+      RecordModel.find(query)
+        .sort({ recordDate: filters.sortOrder === "asc" ? 1 : -1 })
+        .skip(skip)
+        .limit(filters.limit)
+        .populate("userId", "firstName lastName role isVerified")
+        .lean(),
+      RecordModel.countDocuments(query),
+    ]);
+
+    return {
+      records,
+      pagination: {
+        page: filters.page,
+        limit: filters.limit,
+        total,
+        pages: Math.ceil(total / filters.limit),
+      },
+    };
+  }
+
+  /**
    * Asserts that the user is the creator of the record.
    * @param recordUserId the ID of the user who created the record
    * @param user the user making the request

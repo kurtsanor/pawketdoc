@@ -1,14 +1,9 @@
-import {
-  IconCalendar,
-  IconKey,
-  IconPaw,
-  IconStethoscope,
-} from "@tabler/icons-react";
+import { IconCalendar, IconKey } from "@tabler/icons-react";
 import { NavLink, Outlet, useRouteLoaderData } from "react-router-dom";
 import type { ApiResponse } from "@/shared/types/api-response";
 import type { SharedPet } from "../types/sharing.types";
 
-type Tab = "overview" | "records";
+type Tab = "overview" | "records" | "documents";
 
 export const ShareLayout = () => {
   const pet = useRouteLoaderData("shared-pet") as ApiResponse<SharedPet>;
@@ -16,20 +11,22 @@ export const ShareLayout = () => {
   const tabs: {
     key: Tab;
     label: string;
-    icon: React.ReactNode;
     path: string;
   }[] = [
     {
       key: "overview",
       label: "Overview",
       path: ".",
-      icon: <IconPaw size={15} />,
     },
     {
       key: "records",
       path: "records",
       label: "Records",
-      icon: <IconStethoscope size={15} />,
+    },
+    {
+      key: "documents",
+      path: "documents",
+      label: "Documents",
     },
   ];
 

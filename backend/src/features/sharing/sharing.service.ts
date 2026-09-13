@@ -19,6 +19,8 @@ import type {
   SharedFileSource,
   SharedFile,
 } from "./sharing.types.js";
+import { RecordService } from "../record/record.service.js";
+import { RecordFilters } from "../record/record.types.js";
 
 const LINK_LIFETIME_MS = 15 * 60 * 1000;
 
@@ -32,7 +34,10 @@ const hashToken = (token: string) =>
 
 @injectable()
 export class SharingService {
-  constructor(@inject(UploadService) private uploadService: UploadService) {}
+  constructor(
+    @inject(UploadService) private uploadService: UploadService,
+    @inject(RecordService) private recordService: RecordService,
+  ) {}
 
   /**
    * Creates a sharing link for a pet after verifying that the requester is its owner.
@@ -96,6 +101,34 @@ export class SharingService {
       //   attachments: record.attachments.map(toFile),
       // })),
       // documents: documents.map(toFile),
+      expiresAt: share.expiresAt,
+    };
+  }
+
+  /**
+   * Finds a pet's records using a sharing token and optional filters.
+   * Checks expiration on every request, independently of MongoDB TTL cleanup.
+   * @param token the sharing token used to access the pet's records
+   * @param filters the optional filters for record type and date range
+   * @returns the filtered records and sharing expiration date
+   */
+  async findRecordsByToken(token: string, filters: RecordFilters) {
+    const share = await ShareModel.findOne({
+      tokenHash: hashToken(token),
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!share) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
+    const response = await this.recordService.findByPetWithoutOwnershipCheck(
+      share.petId.toString(),
+      filters,
+    );
+
+    return {
+      paginatedRecords: response,
       expiresAt: share.expiresAt,
     };
   }

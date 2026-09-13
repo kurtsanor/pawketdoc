@@ -2,6 +2,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { SharingService } from "./sharing.service.js";
 import { searchVerifiedVetsSchema } from "./sharing.schema.js";
+import { RecordFilters } from "../record/record.types.js";
 
 @injectable()
 export class SharingController {
@@ -37,6 +38,25 @@ export class SharingController {
       res
         .status(200)
         .json({ message: "Shared pet fetched successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  findRecordsByToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const filters = req.validatedQuery as RecordFilters;
+      const data = await this.sharingService.findRecordsByToken(
+        req.params.token as string,
+        filters,
+      );
+      res
+        .status(200)
+        .json({ message: "Shared pet records fetched successfully", data });
     } catch (error) {
       next(error);
     }

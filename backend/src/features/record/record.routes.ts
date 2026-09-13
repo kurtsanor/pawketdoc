@@ -16,7 +16,7 @@ import {
 const router = Router();
 const recordController = container.resolve(RecordController);
 
-const validateRecordQuery = (
+export const validateRecordQuery = (
   req: Request,
   res: Response,
   next: NextFunction,
