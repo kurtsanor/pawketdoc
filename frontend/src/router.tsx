@@ -29,6 +29,10 @@ import type { Pet } from "./features/pet/types/pet.types";
 import type { Record } from "./features/record/types/record.types";
 import { getRecordById } from "./features/record/api/get-record";
 import { findPetById } from "./features/pet/api/find-pet";
+import { ShareLayout } from "./features/sharing/layouts/share-layout";
+import { SharePetOverviewPage } from "./features/sharing/pages/share-pet-overview";
+import { SharedPetRecordsPage } from "./features/sharing/pages/share-pet-records";
+import { ShareRecordDetailPage } from "./features/sharing/pages/share-record-detail";
 
 /**
  * Creates a router for the application using React Router.
@@ -210,7 +214,26 @@ const router = createBrowserRouter([
 
   {
     path: "/share/:shareId",
-    element: <SharedPetRecordPage />,
+    element: <ShareLayout />,
+    children: [
+      {
+        index: true,
+        element: <SharePetOverviewPage />,
+      },
+      {
+        path: "records",
+        children: [
+          {
+            index: true,
+            element: <SharedPetRecordsPage />,
+          },
+          {
+            path: ":recordId",
+            element: <ShareRecordDetailPage />,
+          },
+        ],
+      },
+    ],
   },
 ]);
 

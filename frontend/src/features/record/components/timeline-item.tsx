@@ -90,7 +90,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
           </div>
 
           {/* Description */}
-          <p className="leading-none text-zinc-700">{record.notes}</p>
+          <p className="leading-snug text-zinc-700">{record.notes}</p>
 
           {/* Footer */}
           <div className="flex items-center justify-between border-t border-neutral-100 pt-3 text-sm text-zinc-400">
