@@ -100,10 +100,29 @@ export class PetController {
   remove = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const petId = req.params.petId as string;
-      const response = await this.petService.remove(petId);
+      const { acknowledgement, petForRemoval : removedPet } = await this.petService.remove(petId, req.user?.userId as string);
+
+      var message
+      var status = 200
+
+      if (acknowledgement.acknowledged) {
+        if (acknowledgement.deletedCount == 0) {
+          message = "The database seemingly failed to remove that pet!";
+          status = 500;
+        } else if (acknowledgement.deletedCount == 1) {
+          message = "Pet removed successfully";
+        } else {
+          message = "The database removed too many pets. Please report immediately to the developers.";
+          status = 500;
+        }
+      } else {
+        message = "Pet removal failed.";
+        status = 500;
+      }
+
       res
-        .status(200)
-        .json({ message: "Pet removed successfully", data: response });
+        .status(status)
+        .json({ message: message, data: removedPet });
     } catch (error) {
       next(error);
     }
