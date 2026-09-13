@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from "express";
+﻿import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { DocumentService } from "./document.service.js";
 
@@ -49,8 +49,8 @@ export class DocumentController {
   };
 
   /**
-   * Retrieves a private download URL for a specific document.
-   * @returns a JSON response containing a success message and the download URL, or an error if the retrieval fails.
+   * Generates a temporary download URL for a document.
+   * @returns a success response if successful, otherwise forwards the error to middleware
    */
   download = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -68,8 +68,8 @@ export class DocumentController {
   };
 
   /**
-   * Removes a document by its ID.
-   * @returns a 204 No Content response if the removal is successful, or an error if the removal fails.
+   * Removes a document and its stored file.
+   * @returns a success response if successful, otherwise forwards the error to middleware
    */
   remove = async (req: Request, res: Response, next: NextFunction) => {
     try {

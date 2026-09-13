@@ -1,0 +1,107 @@
+﻿import { inject, injectable } from "tsyringe";
+import type { NextFunction, Request, Response } from "express";
+import { SharingService } from "./sharing.service.js";
+import { searchVerifiedVetsSchema } from "./sharing.schema.js";
+
+@injectable()
+export class SharingController {
+  constructor(@inject(SharingService) private sharingService: SharingService) {}
+
+  /**
+   * Creates a temporary sharing link for a pet.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
+  createLink = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.sharingService.createLink({
+        petId: req.params.petId as string,
+        requesterId: req.user!.userId,
+      });
+      res.status(201).json({ message: "Sharing link created successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Retrieves shared pet records using a temporary token.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
+  findByToken = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.sharingService.findByToken(
+        req.params.token as string,
+      );
+      res.status(200).json({ message: "Shared records fetched successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Searches the directory of enabled, verified veterinarians.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
+  searchVerifiedVets = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const query = searchVerifiedVetsSchema.parse(req.query);
+      const data = await this.sharingService.searchVerifiedVets(query);
+      res.status(200).json({
+        message: "Verified veterinarians fetched successfully",
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Retrieves the active veterinarian access grants for a pet.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
+  findAllWithAccess = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.sharingService.findAllWithAccess({
+        petId: req.params.petId as string,
+        requesterId: req.user!.userId,
+      });
+      res.status(200).json({ message: "Access list fetched successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Grants a verified veterinarian access to a pet.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
+  grant = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.sharingService.grant({
+        petId: req.params.petId as string,
+        vetId: req.params.vetId as string,
+        requesterId: req.user!.userId,
+      });
+      res.status(200).json({ message: "Access granted successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Revokes a veterinarian access grant for a pet.
+   * @returns a success response if successful, otherwise forwards the error to middleware
+   */
+  revoke = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.sharingService.revoke({
+        petId: req.params.petId as string,
+        vetId: req.params.vetId as string,
+        requesterId: req.user!.userId,
+      });
+      res.status(200).json({ message: "Access revoked" });
+    } catch (error) {
+      next(error);
+    }
+  };
+}

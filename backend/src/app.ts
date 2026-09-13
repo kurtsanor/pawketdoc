@@ -10,6 +10,8 @@ import analyticsRoutes from "./features/analytics/analytics.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import multer from "multer";
+import sharingRoutes from "./features/sharing/sharing.routes.js";
+import vetRoutes from "./features/veterinarian/vet.router.js";
 
 const app: Application = express();
 
@@ -37,6 +39,8 @@ app.use("/api/records", recordRoutes);
 app.use("/api/pets", petRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/sharing", sharingRoutes);
+app.use("/api/vets", vetRoutes);
 
 // Global error handler
 app.use(

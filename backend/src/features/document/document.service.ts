@@ -7,6 +7,7 @@ import {
   UploadService,
 } from "../../lib/upload.service.js";
 import { PetDocumentModel } from "./document.model.js";
+import { hasVetAccess } from "../sharing/sharing.policy.js";
 
 type RequestUser = { userId: string; role: Roles };
 
@@ -18,9 +19,9 @@ export class DocumentService {
   constructor(@inject(UploadService) private uploadService: UploadService) {}
 
   /**
-   * Asserts that the user has access to the specified pet. Throws an error if the user does not have access.
+   * Checks if the user has access to the pet with the given petId.
    * @param petId the ID of the pet to check access for
-   * @param user the user making the request, containing their userId and role
+   * @param user the user making the request, including their userId and role
    */
   private async assertPetAccess(petId: string, user: RequestUser) {
     if (!Types.ObjectId.isValid(petId)) throw httpError(400, "Invalid pet ID");
@@ -29,6 +30,12 @@ export class DocumentService {
     if (!pet) throw httpError(404, "Pet not found");
 
     if (user.role === "OWNER" && pet.userId.toString() !== user.userId) {
+      throw httpError(403, "You do not have access to this pet");
+    }
+    if (
+      user.role === "VETERINARIAN" &&
+      !(await hasVetAccess(petId, user.userId))
+    ) {
       throw httpError(403, "You do not have access to this pet");
     }
   }
@@ -44,11 +51,12 @@ export class DocumentService {
   }
 
   /**
-   * Uploads a document for a specific pet, ensuring the user has access to the pet and handling file upload to Cloudinary.
-   * @param petId the ID of the pet to associate the document with
-   * @param file the file to be uploaded, provided by Multer
-   * @param user the user making the request, containing their userId and role
-   * @returns the created PetDocument object containing metadata about the uploaded document
+   * Uploads a document for a pet after checking the user's access.
+   * Removes the uploaded file if saving the document fails.
+   * @param petId the ID of the pet associated with the document
+   * @param file the file to upload
+   * @param user the user making the request, including their userId and role
+   * @returns the newly created document
    */
   async upload(
     petId: string,
@@ -63,11 +71,7 @@ export class DocumentService {
       "pawketdoc/pet_documents",
     );
     const resourceType = result.resource_type as CloudinaryResourceType;
-    if (
-      !("image video raw".split(" ") as CloudinaryResourceType[]).includes(
-        resourceType,
-      )
-    ) {
+    if (!(["image", "video", "raw"] as const).includes(resourceType)) {
       throw new Error("Cloudinary returned an unsupported resource type");
     }
 
@@ -91,10 +95,10 @@ export class DocumentService {
   }
 
   /**
-   * Finds all documents associated with a specific pet.
-   * @param petId the ID of the pet to find documents for
-   * @param user the user making the request, containing their userId and role
-   * @returns a list of PetDocument objects
+   * Retrieves documents for a pet, sorted by creation date.
+   * @param petId the ID of the pet for which to retrieve documents
+   * @param user the user making the request, including their userId and role
+   * @returns the pet's documents with uploader details
    */
   async findByPet(petId: string, user: RequestUser) {
     await this.assertPetAccess(petId, user);
@@ -105,10 +109,10 @@ export class DocumentService {
   }
 
   /**
-   * Retrieves a private download URL for a specific document, ensuring the user has access to the associated pet.
-   * @param documentId the ID of the document to retrieve the download URL for
-   * @param user the user making the request, containing their userId and role
-   * @returns the file name, MIME type, download URL, and expiration time for the document
+   * Gets a temporary download URL for a document after checking the user's access.
+   * @param documentId the ID of the document to download
+   * @param user the user making the request, including their userId and role
+   * @returns the file details, download URL, and URL lifetime in seconds
    */
   async getDownloadUrl(documentId: string, user: RequestUser) {
     this.assertDocumentId(documentId);
@@ -129,9 +133,9 @@ export class DocumentService {
   }
 
   /**
-   * Removes a document by its ID, ensuring the user has access to the associated pet and is the uploader of the document.
-   * @param documentId the ID of the document to be removed
-   * @param user the user making the request, containing their userId and role
+   * Removes a document and its stored file after verifying the uploader.
+   * @param documentId the ID of the document to remove
+   * @param user the user making the request, including their userId and role
    */
   async remove(documentId: string, user: RequestUser) {
     this.assertDocumentId(documentId);

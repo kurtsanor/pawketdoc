@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { VetAccessModel } from "../features/veterinarian/vetAccess.model.js";
+import { assertId, hasVetAccess } from "../features/sharing/sharing.policy.js";
 
 const checkVetAccess = async (req: Request, res: Response, next: NextFunction) => {
   const petId = req.params.petId;
@@ -10,11 +10,8 @@ const checkVetAccess = async (req: Request, res: Response, next: NextFunction) =
   }
 
   try {
-    const access = await VetAccessModel.findOne({
-      vetId,
-      petId,
-      status: "active",
-    });
+    assertId(petId);
+    const access = await hasVetAccess(petId, vetId);
     if (!access) {
       return res.status(403).json({ error: "You do not have access to this pet" });
     }
