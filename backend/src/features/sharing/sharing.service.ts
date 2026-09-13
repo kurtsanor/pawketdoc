@@ -1,6 +1,6 @@
 ﻿import { inject, injectable } from "tsyringe";
 import { createHash, randomBytes } from "node:crypto";
-import { SharingModel } from "./sharing.model.js";
+import { ShareModel } from "./sharing.model.js";
 import { assertId, assertOwner, httpError } from "./sharing.policy.js";
 import { VetModel } from "../user/user.model.js";
 import { VetAccessModel } from "../veterinarian/vetAccess.model.js";
@@ -27,7 +27,8 @@ const LINK_LIFETIME_MS = 15 * 60 * 1000;
  * @param token the sharing token to hash
  * @returns the SHA-256 hash of the token
  */
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+const hashToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
 
 @injectable()
 export class SharingService {
@@ -39,11 +40,14 @@ export class SharingService {
    * @param payload the sharing details, including petId and requesterId
    * @returns the sharing token and its expiration date
    */
-  async createLink({ petId, requesterId }: PetSharingDto): Promise<SharingLink> {
+  async createLink({
+    petId,
+    requesterId,
+  }: PetSharingDto): Promise<SharingLink> {
     await assertOwner(petId, requesterId);
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + LINK_LIFETIME_MS);
-    await SharingModel.create({
+    await ShareModel.create({
       tokenHash: hashToken(token),
       petId,
       ownerId: requesterId,
@@ -60,7 +64,7 @@ export class SharingService {
    * @returns the pet, records, documents, and sharing expiration date
    */
   async findByToken(token: string) {
-    const share = await SharingModel.findOne({
+    const share = await ShareModel.findOne({
       tokenHash: hashToken(token),
       expiresAt: { $gt: new Date() },
     });
@@ -178,7 +182,11 @@ export class SharingService {
     return VetAccessModel.findOneAndUpdate(
       { petId, vetId },
       {
-        $set: { grantedBy: requesterId, status: "active", grantedAt: new Date() },
+        $set: {
+          grantedBy: requesterId,
+          status: "active",
+          grantedAt: new Date(),
+        },
         $unset: { revokedAt: 1 },
       },
       { upsert: true, new: true, runValidators: true },

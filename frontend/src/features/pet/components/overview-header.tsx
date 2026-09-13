@@ -12,7 +12,6 @@ import { PetStats } from "./pet-stats";
 import type { Pet } from "../types/pet.types";
 import { ConfirmationBox } from "@/features/sharing/components/modals/confirmation-box";
 import { useDeletePet } from "../hooks/useDeletePet";
-import { useNavigate, useParams } from "react-router-dom";
 
 interface OverviewHeaderProps {
   pet: Pet;

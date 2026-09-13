@@ -39,7 +39,7 @@ app.use("/api/records", recordRoutes);
 app.use("/api/pets", petRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/analytics", analyticsRoutes);
-app.use("/api/sharing", sharingRoutes);
+app.use("/api/shares", sharingRoutes);
 app.use("/api/vets", vetRoutes);
 
 // Global error handler

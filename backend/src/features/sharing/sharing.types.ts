@@ -2,7 +2,7 @@
 import type { z } from "zod";
 import type { searchVerifiedVetsSchema } from "./sharing.schema.js";
 
-export type Sharing = {
+export type Share = {
   tokenHash: string;
   petId: Types.ObjectId;
   ownerId: Types.ObjectId;

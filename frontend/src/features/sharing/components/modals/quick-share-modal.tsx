@@ -5,7 +5,9 @@ import {
   IconLink,
 } from "@tabler/icons-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useGenerateShareable } from "../../hooks/useGenerateShareable";
+import { useParams } from "react-router-dom";
 
 interface QuickShareModalProps {
   isOpen: boolean;
@@ -13,10 +15,35 @@ interface QuickShareModalProps {
 }
 
 const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
+  const { petId } = useParams<{ petId: string }>();
+  const { mutateAsync: generateShareableLink, isPending } =
+    useGenerateShareable();
   const [copied, setCopied] = useState(false);
-  const shareableUrl = "https://pawketdoc.com/share/abc123";
+  const [shareableUrl, setShareableUrl] = useState<string>(
+    "http://localhost:5173/share/abc123",
+  );
+
+  useEffect(() => {
+    if (isOpen && petId) {
+      generateShareableLink(petId).then((response) => {
+        setShareableUrl(`http://localhost:5173/share/${response.data?.token}`);
+      });
+    }
+  }, [isOpen, petId]);
 
   if (!isOpen) return null;
+
+  if (isPending) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="bg-white rounded-md shadow-2xl w-full max-w-sm overflow-hidden p-4 animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)] flex flex-col gap-5">
+          <p className="text-center text-zinc-500">
+            Generating shareable link...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const handleCopyLink = async () => {
     try {

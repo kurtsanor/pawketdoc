@@ -13,7 +13,7 @@ import { PetFormModal } from "../components/modals/pet-form-modal";
  * @returns The rendered pet overview page.
  */
 export const PetOverviewPage = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const result = useRouteLoaderData("pet-detail") as ApiResponse<Pet>;
 
   const [isQuickShareOpen, setIsQuickShareOpen] = useState(false);
@@ -21,10 +21,8 @@ export const PetOverviewPage = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const exitCurrentPage = () => {
-    navigate("..", { replace : true })
-  }
-
-  console.log(result.data);
+    navigate("..", { replace: true });
+  };
 
   return (
     <div className="flex flex-col w-full max-w-6xl p-6 gap-4">

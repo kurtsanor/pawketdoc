@@ -20,14 +20,49 @@ router.use((_req, res, next) => {
   next();
 });
 
-// Temporary bearer link; can be read without signing in.
-router.get("/links/:token", validateRequest(sharingTokenParamsSchema, "params", 410), sharingController.findByToken);
+router.get(
+  "/vets",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(searchVerifiedVetsSchema, "query"),
+  sharingController.searchVerifiedVets,
+);
 
-router.use(authenticate, authorizeRoles("OWNER"));
-router.get("/vets", validateRequest(searchVerifiedVetsSchema, "query"), sharingController.searchVerifiedVets);
-router.post("/pets/:petId/links", validateRequest(sharingPetParamsSchema, "params"), sharingController.createLink);
-router.get("/pets/:petId/access", validateRequest(sharingPetParamsSchema, "params"), sharingController.findAllWithAccess);
-router.put("/pets/:petId/access/:vetId", validateRequest(sharingAccessParamsSchema, "params"), sharingController.grant);
-router.delete("/pets/:petId/access/:vetId", validateRequest(sharingAccessParamsSchema, "params"), sharingController.revoke);
+// Temporary bearer link; can be read without signing in.
+router.get(
+  "/:token",
+  validateRequest(sharingTokenParamsSchema, "params", 410),
+  sharingController.findByToken,
+);
+
+router.post(
+  "/pets/:petId",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(sharingPetParamsSchema, "params"),
+  sharingController.createLink,
+);
+
+router.get(
+  "/pets/:petId/access",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(sharingPetParamsSchema, "params"),
+  sharingController.findAllWithAccess,
+);
+router.put(
+  "/pets/:petId/access/:vetId",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(sharingAccessParamsSchema, "params"),
+  sharingController.grant,
+);
+router.delete(
+  "/pets/:petId/access/:vetId",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(sharingAccessParamsSchema, "params"),
+  sharingController.revoke,
+);
 
 export default router;
