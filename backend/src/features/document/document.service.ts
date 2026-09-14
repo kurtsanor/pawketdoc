@@ -109,6 +109,16 @@ export class DocumentService {
   }
 
   /**
+   * Finds all documents for a pet, sorted by creation date.
+   * This method is intended for use in sharing scenarios where the pet's documents are needed without user context.
+   * @param petId the ID of the pet for which to retrieve documents
+   * @returns the pet's documents with basic details
+   */
+  async findAllByPetForSharing(petId: string) {
+    return PetDocumentModel.find({ petId }).sort({ createdAt: -1 }).lean();
+  }
+
+  /**
    * Gets a temporary download URL for a document after checking the user's access.
    * @param documentId the ID of the document to download
    * @param user the user making the request, including their userId and role
@@ -130,6 +140,15 @@ export class DocumentService {
       ),
       expiresIn: 300,
     };
+  }
+
+  /**
+   * Retrieves a document by its ID without checking user access. (For sharing purposes)
+   * @param documentId the ID of the document to retrieve
+   * @returns the document if found, otherwise null
+   */
+  async findById(documentId: string) {
+    return PetDocumentModel.findById(documentId);
   }
 
   /**

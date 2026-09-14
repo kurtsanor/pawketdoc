@@ -52,6 +52,13 @@ router.get(
   sharingController.findRecordAttachmentByIdAndToken,
 );
 
+router.get("/:token/documents/", sharingController.findDocumentsByToken);
+
+router.get(
+  "/:token/documents/:documentId",
+  sharingController.findDocumentDownloadUrlByIdAndToken,
+);
+
 router.post(
   "/pets/:petId",
   authenticate,

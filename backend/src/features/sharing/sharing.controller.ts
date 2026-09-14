@@ -81,6 +81,51 @@ export class SharingController {
   };
 
   /**
+   * Retrieves shared pet documents using a temporary token.
+   * @returns a success message and the retrieved documents if successful, otherwise forwards the error to middleware
+   */
+  findDocumentsByToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const data = await this.sharingService.findDocumentsByToken(
+        req.params.token as string,
+      );
+      res
+        .status(200)
+        .json({ message: "Shared pet documents fetched successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Retrieves a temporary download URL for a shared pet document using a sharing token.
+   * @returns a success message and the generated URL metadata if successful, otherwise forwards the error to middleware
+   */
+  findDocumentDownloadUrlByIdAndToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const data =
+        await this.sharingService.findDocumentDownloadUrlByIdAndToken(
+          req.params.documentId as string,
+          req.params.token as string,
+        );
+      res.status(200).json({
+        message: "Shared pet document download URL fetched successfully",
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Generates a temporary download URL for a record attachment using a sharing token.
    * @returns a success message and the generated URL metadata if successful, otherwise forwards the error to middleware
    */

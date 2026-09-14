@@ -32,6 +32,7 @@ import { ShareLayout } from "./features/sharing/layouts/share-layout";
 import { SharePetOverviewPage } from "./features/sharing/pages/share-pet-overview";
 import { SharedPetRecordsPage } from "./features/sharing/pages/share-pet-records";
 import { ShareRecordDetailPage } from "./features/sharing/pages/share-record-detail";
+import { SharePetDocumentsPage } from "./features/sharing/pages/share-pet-documents";
 import { getSharedPet } from "./features/sharing/api/get-shared-pet";
 
 /**
@@ -239,6 +240,10 @@ const router = createBrowserRouter([
             element: <ShareRecordDetailPage />,
           },
         ],
+      },
+      {
+        path: "documents",
+        element: <SharePetDocumentsPage />,
       },
     ],
   },

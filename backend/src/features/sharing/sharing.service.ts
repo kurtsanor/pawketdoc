@@ -19,6 +19,7 @@ import type {
 } from "./sharing.types.js";
 import { RecordService } from "../record/record.service.js";
 import { RecordFilters } from "../record/record.types.js";
+import { DocumentService } from "../document/document.service.js";
 
 const LINK_LIFETIME_MS = 15 * 60 * 1000;
 
@@ -35,6 +36,7 @@ export class SharingService {
   constructor(
     @inject(UploadService) private uploadService: UploadService,
     @inject(RecordService) private recordService: RecordService,
+    @inject(DocumentService) private documentService: DocumentService,
   ) {}
 
   /**
@@ -143,6 +145,65 @@ export class SharingService {
     }
 
     return record;
+  }
+
+  /**
+   * Finds all documents for a pet using a sharing token, ensuring the link is valid and not expired.
+   * @param token the sharing token used to access the pet's documents
+   * @returns the pet's documents with basic details if found, otherwise throws an error if the link is invalid or expired
+   */
+  async findDocumentsByToken(token: string) {
+    const share = await ShareModel.findOne({
+      tokenHash: hashToken(token),
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!share) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
+    return this.documentService.findAllByPetForSharing(share.petId.toString());
+  }
+
+  /**
+   * Retrieves a document's download URL using its ID and a sharing token, ensuring the link is valid and not expired.
+   * @param documentId the ID of the document to retrieve
+   * @param token the sharing token used to access the pet's documents
+   * @returns the file name, MIME type, and temporary download URL for the document if found, otherwise throws an error if the link is invalid or expired
+   */
+  async findDocumentDownloadUrlByIdAndToken(documentId: string, token: string) {
+    const share = await ShareModel.findOne({
+      tokenHash: hashToken(token),
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!share) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
+    const document = await this.documentService.findById(documentId);
+
+    if (!document) {
+      throw httpError(404, "Document not found");
+    }
+
+    if (document.petId.toString() !== share.petId.toString()) {
+      throw httpError(
+        403,
+        "Access denied. This document does not belong to the shared pet",
+      );
+    }
+
+    return {
+      fileName: document.fileName,
+      mimeType: document.mimeType,
+      url: this.uploadService.createPrivateDownloadUrl(
+        document.publicId,
+        document.format,
+        document.resourceType as CloudinaryResourceType,
+      ),
+      expiresIn: 300,
+    };
   }
 
   /**
