@@ -8,6 +8,7 @@ import {
   PaginatedPets,
 } from "./pet.types.js";
 import { UploadService } from "../../lib/upload.service.js";
+import { Types } from "mongoose";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
@@ -60,15 +61,10 @@ export class PetService {
 
     /**
      * Check if the pet document exists and if the requester is the owner of the pet.
+     * Avoid other owners from being able to accidentally or intentionally vandalising
+     * someone's pet.
      */
-    const existingPet = await PetModel.findById(petId);
-    if (!existingPet) {
-      throw new Error("Pet document does not exist.");
-    }
-
-    if (existingPet.userId.toString() !== payload.userId?.toString()) {
-      throw new Error("Unauthorized: You are not the owner of this pet.");
-    }
+    const existingPet = await this.findPetElsePanic(petId, payload.userId);
 
     /**
      * If a new photo is provided in the payload,
@@ -95,22 +91,40 @@ export class PetService {
     }
 
     /**
+     * Make sure the userId isn't an updatable field to
+     * prevent pets from being stolen (userId being
+     * overridden) if a flaw exists.
+     */
+    if (Object.hasOwn(payload, "userId")) {
+      delete payload.userId
+    }
+
+    /**
      * Save the updated pet document to the database and return it.
      */
     return await existingPet.save();
   }
 
-  async remove(petId: string) {
-    // TODO: Invalidate delete requests by users who do not
-    // own this pet.
-    const removedDocument = await PetModel.findByIdAndDelete(petId);
+  async remove(petId: string, userId : string) {
+    /**
+     * Check if the pet document exists and if the requester is the owner of the pet.
+     * Avoid other owners from being able to accidentally or intentionally vandalising
+     * someone's pet.
+     */
+    const petForRemoval = await this.findPetElsePanic(petId, userId);
+    const acknowledgement = await petForRemoval.deleteOne();
 
-    // Don't silently handle this. I had to figure out why pet docs are not deleted for half an hour.
-    if (!removedDocument) {
-      throw new Error("Pet document does not exist.");
+    if (acknowledgement.acknowledged) {
+      if (acknowledgement.deletedCount > 1) {
+        throw new Error("Unexpected error: Deleted pets count exceeded 1. Contact the developers immediately about this error.");
+      } else if (acknowledgement.deletedCount == 0) {
+        console.warn("Unexpected result: Acknowledgement received, but did not remove anything.");
+      }
+    } else {
+      console.warn("Deletion not acknowledged.");
     }
 
-    return removedDocument;
+    return {acknowledgement, petForRemoval};
   }
 
   async search(
@@ -189,5 +203,19 @@ export class PetService {
    */
   async countByOwnerId(userId: string) {
     return await PetModel.countDocuments({ userId });
+  }
+
+  private async findPetElsePanic(petId : Types.ObjectId | string, requesterId? : Types.ObjectId | string) {
+    if (!requesterId) {
+      throw new Error("Requester's user ID is missing.");
+    }
+
+    const existingPet = await PetModel.findOne({_id: petId, userId : requesterId});
+
+    if (!existingPet) {
+      throw new Error("Pet document either does not exist or is not owned by the requester.");
+    }
+
+    return existingPet;
   }
 }
