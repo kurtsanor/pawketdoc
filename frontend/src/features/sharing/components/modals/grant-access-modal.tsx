@@ -1,3 +1,4 @@
+import { useSearchVets } from "@/features/user/hooks/useSearchVets";
 import {
   IconArrowLeft,
   IconRosetteDiscountCheckFilled,
@@ -61,6 +62,7 @@ interface GrantAccessProps {
 
 const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const { data: results, isLoading } = useSearchVets(searchQuery);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [accessList, setAccessList] =
     useState<VetOption[]>(INITIAL_ACCESS_VETS);
@@ -112,12 +114,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
     }
   };
 
-  const searchResults = DIRECTORY_VETS.filter(
-    (vet) =>
-      !accessList.some((item) => item.id === vet.id) &&
-      (vet.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        vet.clinic.toLowerCase().includes(searchQuery.toLowerCase())),
-  );
+  const searchResults = results?.data || [];
 
   if (!isOpen) return null;
 
@@ -170,17 +167,17 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
               {searchResults.length > 0 ? (
                 searchResults.map((vet) => (
                   <button
-                    key={vet.id}
+                    key={vet._id}
                     type="button"
-                    onClick={() => handleAddVet(vet)}
+                    // onClick={() => handleAddVet(vet)}
                     className="flex w-full items-center hover:cursor-pointer justify-between rounded-md p-2 text-left transition-colors hover:bg-zinc-50"
                   >
                     {/* Vet Info */}
                     <div className="flex items-center gap-3">
                       <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                         <img
-                          src={`https://ui-avatars.com/api/?name=${vet.name}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
-                          alt={`${vet.name}`}
+                          src={`https://ui-avatars.com/api/?name=${vet.firstName} ${vet.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                          alt={`${vet.firstName}`}
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -188,20 +185,18 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
                       <div className="flex flex-col text-left">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold text-zinc-800">
-                            {vet.name}
+                            {vet.firstName} {vet.lastName}
                           </span>
 
-                          {vet.verified && (
-                            <IconRosetteDiscountCheckFilled
-                              size={14}
-                              className="text-sky-600"
-                              title="Verified Clinic"
-                            />
-                          )}
+                          <IconRosetteDiscountCheckFilled
+                            size={14}
+                            className="text-sky-600"
+                            title="Verified Clinic"
+                          />
                         </div>
 
                         <span className="text-sm text-zinc-500">
-                          {vet.clinic}
+                          {vet.clinicName || "N/A"}
                         </span>
                       </div>
                     </div>

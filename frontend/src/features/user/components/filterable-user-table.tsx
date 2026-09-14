@@ -1,5 +1,5 @@
 import type { UserAccount } from "../pages/user-management";
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 import { UserRow } from "./user-row";
 
 interface FilterableUserTableProps {

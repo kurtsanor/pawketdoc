@@ -1,5 +1,4 @@
-import { Header } from "@/shared/components/header";
-import { IconDotsVertical, IconFilter } from "@tabler/icons-react";
+import { IconDotsVertical } from "@tabler/icons-react";
 import { useParams } from "react-router-dom";
 import { useSharedDocuments } from "../hooks/useSharedDocuments";
 import { formatDate } from "@/utils/dateFormatter";

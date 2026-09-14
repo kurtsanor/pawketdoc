@@ -8,7 +8,6 @@ import {
   sharingPetParamsSchema,
   sharingAccessParamsSchema,
   sharingTokenParamsSchema,
-  searchVerifiedVetsSchema,
 } from "./sharing.schema.js";
 import { validateRecordQuery } from "../record/record.routes.js";
 
@@ -20,14 +19,6 @@ router.use((_req, res, next) => {
   res.set("Referrer-Policy", "no-referrer");
   next();
 });
-
-router.get(
-  "/vets",
-  authenticate,
-  authorizeRoles("OWNER"),
-  validateRequest(searchVerifiedVetsSchema, "query"),
-  sharingController.searchVerifiedVets,
-);
 
 // Temporary bearer link; can be read without signing in.
 router.get(

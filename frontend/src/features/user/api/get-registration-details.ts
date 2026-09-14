@@ -1,6 +1,6 @@
 import axiosInstance from "@/lib/axios";
 import type { ApiResponse } from "@/shared/types/api-response";
-import type { RegistrationDetails } from "../types/administration.types";
+import type { RegistrationDetails } from "../types/user.types";
 
 /**
  * Fetches the registration details for a specific user by their ID.

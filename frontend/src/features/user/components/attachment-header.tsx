@@ -1,5 +1,5 @@
 import { IconDownload } from "@tabler/icons-react";
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 
 interface AttachmentHeaderProps {
   user: UnverifiedUser;

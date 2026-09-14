@@ -16,6 +16,8 @@ export type UnverifiedUser = {
   enabled: boolean;
 };
 
+export type User = UnverifiedUser;
+
 /**
  * RegistrationDetails type represents the structure of registration details for a specific user.
  * It includes the user's information and an array of their registration attachments.

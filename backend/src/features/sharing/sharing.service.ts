@@ -275,34 +275,6 @@ export class SharingService {
   }
 
   /**
-   * Searches enabled, verified veterinarians by name, clinic, or location.
-   * Treats search terms as literal text and returns up to 30 matching veterinarians.
-   * @param query the search criteria, including the search text q
-   * @returns the matching veterinarians with their public directory details
-   */
-  async searchVerifiedVets({ q }: SearchVerifiedVetsDto) {
-    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const words = escaped.split(/\s+/).filter(Boolean);
-    return VetModel.find({
-      enabled: true,
-      isVerified: true,
-      ...(words.length
-        ? {
-            $and: words.map((word) => ({
-              $or: ["firstName", "lastName", "clinicName", "location"].map(
-                (field) => ({ [field]: { $regex: word, $options: "i" } }),
-              ),
-            })),
-          }
-        : {}),
-    })
-      .select("firstName lastName clinicName location isVerified")
-      .sort({ lastName: 1, _id: 1 })
-      .limit(30)
-      .lean();
-  }
-
-  /**
    * Retrieves all active access grants for a pet after verifying its owner.
    * Populates the veterinarian details for each grant.
    * @param payload the access lookup details, including petId and requesterId

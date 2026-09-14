@@ -3,6 +3,8 @@ import { UserController } from "./user.controller.js";
 import { container } from "tsyringe";
 import authenticate from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { searchVerifiedVetsSchema } from "../sharing/sharing.schema.js";
+import { validateRequest } from "../../middleware/validate.middleware.js";
 
 const router = Router();
 
@@ -18,6 +20,14 @@ router.get(
   authenticate,
   authorizeRoles("ADMIN"),
   userController.findPaginatedUsers,
+);
+
+router.get(
+  "/vets",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(searchVerifiedVetsSchema, "query"),
+  userController.findVerifiedVets,
 );
 
 /**

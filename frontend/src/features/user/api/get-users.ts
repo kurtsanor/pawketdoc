@@ -1,6 +1,6 @@
 import axiosInstance from "@/lib/axios";
 import type { ApiResponse } from "@/shared/types/api-response";
-import type { PaginatedUsersResponse } from "../types/administration.types";
+import type { PaginatedUsersResponse } from "../types/user.types";
 
 /**
  * Retrieves a paginated list of users from the backend API.

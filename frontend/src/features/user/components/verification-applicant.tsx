@@ -1,4 +1,4 @@
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 
 interface VerificationApplicantProps {
   user: UnverifiedUser;

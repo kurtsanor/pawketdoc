@@ -150,27 +150,6 @@ export class SharingController {
   };
 
   /**
-   * Searches the directory of enabled, verified veterinarians.
-   * @returns a success response if successful, otherwise forwards the error to middleware
-   */
-  searchVerifiedVets = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
-    try {
-      const query = searchVerifiedVetsSchema.parse(req.query);
-      const data = await this.sharingService.searchVerifiedVets(query);
-      res.status(200).json({
-        message: "Verified veterinarians fetched successfully",
-        data,
-      });
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  /**
    * Retrieves the active veterinarian access grants for a pet.
    * @returns a success response if successful, otherwise forwards the error to middleware
    */

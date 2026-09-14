@@ -1,5 +1,5 @@
 import axiosInstance from "@/lib/axios";
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 import type { ApiResponse } from "@/shared/types/api-response";
 
 /**

@@ -7,7 +7,7 @@ import {
   IconCheck,
 } from "@tabler/icons-react";
 import { DetailRow } from "./detail-row";
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 
 interface VerificationDetailsProps {
   user: UnverifiedUser;

@@ -1,6 +1,6 @@
 import { IconChevronRight, IconFileDescription } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 
 interface VerificationCardGridProps {
   details: UnverifiedUser;

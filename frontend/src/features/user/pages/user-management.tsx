@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import { FilterableUserTable } from "../components/filterable-user-table";
 import { useUsers } from "../hooks/useUsers";
-import type { UnverifiedUser } from "../types/administration.types";
+import type { UnverifiedUser } from "../types/user.types";
 import { useSearchParams } from "react-router-dom";
 
 export type Role = "vet" | "lgu" | "admin" | "owner";

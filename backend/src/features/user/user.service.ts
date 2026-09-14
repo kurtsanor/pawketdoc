@@ -21,6 +21,7 @@ import {
   CloudinaryResourceType,
   UploadService,
 } from "../../lib/upload.service.js";
+import { SearchVerifiedVetsDto } from "../sharing/sharing.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserService {
@@ -125,7 +126,7 @@ export class UserService {
   async verify(userId: string): Promise<VetUser | null> {
     return await VetModel.findOneAndUpdate(
       { _id: userId },
-      { isVerified: true },
+      { isVerified: true, enabled: true },
     );
   }
 
@@ -247,5 +248,33 @@ export class UserService {
         pages: totalPages,
       },
     };
+  }
+
+  /**
+   * Searches enabled, verified veterinarians by name, clinic, or location.
+   * Treats search terms as literal text and returns up to 30 matching veterinarians.
+   * @param query the search criteria, including the search text q
+   * @returns the matching veterinarians with their public directory details
+   */
+  async searchVerifiedVets({ q }: SearchVerifiedVetsDto) {
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const words = escaped.split(/\s+/).filter(Boolean);
+    return VetModel.find({
+      enabled: true,
+      isVerified: true,
+      ...(words.length
+        ? {
+            $and: words.map((word) => ({
+              $or: ["firstName", "lastName", "clinicName", "location"].map(
+                (field) => ({ [field]: { $regex: word, $options: "i" } }),
+              ),
+            })),
+          }
+        : {}),
+    })
+      .select("firstName lastName clinicName location isVerified")
+      .sort({ lastName: 1, _id: 1 })
+      .limit(30)
+      .lean();
   }
 }

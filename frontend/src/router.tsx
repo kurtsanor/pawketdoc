@@ -16,7 +16,7 @@ import {
   AdminVerificationPage,
   UserManagementPage,
   VerificationDetailPage,
-} from "./features/administration";
+} from "./features/user";
 
 import { SharedWithMePage } from "./features/sharing";
 import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";

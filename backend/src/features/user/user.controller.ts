@@ -2,6 +2,7 @@ import { inject, injectable } from "tsyringe";
 import { UserService } from "./user.service.js";
 import { Request, Response, NextFunction } from "express";
 import { BaseUser } from "./user.types.js";
+import { SearchVerifiedVetsDto } from "../sharing/sharing.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserController {
@@ -107,6 +108,27 @@ export class UserController {
       res.status(200).json({
         message: "Paginated users fetched.",
         data: response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Finds verified veterinarians based on the provided search query.
+   * @returns a list of verified veterinarians matching the search criteria.
+   */
+  findVerifiedVets = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const query: SearchVerifiedVetsDto = req.query as SearchVerifiedVetsDto;
+      const data = await this.userService.searchVerifiedVets(query);
+      res.status(200).json({
+        message: "Verified veterinarians fetched successfully",
+        data,
       });
     } catch (error) {
       next(error);
