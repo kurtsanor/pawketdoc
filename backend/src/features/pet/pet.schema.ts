@@ -18,3 +18,20 @@ export const PetSchema = z.object({
 
 export const NewPetDtoSchema = PetSchema; // Contextual alias
 export const UpdatePetDtoSchema = PetSchema.partial();
+
+export const petQuerySchema = z.object({
+  name: z.string().max(256).optional(),
+  nameMatching: z.enum(["true", "false"]).optional(),
+  species: z.enum(["Dog", "Cat"]).optional(),
+  breed: z.string().max(512).optional(),
+  gender: z.enum(["Male", "Female"]).optional(),
+  isNeutered: z.preprocess((value) => {
+    if (value === "true") return true;
+    if (value === "false") return false;
+    return value;
+  }, z.boolean().optional()),
+  page: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().optional(),
+});
+
+export type PetQuerySchema = z.infer<typeof petQuerySchema>;

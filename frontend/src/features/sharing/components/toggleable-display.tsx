@@ -1,10 +1,10 @@
-import type { SharedPet } from "../pages/shared-with-me";
+import type { SharedPetDto } from "../types/sharing.types";
 import { SharedPetCardList } from "./shard-pet-card-list";
 import { SharedPetCardGrid } from "./shared-pet-card-grid";
 
 interface ToggleableDisplayProps {
   layoutMode: "grid" | "list";
-  filteredPets: SharedPet[];
+  filteredPets: SharedPetDto[];
 }
 
 /**
@@ -24,9 +24,9 @@ export const ToggleableDisplay = ({
     >
       {filteredPets.map((pet) =>
         layoutMode === "grid" ? (
-          <SharedPetCardGrid key={pet.id} pet={pet} />
+          <SharedPetCardGrid key={pet.petId._id} pet={pet} />
         ) : (
-          <SharedPetCardList key={pet.id} pet={pet} />
+          <SharedPetCardList key={pet.petId._id} pet={pet} />
         ),
       )}
     </div>

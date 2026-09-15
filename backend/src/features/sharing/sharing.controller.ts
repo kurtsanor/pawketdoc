@@ -148,38 +148,4 @@ export class SharingController {
       next(error);
     }
   };
-
-  /**
-   * Grants a verified veterinarian access to a pet.
-   * @returns a success response if successful, otherwise forwards the error to middleware
-   */
-  grant = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const data = await this.sharingService.grant({
-        petId: req.params.petId as string,
-        vetId: req.params.vetId as string,
-        requesterId: req.user!.userId,
-      });
-      res.status(200).json({ message: "Access granted successfully", data });
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  /**
-   * Revokes a veterinarian access grant for a pet.
-   * @returns a success response if successful, otherwise forwards the error to middleware
-   */
-  revoke = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      await this.sharingService.revoke({
-        petId: req.params.petId as string,
-        vetId: req.params.vetId as string,
-        requesterId: req.user!.userId,
-      });
-      res.status(200).json({ message: "Access revoked" });
-    } catch (error) {
-      next(error);
-    }
-  };
 }

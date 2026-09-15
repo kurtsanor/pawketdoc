@@ -100,10 +100,11 @@ export class PetController {
   remove = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const petId = req.params.petId as string;
-      const { acknowledgement, petForRemoval : removedPet } = await this.petService.remove(petId, req.user?.userId as string);
+      const { acknowledgement, petForRemoval: removedPet } =
+        await this.petService.remove(petId, req.user?.userId as string);
 
-      var message
-      var status = 200
+      var message;
+      var status = 200;
 
       if (acknowledgement.acknowledged) {
         if (acknowledgement.deletedCount == 0) {
@@ -112,7 +113,8 @@ export class PetController {
         } else if (acknowledgement.deletedCount == 1) {
           message = "Pet removed successfully";
         } else {
-          message = "The database removed too many pets. Please report immediately to the developers.";
+          message =
+            "The database removed too many pets. Please report immediately to the developers.";
           status = 500;
         }
       } else {
@@ -120,9 +122,7 @@ export class PetController {
         status = 500;
       }
 
-      res
-        .status(status)
-        .json({ message: message, data: removedPet });
+      res.status(status).json({ message: message, data: removedPet });
     } catch (error) {
       next(error);
     }
@@ -172,13 +172,30 @@ export class PetController {
     }
   };
 
-  // private deduceIfPlainOrRegex(fieldObject: {
-  //   regex: boolean | string;
-  //   text: string;
-  // }) {
-  //   if (fieldObject.regex === true || fieldObject.regex === "true") {
-  //     return RegExp(fieldObject.text);
-  //   }
-  //   return fieldObject.text;
-  // }
+  /**
+   * Finds all pets that have been shared with the authenticated user.
+   * @returns a success message and the list of shared pets.
+   */
+  findSharedByUserId = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const userId = req.user?.userId as string;
+      const page = req.validatedQuery?.page as number | undefined;
+      const limit = req.validatedQuery?.limit as number | undefined;
+      const response = await this.petService.findSharedByUserId(
+        userId,
+        limit,
+        page,
+      );
+      res.status(200).json({
+        message: "Shared pets fetched successfully",
+        data: response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

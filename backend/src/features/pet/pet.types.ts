@@ -53,3 +53,30 @@ export type PaginatedPets = {
     pages: number;
   };
 };
+
+export type PaginatedSharedPets = {
+  results: [SharedPet];
+  pagination: {
+    total: number;
+    page: number;
+    pages: number;
+  };
+};
+
+export type SharedPet = {
+  _id: Types.ObjectId;
+  petId: {
+    _id: Types.ObjectId;
+    name: string;
+    userId: {
+      _id: Types.ObjectId;
+      firstName: string;
+      lastName: string;
+      role: string;
+    };
+    gender: "Male" | "Female";
+  };
+  species: "Dog" | "Cat";
+  breed: string;
+  photoUrl?: string;
+};

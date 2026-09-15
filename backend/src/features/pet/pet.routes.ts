@@ -3,7 +3,11 @@ import { container } from "tsyringe";
 import authenticate from "../../middleware/auth.middleware.js";
 import { validateRequest } from "../../middleware/validate.middleware.js";
 import { PetController } from "./pet.controller.js";
-import { NewPetDtoSchema, UpdatePetDtoSchema } from "./pet.schema.js";
+import {
+  NewPetDtoSchema,
+  petQuerySchema,
+  UpdatePetDtoSchema,
+} from "./pet.schema.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import upload from "../../config/multer.js";
 
@@ -42,7 +46,20 @@ router.get(
   "/search",
   authenticate,
   authorizeRoles("OWNER"),
+  validateRequest(petQuerySchema, "query"),
   petController.search,
+);
+
+/**
+ * Retrieves all pets that have been shared with the authenticated user.
+ * @route GET api/pets/shared
+ */
+router.get(
+  "/shared",
+  authenticate,
+  authorizeRoles("VETERINARIAN"),
+  validateRequest(petQuerySchema, "query"),
+  petController.findSharedByUserId,
 );
 
 /**

@@ -29,6 +29,7 @@ export const validateRequest =
       });
     }
 
+    if (target === "query") req.validatedQuery = result.data as any;
     if (target === "body") req.body = result.data;
     next();
   };

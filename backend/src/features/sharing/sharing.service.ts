@@ -1,9 +1,7 @@
 ﻿import { inject, injectable } from "tsyringe";
 import { createHash, randomBytes } from "node:crypto";
 import { ShareModel } from "./sharing.model.js";
-import { assertId, assertOwner, httpError } from "./sharing.policy.js";
-import { VetModel } from "../user/user.model.js";
-import { VetAccessModel } from "../veterinarian/vetAccess.model.js";
+import { assertOwner, httpError } from "./sharing.policy.js";
 import { PetModel } from "../pet/pet.model.js";
 import {
   UploadService,
@@ -11,8 +9,6 @@ import {
 } from "../../lib/upload.service.js";
 import type {
   PetSharingDto,
-  VetAccessDto,
-  SearchVerifiedVetsDto,
   SharingLink,
   SharedFileSource,
   SharedFile,
@@ -272,51 +268,5 @@ export class SharingService {
         expiresInSeconds,
       ),
     };
-  }
-
-  /**
-   * Grants an enabled, verified veterinarian access to a pet after verifying its owner.
-   * Creates a new access grant or restores a previously revoked grant.
-   * @param payload the access grant details, including petId, vetId, and requesterId
-   * @returns the active access grant
-   */
-  async grant({ petId, vetId, requesterId }: VetAccessDto) {
-    await assertOwner(petId, requesterId);
-    assertId(vetId);
-    const vet = await VetModel.exists({
-      _id: vetId,
-      isVerified: true,
-      enabled: true,
-    });
-    if (!vet) {
-      throw httpError(400, "Select an enabled, verified veterinarian");
-    }
-    return VetAccessModel.findOneAndUpdate(
-      { petId, vetId },
-      {
-        $set: {
-          grantedBy: requesterId,
-          status: "active",
-          grantedAt: new Date(),
-        },
-        $unset: { revokedAt: 1 },
-      },
-      { upsert: true, new: true, runValidators: true },
-    );
-  }
-
-  /**
-   * Revokes a veterinarian's access to a pet after verifying its owner.
-   * Sets the access status to revoked and records the revocation time.
-   * @param payload the revocation details, including petId, vetId, and requesterId
-   * @returns a promise that resolves when the access revocation is complete
-   */
-  async revoke({ petId, vetId, requesterId }: VetAccessDto): Promise<void> {
-    await assertOwner(petId, requesterId);
-    assertId(vetId);
-    await VetAccessModel.updateOne(
-      { petId, vetId },
-      { $set: { status: "revoked", revokedAt: new Date() } },
-    );
   }
 }

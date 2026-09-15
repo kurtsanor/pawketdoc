@@ -6,9 +6,13 @@ import {
   UpdatePetDto,
   SearchPetDto,
   PaginatedPets,
+  SharedPet,
+  PaginatedSharedPets,
 } from "./pet.types.js";
 import { UploadService } from "../../lib/upload.service.js";
 import { Types } from "mongoose";
+import { AccessService } from "../access/access.service.js";
+import { AccessModel } from "../access/access.model.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
@@ -96,7 +100,7 @@ export class PetService {
      * overridden) if a flaw exists.
      */
     if (Object.hasOwn(payload, "userId")) {
-      delete payload.userId
+      delete payload.userId;
     }
 
     /**
@@ -105,7 +109,7 @@ export class PetService {
     return await existingPet.save();
   }
 
-  async remove(petId: string, userId : string) {
+  async remove(petId: string, userId: string) {
     /**
      * Check if the pet document exists and if the requester is the owner of the pet.
      * Avoid other owners from being able to accidentally or intentionally vandalising
@@ -116,15 +120,19 @@ export class PetService {
 
     if (acknowledgement.acknowledged) {
       if (acknowledgement.deletedCount > 1) {
-        throw new Error("Unexpected error: Deleted pets count exceeded 1. Contact the developers immediately about this error.");
+        throw new Error(
+          "Unexpected error: Deleted pets count exceeded 1. Contact the developers immediately about this error.",
+        );
       } else if (acknowledgement.deletedCount == 0) {
-        console.warn("Unexpected result: Acknowledgement received, but did not remove anything.");
+        console.warn(
+          "Unexpected result: Acknowledgement received, but did not remove anything.",
+        );
       }
     } else {
       console.warn("Deletion not acknowledged.");
     }
 
-    return {acknowledgement, petForRemoval};
+    return { acknowledgement, petForRemoval };
   }
 
   async search(
@@ -205,17 +213,64 @@ export class PetService {
     return await PetModel.countDocuments({ userId });
   }
 
-  private async findPetElsePanic(petId : Types.ObjectId | string, requesterId? : Types.ObjectId | string) {
+  private async findPetElsePanic(
+    petId: Types.ObjectId | string,
+    requesterId?: Types.ObjectId | string,
+  ) {
     if (!requesterId) {
       throw new Error("Requester's user ID is missing.");
     }
 
-    const existingPet = await PetModel.findOne({_id: petId, userId : requesterId});
+    const existingPet = await PetModel.findOne({
+      _id: petId,
+      userId: requesterId,
+    });
 
     if (!existingPet) {
-      throw new Error("Pet document either does not exist or is not owned by the requester.");
+      throw new Error(
+        "Pet document either does not exist or is not owned by the requester.",
+      );
     }
 
     return existingPet;
+  }
+
+  /**
+   * Finds all pets that have been shared with a specific user ID.
+   * @param userId the ID of the user whose shared pets are to be retrieved
+   * @param requesterId the ID of the user making the request
+   * @returns a list of pets that have been shared with the specified user
+   */
+  async findSharedByUserId(
+    userId: string,
+    limit: number = 3,
+    page: number = 1,
+  ): Promise<PaginatedSharedPets> {
+    const [accessList, totalItems] = await Promise.all([
+      AccessModel.find({ userId, status: "active" })
+        .select("petId")
+        .populate({
+          path: "petId",
+          select: "name species breed photoUrl userId",
+          populate: {
+            path: "userId",
+            select: "firstName lastName",
+          },
+        })
+        .skip(limit * (page - 1))
+        .limit(limit)
+        .lean(),
+      AccessModel.countDocuments({ userId, status: "active" }),
+    ]);
+    const totalPages = Math.ceil(totalItems / limit);
+
+    return {
+      results: accessList as any as [SharedPet],
+      pagination: {
+        total: totalItems,
+        page: page,
+        pages: totalPages,
+      },
+    };
   }
 }

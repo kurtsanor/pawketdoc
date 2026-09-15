@@ -58,19 +58,4 @@ router.post(
   sharingController.createLink,
 );
 
-router.put(
-  "/pets/:petId/access/:vetId",
-  authenticate,
-  authorizeRoles("OWNER"),
-  validateRequest(sharingAccessParamsSchema, "params"),
-  sharingController.grant,
-);
-router.delete(
-  "/pets/:petId/access/:vetId",
-  authenticate,
-  authorizeRoles("OWNER"),
-  validateRequest(sharingAccessParamsSchema, "params"),
-  sharingController.revoke,
-);
-
 export default router;

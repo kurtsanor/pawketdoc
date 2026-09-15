@@ -1,90 +1,29 @@
 import ListGrid, { type LayoutMode } from "@/shared/components/list-grid";
-import { IconSearch } from "@tabler/icons-react";
+import { IconChevronDown, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { ToggleableDisplay } from "../components/toggleable-display";
 import { Header } from "@/shared/components/header";
-
-export interface SharedPet {
-  id: string;
-  name: string;
-  species: "Dog" | "Cat";
-  breed: string;
-  photoUrl?: string;
-  ownerName: string;
-  sharedOn: string;
-}
-
-const MOCK_PETS: SharedPet[] = [
-  {
-    id: "1",
-    name: "Mikado",
-    species: "Cat",
-    breed: "British Shorthair",
-    photoUrl: "/src/assets/cat.jpg",
-    ownerName: "Anna Reyes",
-    sharedOn: "2025-08-05",
-  },
-  {
-    id: "2",
-    name: "Bella",
-    species: "Dog",
-    breed: "Golden Retriever",
-    photoUrl: "/src/assets/cat.jpg",
-    ownerName: "Mark Santos",
-    sharedOn: "2025-08-02",
-  },
-  {
-    id: "3",
-    name: "Luna",
-    species: "Cat",
-    breed: "Siamese",
-    photoUrl: "/src/assets/cat.jpg",
-    ownerName: "Jen Cruz",
-    sharedOn: "2025-07-29",
-  },
-  {
-    id: "4",
-    name: "Max",
-    species: "Dog",
-    breed: "Labrador",
-    photoUrl: "/src/assets/cat.jpg",
-    ownerName: "Paul Dizon",
-    sharedOn: "2025-07-20",
-  },
-  {
-    id: "5",
-    name: "Charlie",
-    species: "Dog",
-    breed: "Beagle",
-    photoUrl: "/src/assets/cat.jpg",
-    ownerName: "Liza Tan",
-    sharedOn: "2025-07-15",
-  },
-  {
-    id: "6",
-    name: "Simba",
-    species: "Cat",
-    breed: "Persian",
-    photoUrl: "/src/assets/cat.jpg",
-    ownerName: "Kim Lopez",
-    sharedOn: "2025-07-10",
-  },
-];
+import { useSharedPets } from "../hooks/useSharedPets";
 
 /**
  * The SharedWithMePage component renders a page displaying pets whose health records have been shared with the vet.
  * @returns The rendered component.
  */
 export const SharedWithMePage = () => {
+  const {
+    data: results,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSharedPets();
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
-  const [search, setSearch] = useState("");
 
-  const filteredPets = MOCK_PETS.filter(
-    (pet) =>
-      pet.name.toLowerCase().includes(search.toLowerCase()) ||
-      pet.breed.toLowerCase().includes(search.toLowerCase()) ||
-      pet.ownerName.toLowerCase().includes(search.toLowerCase()),
-  );
+  const pets = results?.pages.flatMap((page) => page.data?.results ?? []) ?? [];
+
+  if (isLoading) {
+    return <div className="flex w-full justify-center">Loading...</div>;
+  }
 
   return (
     <div className="flex w-full justify-center">
@@ -101,8 +40,6 @@ export const SharedWithMePage = () => {
             </div>
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
               className="border border-neutral-200 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 w-full"
               placeholder="Search pets"
             />
@@ -112,15 +49,28 @@ export const SharedWithMePage = () => {
           </div>
         </div>
 
-        {filteredPets.length === 0 ? (
+        {pets.length === 0 ? (
           <div className="mt-8 rounded-md border border-neutral-200 p-8 text-center text-zinc-500">
             No shared pets found. Adjust your search query.
           </div>
         ) : (
-          <ToggleableDisplay
-            layoutMode={layoutMode}
-            filteredPets={filteredPets}
-          />
+          <ToggleableDisplay layoutMode={layoutMode} filteredPets={pets} />
+        )}
+
+        {/* Divider with pagination */}
+        {hasNextPage && (
+          <div className="flex items-center">
+            <div className="border-t h-px border-neutral-200 flex-1" />
+            <button
+              onClick={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+              className="rounded-full items-center inline-flex gap-2 py-1.5 hover:cursor-pointer text-accent px-4 hover:bg-neutral-200 font-semibold mx-2 tracking-tight"
+            >
+              Show more
+              <IconChevronDown size={16} />
+            </button>
+            <div className="border-t h-px border-neutral-200 flex-1" />
+          </div>
         )}
       </div>
     </div>
