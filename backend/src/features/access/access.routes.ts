@@ -4,6 +4,8 @@ import { AccessController } from "./access.controller.js";
 import authenticate from "../../middleware/auth.middleware.js";
 import { grantAccessSchema, revokeAccessSchema } from "./access.schema.js";
 import { validateRequest } from "../../middleware/validate.middleware.js";
+import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { sharingPetParamsSchema } from "../sharing/sharing.schema.js";
 
 const router = Router();
 
@@ -15,7 +17,7 @@ const accessController = container.resolve(AccessController);
  * @param petId the ID of the pet for which access is being granted.
  */
 router.post(
-  "/:petId/access",
+  "/pets/:petId",
   authenticate,
   validateRequest(grantAccessSchema),
   accessController.grant,
@@ -27,8 +29,18 @@ router.post(
  * @param id the ID of the pet for which access is being revoked.
  */
 router.delete(
-  "/:petId/access",
+  "/pets/:petId",
   authenticate,
   validateRequest(revokeAccessSchema),
   accessController.revoke,
 );
+
+router.get(
+  "/pets/:petId",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(sharingPetParamsSchema, "params"),
+  accessController.findAllWithAccess,
+);
+
+export default router;

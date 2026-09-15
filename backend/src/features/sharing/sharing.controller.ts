@@ -150,28 +150,6 @@ export class SharingController {
   };
 
   /**
-   * Retrieves the active veterinarian access grants for a pet.
-   * @returns a success response if successful, otherwise forwards the error to middleware
-   */
-  findAllWithAccess = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
-    try {
-      const data = await this.sharingService.findAllWithAccess({
-        petId: req.params.petId as string,
-        requesterId: req.user!.userId,
-      });
-      res
-        .status(200)
-        .json({ message: "Access list fetched successfully", data });
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  /**
    * Grants a verified veterinarian access to a pet.
    * @returns a success response if successful, otherwise forwards the error to middleware
    */

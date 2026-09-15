@@ -6,68 +6,35 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import { useUsersWithAccess } from "../../hooks/useUsersWithAccess";
+import { useParams } from "react-router-dom";
+import { useGrantAccess } from "../../hooks/useGrantAccess";
+import { useRevokeAccess } from "../../hooks/useRevokeAccess";
 
 const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
-
-interface VetOption {
-  id: string;
-  name: string;
-  clinic: string;
-  verified: boolean;
-}
-
-// Sample initial data: Vets who currently have access
-const INITIAL_ACCESS_VETS: VetOption[] = [
-  {
-    id: "1",
-    name: "Dr. Sarah Jenkins",
-    clinic: "Paws & Claws Clinic",
-    verified: true,
-  },
-];
-
-// Sample directory of all vets available to add
-const DIRECTORY_VETS: VetOption[] = [
-  {
-    id: "1",
-    name: "Dr. Sarah Jenkins",
-    clinic: "Paws & Claws Clinic",
-    verified: true,
-  },
-  {
-    id: "2",
-    name: "Dr. Mark Rivera",
-    clinic: "Central Vet Care",
-    verified: true,
-  },
-  {
-    id: "3",
-    name: "Dr. Elena Rostova",
-    clinic: "Metro Animal Hospital",
-    verified: true,
-  },
-  {
-    id: "4",
-    name: "Dr. James Wilson",
-    clinic: "City Vet Specialists",
-    verified: false,
-  },
-];
 
 interface GrantAccessProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpdateAccess?: (vets: VetOption[]) => void;
 }
 
-const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
+const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
+  const { petId } = useParams<{ petId: string }>(); // Replace with actual pet ID when available
   const [searchQuery, setSearchQuery] = useState("");
+
   const { data: results, isLoading } = useSearchVets(searchQuery);
+  const { data: accessList } = useUsersWithAccess(petId!); // Replace "petId" with the actual pet ID when available
+  const { mutateAsync: grant, isPending: isGrantPending } = useGrantAccess();
+  const { mutateAsync: revoke, isPending: isRevokePending } = useRevokeAccess();
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [accessList, setAccessList] =
-    useState<VetOption[]>(INITIAL_ACCESS_VETS);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Filter out vets who already have access from the search results
+  const finalResults = results?.data?.filter(
+    (vet) => !accessList?.data?.some((access) => access.userId._id === vet._id),
+  );
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -89,32 +56,7 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
     onClose();
   };
 
-  const handleAddVet = (vet: VetOption) => {
-    if (accessList.some((item) => item.id === vet.id)) return;
-
-    const updated = [...accessList, vet];
-
-    setAccessList(updated);
-
-    if (onUpdateAccess) {
-      onUpdateAccess(updated);
-    }
-
-    setSearchQuery("");
-    setIsDropdownOpen(false);
-  };
-
-  const handleRemoveVet = (vetId: string) => {
-    const updated = accessList.filter((item) => item.id !== vetId);
-
-    setAccessList(updated);
-
-    if (onUpdateAccess) {
-      onUpdateAccess(updated);
-    }
-  };
-
-  const searchResults = results?.data || [];
+  const searchResults = finalResults || [];
 
   if (!isOpen) return null;
 
@@ -169,7 +111,10 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
                   <button
                     key={vet._id}
                     type="button"
-                    // onClick={() => handleAddVet(vet)}
+                    onClick={() => {
+                      grant({ petId: petId!, userId: vet._id });
+                      setIsDropdownOpen(false);
+                    }}
                     className="flex w-full items-center hover:cursor-pointer justify-between rounded-md p-2 text-left transition-colors hover:bg-zinc-50"
                   >
                     {/* Vet Info */}
@@ -218,14 +163,17 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
           </span>
 
           <div className="flex max-h-48 flex-col gap-3 overflow-y-auto pr-1">
-            {accessList.length > 0 ? (
-              accessList.map((vet) => (
-                <div key={vet.id} className="flex items-center justify-between">
+            {accessList?.data && accessList?.data.length > 0 ? (
+              accessList?.data?.map((item) => (
+                <div
+                  key={item._id}
+                  className="flex items-center justify-between"
+                >
                   <div className="flex items-center gap-3">
                     <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                       <img
-                        src={`https://ui-avatars.com/api/?name=${vet.name}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
-                        alt={`${vet.name}`}
+                        src={`https://ui-avatars.com/api/?name=${item.userId.firstName} ${item.userId.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                        alt={`${item.userId.firstName} ${item.userId.lastName}`}
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -233,28 +181,28 @@ const GrantAccess = ({ isOpen, onClose, onUpdateAccess }: GrantAccessProps) => {
                     <div className="flex flex-col">
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-zinc-800">
-                          {vet.name}
+                          {item.userId.firstName} {item.userId.lastName}
                         </span>
 
-                        {vet.verified && (
-                          <IconRosetteDiscountCheckFilled
-                            size={14}
-                            className="text-sky-600"
-                            title="Verified Clinic"
-                          />
-                        )}
+                        <IconRosetteDiscountCheckFilled
+                          size={14}
+                          className="text-sky-600"
+                          title="Verified Clinic"
+                        />
                       </div>
 
                       <span className="text-sm text-zinc-500">
-                        {vet.clinic}
+                        {item.userId.clinicName || "N/A"}
                       </span>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => handleRemoveVet(vet.id)}
-                    className="rounded-md p-1.5 text-zinc-400 transition-colors hover:text-rose-600"
+                    onClick={() =>
+                      revoke({ petId: petId!, userId: item.userId._id })
+                    }
+                    className="rounded-md p-1.5 hover:cursor-pointer hover:bg-rose-100 text-zinc-400 transition-colors hover:text-rose-600"
                     title="Revoke Access"
                   >
                     <IconTrash size={20} />

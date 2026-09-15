@@ -275,19 +275,6 @@ export class SharingService {
   }
 
   /**
-   * Retrieves all active access grants for a pet after verifying its owner.
-   * Populates the veterinarian details for each grant.
-   * @param payload the access lookup details, including petId and requesterId
-   * @returns the active access grants with veterinarian details
-   */
-  async findAllWithAccess({ petId, requesterId }: PetSharingDto) {
-    await assertOwner(petId, requesterId);
-    return VetAccessModel.find({ petId, status: "active" })
-      .populate("vetId", "firstName lastName clinicName isVerified")
-      .lean();
-  }
-
-  /**
    * Grants an enabled, verified veterinarian access to a pet after verifying its owner.
    * Creates a new access grant or restores a previously revoked grant.
    * @param payload the access grant details, including petId, vetId, and requesterId

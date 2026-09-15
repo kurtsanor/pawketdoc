@@ -18,6 +18,14 @@ export type UnverifiedUser = {
 
 export type User = UnverifiedUser;
 
+export type AccessList = {
+  _id: string;
+  petId: string;
+  createdAt: Date;
+  status: string;
+  userId: User;
+};
+
 /**
  * RegistrationDetails type represents the structure of registration details for a specific user.
  * It includes the user's information and an array of their registration attachments.

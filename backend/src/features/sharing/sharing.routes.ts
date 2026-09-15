@@ -58,13 +58,6 @@ router.post(
   sharingController.createLink,
 );
 
-router.get(
-  "/pets/:petId/access",
-  authenticate,
-  authorizeRoles("OWNER"),
-  validateRequest(sharingPetParamsSchema, "params"),
-  sharingController.findAllWithAccess,
-);
 router.put(
   "/pets/:petId/access/:vetId",
   authenticate,

@@ -14,7 +14,13 @@ export class AccessController {
   grant = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const payload = req.body;
-      const access = await this.accessService.grant(payload);
+      const petId = req.params.petId;
+      const requesterId = req.user?.userId;
+      const access = await this.accessService.grant({
+        ...payload,
+        petId,
+        requesterId,
+      });
       res
         .status(201)
         .json({ message: "Access granted successfully", data: access });
@@ -31,7 +37,9 @@ export class AccessController {
   revoke = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const payload = req.body;
-      await this.accessService.revoke(payload);
+      const petId = req.params.petId;
+      const requesterId = req.user?.userId;
+      await this.accessService.revoke({ ...payload, petId, requesterId });
       res.status(200).json({ message: "Access revoked successfully" });
     } catch (error) {
       next(error);

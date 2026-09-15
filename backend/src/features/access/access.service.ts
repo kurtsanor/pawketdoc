@@ -7,6 +7,8 @@ import {
   RevokeAccessDto,
 } from "./access.types.js";
 import { AccessModel } from "./access.model.js";
+import { VetModel } from "../user/user.model.js";
+import { httpError } from "../sharing/sharing.policy.js";
 
 @injectable()
 export class AccessService {
@@ -27,11 +29,26 @@ export class AccessService {
       throw new Error("User is not the owner of the pet");
     }
 
-    // Create a new Access document with the provided details and return it.
-    return await AccessModel.create({
-      userId: payload.toGrantUserId,
-      petId: payload.petId,
+    const vet = await VetModel.exists({
+      _id: payload.toGrantUserId,
+      isVerified: true,
+      enabled: true,
     });
+    if (!vet) {
+      throw httpError(400, "Select an enabled, verified veterinarian");
+    }
+
+    // Create a new Access document with the provided details and return it.
+    return AccessModel.findOneAndUpdate(
+      { petId: payload.petId, userId: payload.toGrantUserId },
+      {
+        $set: {
+          status: "active",
+        },
+        $unset: { revokedAt: 1 },
+      },
+      { upsert: true, new: true, runValidators: true },
+    );
   }
 
   /**
@@ -50,7 +67,7 @@ export class AccessService {
     }
 
     // Update the Access document to set its status to "revoked" and record the revocation time.
-    await AccessModel.findByIdAndUpdate(
+    await AccessModel.findOneAndUpdate(
       { userId: payload.toRevokeUserId, petId: payload.petId },
       { status: "revoked", revokedAt: new Date() },
     );
@@ -73,7 +90,7 @@ export class AccessService {
     }
 
     return await AccessModel.find({ petId: payload.petId, status: "active" })
-      .populate("userId", "name email")
+      .populate("userId", "firstName lastName clinicName location email")
       .lean();
   }
 }

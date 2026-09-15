@@ -12,6 +12,7 @@ import cors from "cors";
 import multer from "multer";
 import sharingRoutes from "./features/sharing/sharing.routes.js";
 import vetRoutes from "./features/veterinarian/vet.router.js";
+import accessRoutes from "./features/access/access.routes.js";
 
 const app: Application = express();
 
@@ -37,6 +38,7 @@ app.use("/api/documents", documentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/records", recordRoutes);
 app.use("/api/pets", petRoutes);
+app.use("/api/access", accessRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/shares", sharingRoutes);
