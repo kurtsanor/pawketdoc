@@ -15,6 +15,7 @@ import type {
 } from "./record.types.js";
 import { createRecordSchema } from "./record.schema.js";
 import { hasVetAccess } from "../sharing/sharing.policy.js";
+import { AccessService } from "../access/access.service.js";
 
 type RequestUser = { userId: string; role: Roles };
 

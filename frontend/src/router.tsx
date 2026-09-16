@@ -95,7 +95,6 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        // handle: { breadcrumb: "Record Detail" },
                         element: <RecordDetailPage />,
                         id: "record-detail",
                         loader: async ({ params }) => {
@@ -199,8 +198,18 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        handle: { breadcrumb: "Record Detail" },
                         element: <RecordDetailPage />,
+                        id: "record-detail",
+                        loader: async ({ params }) => {
+                          return queryClient.fetchQuery({
+                            queryKey: ["record", params.recordId],
+                            queryFn: () => getRecordById(params.recordId!),
+                          });
+                        },
+                        handle: {
+                          breadcrumb: (data: ApiResponse<Record>) =>
+                            data.data?.title || "Record title",
+                        },
                       },
                     ],
                   },

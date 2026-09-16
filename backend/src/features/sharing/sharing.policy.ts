@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { PetModel } from "../pet/pet.model.js";
 import { VetModel } from "../user/user.model.js";
 import { VetAccessModel } from "../veterinarian/vetAccess.model.js";
+import { AccessModel } from "../access/access.model.js";
 
 export const httpError = (status: number, message: string) =>
   Object.assign(new Error(message), { status });
@@ -40,7 +41,7 @@ export async function assertOwner(petId: string, userId: string) {
 export async function hasVetAccess(petId: string, vetId: string) {
   const [vet, grant] = await Promise.all([
     VetModel.exists({ _id: vetId, enabled: true, isVerified: true }),
-    VetAccessModel.exists({ petId, vetId, status: "active" }),
+    AccessModel.exists({ petId, userId: vetId, status: "active" }),
   ]);
   return Boolean(vet && grant);
 }
