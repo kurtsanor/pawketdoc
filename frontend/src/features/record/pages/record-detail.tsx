@@ -176,8 +176,13 @@ const getRecordDetails = (record: Record): RecordDetailItem[] => {
   }
 };
 
-export const RecordDetailPage = () => {
-  const record = useRouteLoaderData("record-detail") as ApiResponse<Record>;
+type RecordDetailPageProps = {
+  isShared: boolean;
+};
+
+export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
+  const dataId = isShared ? "shared-record-detail" : "record-detail";
+  const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
 
   const recordData = record?.data!;
   const isVerified = true;

@@ -3,32 +3,33 @@ import { navLinks } from "../constants/navigation";
 import { NavButton } from "./nav-button";
 import { IconChevronsLeft, IconChevronsRight } from "@tabler/icons-react";
 import { useState } from "react";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 /**
  * The MainSidebar component renders the main sidebar navigation for the application.
  * @returns the rendered MainSidebar component.
  */
 export const MainSidebar = () => {
+  const { data: user } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const pathnames = useLocation().pathname.split("/").filter(Boolean);
 
-  const navigationItems = navLinks.map((link) => {
-    const isActive = pathnames.includes(link.normalizedPath);
+  const navigationItems = navLinks
+    .filter((link) => {
+      return link.roles.includes(user?.data.role as string);
+    })
+    .map((link) => {
+      const isActive = pathnames.includes(link.normalizedPath);
 
-    // if (link.roles.includes(user?.data.role!)) {
-    //   return <NavButton link={link} isActive={isActive} />;
-    // }
-    // return null;
-
-    return (
-      <NavButton
-        key={link.path}
-        link={link}
-        isActive={isActive}
-        isCollapsed={isCollapsed}
-      />
-    );
-  });
+      return (
+        <NavButton
+          key={link.path}
+          link={link}
+          isActive={isActive}
+          isCollapsed={isCollapsed}
+        />
+      );
+    });
 
   return (
     <aside

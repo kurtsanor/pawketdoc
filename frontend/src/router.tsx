@@ -95,7 +95,7 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        element: <RecordDetailPage />,
+                        element: <RecordDetailPage isShared={false} />,
                         id: "record-detail",
                         loader: async ({ params }) => {
                           return queryClient.fetchQuery({
@@ -198,8 +198,8 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        element: <RecordDetailPage />,
-                        id: "record-detail",
+                        element: <RecordDetailPage isShared={true} />,
+                        id: "shared-record-detail",
                         loader: async ({ params }) => {
                           return queryClient.fetchQuery({
                             queryKey: ["record", params.recordId],

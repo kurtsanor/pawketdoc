@@ -10,5 +10,6 @@ export const useAuth = () => {
   return useQuery({
     queryKey: ["me"],
     queryFn: me,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 };

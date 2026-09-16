@@ -13,14 +13,14 @@ export const navLinks = [
     path: "/dashboard",
     icon: IconLayoutDashboard,
     normalizedPath: "dashboard",
-    roles: ["ADMIN", "VETERINARIAN", "OWNER"],
+    roles: ["OWNER"],
   },
   {
     name: "Dashboard",
     path: "/lgu",
     icon: IconLayoutDashboard,
     normalizedPath: "lgu",
-    roles: ["ADMIN", "LGU"],
+    roles: ["ADMIN", "LGU", "OWNER"],
   },
   {
     name: "Pets",
