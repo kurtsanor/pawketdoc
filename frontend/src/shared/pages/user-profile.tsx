@@ -6,11 +6,19 @@ import {
   IconCalendar,
   IconShieldCheck,
   IconPencil,
-  IconArrowRight,
+  IconDownload,
+  IconExternalLink,
+  IconAlertTriangle,
 } from "@tabler/icons-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
 import { Header } from "../components/header";
 
 export const UserProfilePage = () => {
+  const [hasOptedOut, setHasOptedOut] = useState(
+    () => localStorage.getItem("pawketdoc-opted-out") === "true",
+  );
+
   const user = {
     name: "Maria Santos",
     role: "Pet Owner",
@@ -18,8 +26,6 @@ export const UserProfilePage = () => {
     phone: "+63 912 345 6789",
     location: "Makati City, Metro Manila",
     joinedAt: "2024-08-15",
-    avatarUrl: "/src/assets/cat.jpg",
-    bio: "Simple profile for managing account details and pet access.",
   };
 
   const details = [
@@ -32,11 +38,6 @@ export const UserProfilePage = () => {
       label: "Email",
       value: user.email,
       icon: IconMail,
-    },
-    {
-      label: "Phone",
-      value: user.phone,
-      icon: IconPhone,
     },
     {
       label: "Location",
@@ -59,80 +60,203 @@ export const UserProfilePage = () => {
     },
   ];
 
+  const handleExportData = () => {
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      profile: user,
+    };
+    const file = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: "application/json",
+    });
+    const downloadUrl = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = "pawketdoc-account-data.json";
+    link.click();
+    URL.revokeObjectURL(downloadUrl);
+    toast.success("Your account data is ready to download.");
+  };
+
+  const handleOptOut = () => {
+    if (
+      !hasOptedOut &&
+      !window.confirm(
+        "Opting out will stop PawketDoc from using your data for product improvements. Continue?",
+      )
+    ) {
+      return;
+    }
+
+    const nextValue = !hasOptedOut;
+    localStorage.setItem("pawketdoc-opted-out", String(nextValue));
+    setHasOptedOut(nextValue);
+    toast.success(
+      nextValue
+        ? "You have opted out of PawketDoc data use."
+        : "You have opted back in to PawketDoc data use.",
+    );
+  };
+
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-6xl p-6">
         <Header
-          title="Profile"
-          subtitle="Manage your account details and access information."
+          title="Settings"
+          subtitle="Manage your PawketDoc profile, preferences, and data."
         />
 
-        <section className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
-          {/* Left profile column */}
-          <div className="rounded-md border border-neutral-200 bg-white p-5">
-            <div className="flex flex-col items-center text-center">
-              <div className="relative">
-                <img
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  className="h-28 w-28 rounded-full border border-neutral-200 object-cover"
-                />
-                <div className="absolute -bottom-2 -right-2 rounded-full border border-neutral-200 bg-white p-2">
-                  <IconShieldCheck className="h-4 w-4 text-emerald-600" />
-                </div>
-              </div>
+        <section className="mt-8 grid gap-8 lg:grid-cols-[180px_1fr]">
+          <nav aria-label="Settings sections" className="hidden lg:block">
+            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              Account
+            </p>
+            <a
+              href="#profile"
+              className="mt-3 block border-l-2 border-accent px-3 py-2 text-sm font-semibold text-zinc-900"
+            >
+              Public profile
+            </a>
+            <a
+              href="#account"
+              className="block border-l-2 border-transparent px-3 py-2 text-sm text-zinc-500 hover:text-zinc-900"
+            >
+              Account
+            </a>
+            <a
+              href="#data-privacy"
+              className="block border-l-2 border-transparent px-3 py-2 text-sm text-zinc-500 hover:text-zinc-900"
+            >
+              Data and privacy
+            </a>
+          </nav>
 
-              <h2 className="mt-5 text-2xl font-bold tracking-tight">
-                {user.name}
-              </h2>
-              <p className="mt-1 text-sm text-zinc-500">{user.role}</p>
-
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-500">
-                {user.bio}
-              </p>
-
-              <button className="mt-5 inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50">
-                <IconPencil size={18} />
-                Edit Profile
-              </button>
-            </div>
-          </div>
-
-          {/* Right details panel */}
-          <div className="rounded-md border border-neutral-200 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold">Account Details</h2>
-                <p className="text-sm text-zinc-500">
-                  Basic contact and account information.
+          <div className="min-w-0 space-y-8">
+            <section id="profile" className="scroll-mt-6">
+              <div className="border-b border-neutral-200 pb-4">
+                <h2 className="text-xl font-semibold text-zinc-900">
+                  Public profile
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  The information associated with your PawketDoc account.
                 </p>
               </div>
-              <IconArrowRight className="text-zinc-400" />
-            </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {details.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="flex items-start gap-3 rounded-md border border-neutral-200 p-4"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-zinc-700">
-                      <Icon size={20} />
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              <div className="flex flex-col gap-3 border-b border-neutral-200 py-6 sm:flex-row sm:items-center">
+                <div className="relative h-17 w-17 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                  <img
+                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0D8ABC&color=fff&size=128`}
+                    alt={user.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xl font-semibold tracking-tight text-zinc-900 leading-tight">
+                    {user.name}
+                  </h3>
+                  <p className="text-zinc-500 leading-snug">{user.role}</p>
+                </div>
+                <button className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50">
+                  <IconPencil size={16} />
+                  Edit profile
+                </button>
+              </div>
+
+              <dl className="divide-y divide-neutral-200">
+                {details.slice(0, 4).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="grid gap-2 py-4 sm:grid-cols-[180px_1fr] sm:items-center"
+                    >
+                      <dt className="flex items-center gap-2 text-sm font-medium text-zinc-500">
                         {item.label}
                       </dt>
-                      <dd className="mt-1 wrap-break-word text-sm font-medium text-zinc-900">
+                      <dd className="wrap-break-word text-sm font-medium text-zinc-900">
                         {item.value}
                       </dd>
                     </div>
+                  );
+                })}
+              </dl>
+            </section>
+
+            <section id="account" className="scroll-mt-6">
+              <div className="border-b border-neutral-200 pb-4">
+                <h2 className="text-xl font-semibold text-zinc-900">Account</h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Account access and membership details.
+                </p>
+              </div>
+              <dl className="divide-y divide-neutral-200">
+                {details.slice(4).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="grid gap-2 py-4 sm:grid-cols-[180px_1fr] sm:items-center"
+                    >
+                      <dt className="flex items-center gap-2 text-sm font-medium text-zinc-500">
+                        {item.label}
+                      </dt>
+                      <dd className="text-sm font-medium text-zinc-900">
+                        {item.value}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+
+            <section id="data-privacy" className="scroll-mt-6">
+              <div className="border-b border-neutral-200 pb-4">
+                <h2 className="text-xl font-semibold text-zinc-900">
+                  Data and privacy
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Control your data and product improvement preferences.
+                </p>
+              </div>
+              <div className="divide-y divide-neutral-200 border-b border-neutral-200">
+                <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="font-medium text-zinc-900">
+                      Export your data
+                    </h3>
+                    <p className="mt-1 max-w-xl text-sm text-zinc-500">
+                      Download a JSON copy of your PawketDoc account
+                      information.
+                    </p>
                   </div>
-                );
-              })}
-            </div>
+                  <button
+                    onClick={handleExportData}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                  >
+                    <IconDownload size={16} />
+                    Export my data
+                  </button>
+                </div>
+                <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="font-medium text-zinc-900">
+                      PawketDoc data use
+                    </h3>
+                    <p className="mt-1 max-w-xl text-sm text-zinc-500">
+                      Opt out of using your account activity to improve
+                      PawketDoc.
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleOptOut}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50"
+                  >
+                    <IconAlertTriangle size={16} />
+                    {hasOptedOut ? "Opt back in" : "Opt out of PawketDoc"}
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
         </section>
       </div>

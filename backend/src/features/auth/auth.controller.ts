@@ -3,6 +3,7 @@ import { inject, injectable } from "tsyringe";
 import { AuthService } from "./auth.service.js";
 import { LoginDto, RegisterDto } from "./auth.types.js";
 import { UserModel } from "../user/user.model.js";
+import { CreateUserDto } from "../user/user.types.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class AuthController {
@@ -15,7 +16,7 @@ export class AuthController {
    */
   register = async (req: Request, res: Response, next: NextFunction) => {
     const filesArray = req.files as Express.Multer.File[] | undefined;
-    const payload: RegisterDto = {
+    const payload: CreateUserDto = {
       ...req.body,
       files: filesArray ?? [],
     };

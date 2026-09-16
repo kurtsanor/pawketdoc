@@ -18,7 +18,8 @@ export const useLogin = () => {
       navigate("/dashboard");
     },
     onError: (error: any) => {
-      toast("Invalid email or password.");
+      console.log(error.response);
+      toast(error.response.data.message || "Login failed. Please try again.");
     },
   });
 };
