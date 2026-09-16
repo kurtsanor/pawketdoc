@@ -19,6 +19,7 @@ interface OverviewHeaderProps {
   setIsQuickShareOpen: (isOpen: boolean) => void;
   setIsGrantVetOpen: (isOpen: boolean) => void;
   setIsEditModalOpen: (isOpen: boolean) => void;
+  isReadOnly?: boolean;
 }
 
 /**
@@ -32,6 +33,7 @@ export const OverviewHeader = ({
   setIsQuickShareOpen,
   setIsGrantVetOpen,
   setIsEditModalOpen,
+  isReadOnly,
 }: OverviewHeaderProps) => {
   const [isShareDropdownOpen, setIsShareDropdownOpen] = useState(false);
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
@@ -95,92 +97,94 @@ export const OverviewHeader = ({
           </div>
         </div>
 
-        <div className="flex gap-1">
-          <button
-            onClick={() => setIsEditModalOpen(true)}
-            className="bg-off-white border hover:cursor-pointer border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors"
-          >
-            <IconEdit size={20} />
-            Edit
-          </button>
-          {/* Share Record Dropdown */}
-          <div className="relative" ref={dropdownRef}>
+        {!isReadOnly && (
+          <div className="flex gap-1">
             <button
-              onClick={() => setIsShareDropdownOpen((prev) => !prev)}
-              className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
-              aria-expanded={isShareDropdownOpen}
+              onClick={() => setIsEditModalOpen(true)}
+              className="bg-off-white border hover:cursor-pointer border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors"
             >
-              <IconShare size={20} />
-              <span>Share Record</span>
-              <IconSelector size={21} />
+              <IconEdit size={20} />
+              Edit
             </button>
+            {/* Share Record Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setIsShareDropdownOpen((prev) => !prev)}
+                className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
+                aria-expanded={isShareDropdownOpen}
+              >
+                <IconShare size={20} />
+                <span>Share Record</span>
+                <IconSelector size={21} />
+              </button>
 
-            {isShareDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
-                <button
-                  onClick={() => {
-                    setIsShareDropdownOpen(false);
-                    setIsQuickShareOpen(true);
-                  }}
-                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
-                >
-                  <IconLink size={20} className="mt-0.5 shrink-0" />
-                  <div>
-                    <div className="font-medium text-zinc-900 tracking-tight">
-                      Share via QR or Link
+              {isShareDropdownOpen && (
+                <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
+                  <button
+                    onClick={() => {
+                      setIsShareDropdownOpen(false);
+                      setIsQuickShareOpen(true);
+                    }}
+                    className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
+                  >
+                    <IconLink size={20} className="mt-0.5 shrink-0" />
+                    <div>
+                      <div className="font-medium text-zinc-900 tracking-tight">
+                        Share via QR or Link
+                      </div>
                     </div>
-                  </div>
-                </button>
+                  </button>
 
-                <button
-                  onClick={() => {
-                    setIsShareDropdownOpen(false);
-                    setIsGrantVetOpen(true);
-                  }}
-                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
-                >
-                  <IconStethoscope
-                    size={20}
-                    className="mt-0.5 text-zinc-500 shrink-0"
-                  />
-                  <div>
-                    <div className="font-medium text-zinc-900 tracking-tight">
-                      Manage Vet Access
+                  <button
+                    onClick={() => {
+                      setIsShareDropdownOpen(false);
+                      setIsGrantVetOpen(true);
+                    }}
+                    className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
+                  >
+                    <IconStethoscope
+                      size={20}
+                      className="mt-0.5 text-zinc-500 shrink-0"
+                    />
+                    <div>
+                      <div className="font-medium text-zinc-900 tracking-tight">
+                        Manage Vet Access
+                      </div>
                     </div>
-                  </div>
-                </button>
-              </div>
-            )}
-          </div>
-          <div className="relative" ref={actionsDropdownRef}>
-            <button
-              onClick={() => {
-                setIsActionsDropdownOpen((prev) => !prev);
-                setIsShareDropdownOpen(false);
-              }}
-              className="bg-off-white hover:cursor-pointer h-full border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors"
-              aria-expanded={isActionsDropdownOpen}
-              aria-label="More pet actions"
-            >
-              <IconDotsVertical size={20} />
-            </button>
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="relative" ref={actionsDropdownRef}>
+              <button
+                onClick={() => {
+                  setIsActionsDropdownOpen((prev) => !prev);
+                  setIsShareDropdownOpen(false);
+                }}
+                className="bg-off-white hover:cursor-pointer h-full border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors"
+                aria-expanded={isActionsDropdownOpen}
+                aria-label="More pet actions"
+              >
+                <IconDotsVertical size={20} />
+              </button>
 
-            {isActionsDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-48 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
-                <button
-                  onClick={() => {
-                    setIsActionsDropdownOpen(false);
-                    setDelectConfirmationVisible(true);
-                  }}
-                  className="w-full hover:cursor-pointer text-left p-2 text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors"
-                >
-                  <IconTrash size={20} className="shrink-0" />
-                  <span className="font-medium">Delete Pet</span>
-                </button>
-              </div>
-            )}
+              {isActionsDropdownOpen && (
+                <div className="absolute right-0 mt-1.5 w-48 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
+                  <button
+                    onClick={() => {
+                      setIsActionsDropdownOpen(false);
+                      setDelectConfirmationVisible(true);
+                    }}
+                    className="w-full hover:cursor-pointer text-left p-2 text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors"
+                  >
+                    <IconTrash size={20} className="shrink-0" />
+                    <span className="font-medium">Delete Pet</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </header>
       <PetStats pet={pet} />
     </>

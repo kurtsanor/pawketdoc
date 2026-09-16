@@ -82,7 +82,7 @@ const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <PetOverviewPage />,
+                    element: <PetOverviewPage isShared={false} />,
                     handle: { breadcrumb: "Overview" },
                   },
                   {
@@ -171,11 +171,21 @@ const router = createBrowserRouter([
               {
                 path: ":petId",
                 element: <PetLayout />,
-                handle: { breadcrumb: "Mikado" },
+                id: "shared-pet-detail",
+                loader: async ({ params }) => {
+                  return queryClient.fetchQuery({
+                    queryKey: ["pet", params.petId],
+                    queryFn: () => findPetById(params.petId!),
+                  });
+                },
+                handle: {
+                  breadcrumb: (data: ApiResponse<Pet>) =>
+                    data.data?.name || "Pet name",
+                },
                 children: [
                   {
                     index: true,
-                    element: <PetOverviewPage />,
+                    element: <PetOverviewPage isShared={true} />,
 
                     handle: { breadcrumb: "Overview" },
                   },

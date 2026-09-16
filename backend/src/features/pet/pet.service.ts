@@ -1,4 +1,4 @@
-import { inject, injectable } from "tsyringe";
+import { delay, inject, injectable } from "tsyringe";
 import { PetModel } from "./pet.model.js";
 import {
   Pet,
@@ -16,7 +16,10 @@ import { AccessModel } from "../access/access.model.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
-  constructor(@inject(UploadService) private uploadService: UploadService) {}
+  constructor(
+    @inject(UploadService) private uploadService: UploadService,
+    @inject(AccessService) private accessService: AccessService,
+  ) {}
 
   /**
    * Creates a new pet.
@@ -198,10 +201,33 @@ export class PetService {
    * Finds a pet by its ID and ensures that the requester is the owner of the pet.
    * @param petId the ID of the pet to find
    * @param userId the ID of the user making the request
-   * @returns the pet document if found and owned by the user, or null if not found or not owned by the user
+   * @returns the pet document if found and accessible by the user, or null if not found or not accessible by the user
    */
-  async findByIdOwnedBy(petId: string, userId: string): Promise<Pet | null> {
-    return await PetModel.findOne({ _id: petId, userId }).lean();
+  async findByIdAccessibleBy(
+    petId: string,
+    user: { userId: string; role: string },
+  ): Promise<Pet | null> {
+    const pet = await PetModel.findById(petId).lean();
+    if (!pet) {
+      throw new Error("Pet not found.");
+    }
+
+    if (user.role === "OWNER" && pet.userId.toString() !== user.userId) {
+      throw new Error("Pet not owned by the user.");
+    }
+
+    if (user.role === "VETERINARIAN") {
+      const hasAccess = await this.accessService.existsByUserIdAndPetId(
+        user.userId,
+        petId,
+      );
+
+      if (!hasAccess) {
+        throw new Error("User does not have access to this pet.");
+      }
+    }
+
+    return pet;
   }
 
   /**

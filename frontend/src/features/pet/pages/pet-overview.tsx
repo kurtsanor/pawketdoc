@@ -8,13 +8,18 @@ import type { Pet } from "../types/pet.types";
 import type { ApiResponse } from "@/shared/types/api-response";
 import { PetFormModal } from "../components/modals/pet-form-modal";
 
+type PetOverviewPageProps = {
+  isShared: boolean;
+};
+
 /**
  * Renders the overview page for a pet.
  * @returns The rendered pet overview page.
  */
-export const PetOverviewPage = () => {
+export const PetOverviewPage = ({ isShared }: PetOverviewPageProps) => {
   const navigate = useNavigate();
-  const result = useRouteLoaderData("pet-detail") as ApiResponse<Pet>;
+  const dataId = isShared ? "shared-pet-detail" : "pet-detail";
+  const result = useRouteLoaderData(dataId) as ApiResponse<Pet>;
 
   const [isQuickShareOpen, setIsQuickShareOpen] = useState(false);
   const [isGrantVetOpen, setIsGrantVetOpen] = useState(false);
@@ -34,6 +39,7 @@ export const PetOverviewPage = () => {
           setIsQuickShareOpen={setIsQuickShareOpen}
           setIsGrantVetOpen={setIsGrantVetOpen}
           setIsEditModalOpen={setIsEditModalOpen}
+          isReadOnly={isShared}
         />
       </div>
 

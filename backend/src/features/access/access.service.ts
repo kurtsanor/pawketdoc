@@ -1,4 +1,4 @@
-import { inject, injectable } from "tsyringe";
+import { delay, inject, injectable } from "tsyringe";
 import { PetService } from "../pet/pet.service.js";
 import {
   Access,
@@ -12,7 +12,9 @@ import { httpError } from "../sharing/sharing.policy.js";
 
 @injectable()
 export class AccessService {
-  constructor(@inject(PetService) private petService: PetService) {}
+  constructor(
+    @inject(delay(() => PetService)) private petService: PetService,
+  ) {}
 
   /**
    * Grants access to a pet for a specific user.
@@ -92,5 +94,23 @@ export class AccessService {
     return await AccessModel.find({ petId: payload.petId, status: "active" })
       .populate("userId", "firstName lastName clinicName location email")
       .lean();
+  }
+
+  /**
+   * Checks if a specific user has active access to a specific pet.
+   * @param userId the ID of the user to check access for.
+   * @param petId the ID of the pet to check access for.
+   * @returns true if the user has active access to the pet, false otherwise.
+   */
+  async existsByUserIdAndPetId(
+    userId: string,
+    petId: string,
+  ): Promise<boolean> {
+    const access = await AccessModel.findOne({
+      userId,
+      petId,
+      status: "active",
+    }).lean();
+    return !!access;
   }
 }

@@ -70,8 +70,8 @@ router.get(
 router.get(
   "/:petId",
   authenticate,
-  authorizeRoles("OWNER"),
-  petController.findByIdOwnedBy,
+  authorizeRoles("OWNER", "VETERINARIAN"),
+  petController.findByIdAccessibleBy,
 );
 
 /**

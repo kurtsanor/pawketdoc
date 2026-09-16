@@ -51,13 +51,20 @@ export class PetController {
 
   /**
    * Finds a pet by its ID and ensures that the requester is the owner of the pet.
-   * @returns a success message and the pet document if found and owned by the user.
+   * @returns a success message and the pet document if found and accessible by the user.
    */
-  findByIdOwnedBy = async (req: Request, res: Response, next: NextFunction) => {
+  findByIdAccessibleBy = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
     try {
       const petId = req.params.petId as string;
       const userId = req.user?.userId as string;
-      const response = await this.petService.findByIdOwnedBy(petId, userId);
+      const response = await this.petService.findByIdAccessibleBy(petId, {
+        userId,
+        role: req.user?.role as string,
+      });
       if (!response) {
         return res
           .status(404)
