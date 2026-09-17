@@ -219,7 +219,7 @@ const DatePicker = ({
       <button
         type="button"
         onClick={() => setShowCalendar((state) => !state)}
-        className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+        className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
       >
         <span className={selectedDate ? "text-zinc-900" : "text-zinc-400"}>
           {selectedDate ? formatDisplayDate(selectedDate) : placeholder}
@@ -229,7 +229,7 @@ const DatePicker = ({
       </button>
 
       {showCalendar && (
-        <div className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-200 bg-white p-3 shadow-lg">
+        <div className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-300 bg-white p-3 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"
@@ -409,7 +409,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                 type="button"
                 ref={typeButtonRef}
                 onClick={() => setShowTypeDropdown((state) => !state)}
-                className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               >
                 {selectedTypeOption ? (
                   <span className="flex items-center gap-2 text-zinc-900">
@@ -426,7 +426,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               {showTypeDropdown && (
                 <div
                   ref={typeDropdownRef}
-                  className="absolute z-20 mt-2 w-full overflow-hidden rounded-md border border-neutral-200 bg-white p-2 shadow-lg"
+                  className="absolute z-20 mt-2 w-full overflow-hidden rounded-md border border-neutral-300 bg-white p-2 shadow-lg"
                 >
                   {recordTypeOptions.map((option) => (
                     <button
@@ -472,7 +472,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               type="text"
               {...register("title")}
               placeholder="e.g. Annual Checkup Note, Routine Follow-up"
-              className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               disabled={isSubmitting}
             />
 
@@ -513,7 +513,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   type="text"
                   {...register("vaccineName")}
                   placeholder="e.g. Rabies, DHPP"
-                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -534,7 +534,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                     type="text"
                     {...register("manufacturer")}
                     placeholder="e.g. Zoetis"
-                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                     disabled={isSubmitting}
                   />
 
@@ -554,7 +554,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                     type="text"
                     {...register("batchNumber")}
                     placeholder="e.g. A123456"
-                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                     disabled={isSubmitting}
                   />
 
@@ -600,7 +600,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   rows={2}
                   {...register("findings")}
                   placeholder="Clinical examination findings..."
-                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -620,7 +620,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   type="text"
                   {...register("diagnosis")}
                   placeholder="e.g. Upper Respiratory Infection"
-                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -645,7 +645,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   type="text"
                   {...register("treatmentName")}
                   placeholder="e.g. Fluid Therapy"
-                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -665,7 +665,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   rows={3}
                   {...register("description")}
                   placeholder="Describe the treatment protocol..."
-                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -690,7 +690,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   type="text"
                   {...register("medicationName")}
                   placeholder="e.g. Amoxicillin"
-                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -711,7 +711,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                     type="text"
                     {...register("dosage")}
                     placeholder="e.g. 50mg"
-                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                     disabled={isSubmitting}
                   />
 
@@ -731,7 +731,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                     type="text"
                     {...register("frequency")}
                     placeholder="e.g. Twice daily"
-                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                     disabled={isSubmitting}
                   />
 
@@ -751,7 +751,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                     type="text"
                     {...register("duration")}
                     placeholder="e.g. 7 days"
-                    className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                    className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                     disabled={isSubmitting}
                   />
 
@@ -777,7 +777,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   type="text"
                   {...register("testName")}
                   placeholder="e.g. Complete Blood Count (CBC)"
-                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -797,7 +797,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   rows={3}
                   {...register("results")}
                   placeholder="Summary of lab test results..."
-                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -822,7 +822,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   type="text"
                   {...register("procedureName")}
                   placeholder="e.g. Spay/Neuter, Dental Cleaning"
-                  className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -840,7 +840,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
 
                 <select
                   {...register("procedureType")}
-                  className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 >
                   <option value="">Select type</option>
@@ -867,7 +867,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   rows={3}
                   {...register("description")}
                   placeholder="Details regarding the procedure executed..."
-                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -890,7 +890,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
 
                 <select
                   {...register("category")}
-                  className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full rounded-md border border-neutral-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 >
                   <option value="">Select category</option>
@@ -918,7 +918,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                   rows={3}
                   {...register("symptoms")}
                   placeholder="Observed symptoms or behavioral signs..."
-                  className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+                  className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   disabled={isSubmitting}
                 />
 
@@ -941,7 +941,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               rows={3}
               {...register("notes")}
               placeholder="Add general details or clinical notes"
-              className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               disabled={isSubmitting}
             />
 
@@ -972,7 +972,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <IconPaperclip size={16} />
                 {attachment ? "Change file" : "Upload file"}

@@ -282,7 +282,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="relative flex h-28 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-zinc-50 transition-all duration-200 hover:ring-1 hover:ring-zinc-100 hover:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent/10"
+                className="relative flex h-28 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-300 bg-zinc-50 transition-all duration-200 hover:ring-1 hover:ring-zinc-100 hover:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               >
                 {photo ? (
                   <>
@@ -353,7 +353,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
             <input
               type="text"
               placeholder="e.g. Mikado"
-              className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               {...register("name")}
               disabled={isSubmitting || isPending || isUpdating}
             />
@@ -389,10 +389,10 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
                       })
                     }
                     disabled={isSubmitting || isPending || isUpdating}
-                    className={`group relative flex h-10 items-center justify-between overflow-visible rounded-md border px-4 py-2 text-base transition-all focus:outline-none focus:ring-1 focus:ring-accent ${
+                    className={`group relative flex h-10 items-center justify-between overflow-visible rounded-md border px-4 py-2 text-base transition-all focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 ${
                       isSelected
                         ? "bg-accent *:text-white border-none font-semibold"
-                        : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
+                        : "border-neutral-300 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
                     }`}
                   >
                     <span>{name}</span>
@@ -428,7 +428,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
             <input
               type="text"
               placeholder="e.g. British Shorthair"
-              className="w-full rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               {...register("breed")}
               disabled={isSubmitting || isPending || isUpdating}
             />
@@ -450,7 +450,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
               ref={inputRef}
               onClick={() => setShowCalendar((prev) => !prev)}
               disabled={isSubmitting || isPending || isUpdating}
-              className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className={birthdate ? "text-zinc-900" : "text-zinc-400"}>
                 {birthdate ? formatDisplayDate(birthdate) : "Select date"}
@@ -462,7 +462,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
             {showCalendar && (
               <div
                 ref={calendarRef}
-                className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-200 bg-white p-3 shadow-lg"
+                className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-300 bg-white p-3 shadow-lg"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <button
@@ -549,7 +549,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
                     className={`flex h-10 items-center justify-between rounded-md border px-4 py-2 transition-all focus:outline-none ${
                       isSelected
                         ? activeClass
-                        : "border-neutral-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
+                        : "border-neutral-300 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
                     }`}
                   >
                     <span>{type}</span>
@@ -605,7 +605,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
                       })
                     }
                     disabled={isSubmitting || isPending}
-                    className={`flex border-neutral-200 h-10 items-center justify-between rounded-md border bg-white px-4 py-2 transition-all focus:outline-none ${
+                    className={`flex border-neutral-300 h-10 items-center justify-between rounded-md border bg-white px-4 py-2 transition-all focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 ${
                       isSelected
                         ? "font-semibold text-zinc-900"
                         : "text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50"
@@ -638,7 +638,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
             <textarea
               rows={3}
               placeholder="A short description about your pet..."
-              className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+              className="w-full resize-none rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               {...register("biography")}
               disabled={isSubmitting || isPending || isUpdating}
             />

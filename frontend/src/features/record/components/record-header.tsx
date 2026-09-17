@@ -26,19 +26,19 @@ export const RecordHeader = ({ setIsModalOpen }: RecordHeaderProps) => {
           {/* Input Field */}
           <input
             type="text"
-            className="border border-gray-200 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent-hover w-full"
+            className="border border-neutral-300 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 w-full"
             placeholder="Title, Description, or Date"
           />
         </div>
 
         <div className="flex gap-2">
-          <button className="bg-off-white border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors">
+          <button className="bg-off-white hover:cursor-pointer border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3">
             <IconFilter size={20} />
             Filter
           </button>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
+            className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
           >
             <IconPlus size={20} />
             Add Record

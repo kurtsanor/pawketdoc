@@ -101,7 +101,7 @@ export const OverviewHeader = ({
           <div className="flex gap-1">
             <button
               onClick={() => setIsEditModalOpen(true)}
-              className="bg-off-white border hover:cursor-pointer border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors"
+              className="bg-off-white border hover:cursor-pointer border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
             >
               <IconEdit size={20} />
               Edit
@@ -110,7 +110,7 @@ export const OverviewHeader = ({
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsShareDropdownOpen((prev) => !prev)}
-                className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
+                className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                 aria-expanded={isShareDropdownOpen}
               >
                 <IconShare size={20} />
@@ -119,13 +119,13 @@ export const OverviewHeader = ({
               </button>
 
               {isShareDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
+                <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-300 shadow-sm p-1 z-20">
                   <button
                     onClick={() => {
                       setIsShareDropdownOpen(false);
                       setIsQuickShareOpen(true);
                     }}
-                    className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
+                    className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   >
                     <IconLink size={20} className="mt-0.5 shrink-0" />
                     <div>
@@ -140,7 +140,7 @@ export const OverviewHeader = ({
                       setIsShareDropdownOpen(false);
                       setIsGrantVetOpen(true);
                     }}
-                    className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors"
+                    className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   >
                     <IconStethoscope
                       size={20}
@@ -161,7 +161,7 @@ export const OverviewHeader = ({
                   setIsActionsDropdownOpen((prev) => !prev);
                   setIsShareDropdownOpen(false);
                 }}
-                className="bg-off-white hover:cursor-pointer h-full border border-neutral-200 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors"
+                className="bg-off-white hover:cursor-pointer h-full border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                 aria-expanded={isActionsDropdownOpen}
                 aria-label="More pet actions"
               >
@@ -169,13 +169,13 @@ export const OverviewHeader = ({
               </button>
 
               {isActionsDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-48 rounded-md bg-white border border-neutral-200 shadow-sm p-1 z-20">
+                <div className="absolute right-0 mt-1.5 w-48 rounded-md bg-white border border-neutral-300 shadow-sm p-1 z-20">
                   <button
                     onClick={() => {
                       setIsActionsDropdownOpen(false);
                       setDelectConfirmationVisible(true);
                     }}
-                    className="w-full hover:cursor-pointer text-left p-2 text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors"
+                    className="w-full hover:cursor-pointer text-left p-2 text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   >
                     <IconTrash size={20} className="shrink-0" />
                     <span className="font-medium">Delete Pet</span>

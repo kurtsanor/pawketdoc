@@ -84,7 +84,7 @@ export const RegisterForm = () => {
         <label className="block font-medium mb-1">Account Type</label>
 
         <select
-          className="w-full border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          className="w-full border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
           value={selectedRole}
           disabled={isSubmitting || isPending}
           onChange={(e) =>
@@ -119,7 +119,7 @@ export const RegisterForm = () => {
 
           <input
             type="text"
-            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+            className="border w-full border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
             placeholder="John"
             {...register("firstName")}
             disabled={isSubmitting || isPending}
@@ -137,7 +137,7 @@ export const RegisterForm = () => {
 
           <input
             type="text"
-            className="border w-full border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+            className="border w-full border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
             placeholder="Doe"
             {...register("lastName")}
             disabled={isSubmitting || isPending}
@@ -181,7 +181,7 @@ export const RegisterForm = () => {
         <div className="relative">
           <input
             type="text"
-            className="w-full border border-neutral-200 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+            className="w-full border border-neutral-300 rounded-md py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
             placeholder="Search city or municipality"
             value={isLocationDropdownOpen ? locationQuery : selectedLocation}
             onFocus={() => {
@@ -217,7 +217,7 @@ export const RegisterForm = () => {
         </div>
 
         {isLocationDropdownOpen && (
-          <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-neutral-200 bg-white shadow-lg">
+          <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-neutral-300 bg-white shadow-lg">
             {filteredLocations.length > 0 ? (
               filteredLocations.map((cityOrMunicipality) => (
                 <button
@@ -262,7 +262,7 @@ export const RegisterForm = () => {
 
         <input
           type="email"
-          className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          className="border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
           placeholder="you@example.com"
           {...register("email")}
           disabled={isSubmitting || isPending}
@@ -279,7 +279,7 @@ export const RegisterForm = () => {
 
         <input
           type="password"
-          className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          className="border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
           placeholder="••••••••"
           {...register("password")}
           disabled={isSubmitting || isPending}
@@ -300,7 +300,7 @@ export const RegisterForm = () => {
 
             <input
               type="text"
-              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+              className="border border-neutral-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               placeholder="PRC-12345"
               {...register("prcLicense")}
               disabled={isSubmitting || isPending}
@@ -318,7 +318,7 @@ export const RegisterForm = () => {
 
             <input
               type="text"
-              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent-hover"
+              className="border border-neutral-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               placeholder="Animal Care Clinic"
               {...register("clinicName")}
               disabled={isSubmitting || isPending}
@@ -344,7 +344,7 @@ export const RegisterForm = () => {
             <input
               type="file"
               accept=".jpg,.jpeg,.png,.pdf"
-              className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+              className="border border-neutral-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               {...register("proofOfRegistration")}
               disabled={isSubmitting || isPending}
             />
@@ -374,7 +374,7 @@ export const RegisterForm = () => {
           <input
             type="file"
             accept=".jpg,.jpeg,.png,.pdf"
-            className="border border-neutral-200 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent-hover"
+            className="border border-neutral-300 w-full rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
             {...register("proofOfAuthorization")}
             disabled={isSubmitting || isPending}
           />
