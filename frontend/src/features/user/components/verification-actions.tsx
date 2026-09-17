@@ -21,9 +21,8 @@ export const VerificationActions = ({
       <button
         onClick={onReject}
         type="button"
-        className="flex h-9 items-center justify-center gap-1.5 rounded-md px-3 font-medium text-red-error transition-colors hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+        className="flex bg-neutral-100 h-9 items-center justify-center gap-1.5 rounded-md px-3 font-medium transition-colors hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
       >
-        <IconX size={16} aria-hidden="true" />
         Reject
       </button>
 
@@ -32,7 +31,6 @@ export const VerificationActions = ({
         type="button"
         className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-accent px-3 font-medium text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
       >
-        <IconCheck size={16} aria-hidden="true" />
         Approve
       </button>
     </div>

@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { verifyUser } from "../api/verify-user";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { queryClient } from "@/lib/query-client";
 
 /**
  * Hook to verify a user by their ID. It uses React Query's useMutation to handle the verification process.
@@ -14,6 +15,7 @@ export const useVerify = (userId: string) => {
   return useMutation({
     mutationFn: () => verifyUser(userId),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users", userId] });
       toast("User is now verified!");
       navigate("/verifications");
     },

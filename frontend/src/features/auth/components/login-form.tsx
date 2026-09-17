@@ -37,7 +37,7 @@ export const LoginForm = () => {
         <h1 className="mb-1">Email</h1>
         <input
           type="email"
-          className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          className="border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
           placeholder="you@example.com"
           {...register("email")}
           disabled={isSubmitting || isPending}
@@ -51,7 +51,7 @@ export const LoginForm = () => {
         <h1 className="mb-1">Password</h1>
         <input
           type="password"
-          className="border border-neutral-200 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
+          className="border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
           placeholder="••••••••"
           {...register("password")}
           disabled={isSubmitting || isPending}

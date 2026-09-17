@@ -34,11 +34,12 @@ export const VerificationDetailPage = () => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-6xl p-6">
-        <div className="grid overflow-hidden rounded-md border border-neutral-200 bg-white lg:grid-cols-[380px_1fr]">
+        <div className="grid overflow-hidden rounded-md border-neutral-200 bg-white lg:grid-cols-[380px_1fr]">
           {/* Left panel */}
           <aside className="flex flex-col border-b border-neutral-200 lg:border-b-0 lg:border-r">
             {/* Applicant */}
             <VerificationApplicant user={data?.data?.user!} />
+            <div className="mb-4" />
             {/* Application details */}
             <VerificationDetails user={data?.data?.user!} />
             {/* Actions */}

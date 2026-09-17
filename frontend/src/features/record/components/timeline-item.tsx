@@ -16,7 +16,7 @@ interface TimelineItemProps {
  * Renders a single health record timeline item.
  */
 export const TimelineItem = ({ record }: TimelineItemProps) => {
-  const isVerified = true;
+  const isVerified = record.userId.isVerified;
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   return (

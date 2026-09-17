@@ -22,7 +22,7 @@ export const AttachmentHeader = ({
   attachment,
 }: AttachmentHeaderProps) => {
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-neutral-100 bg-white px-4 py-3">
+    <header className="flex items-center justify-between gap-4 border-b border-neutral-100 bg-white px-4 pb-4">
       <div className="min-w-0">
         <h2 className="line-clamp-1 font-semibold tracking-tight">
           {attachment.fileName}

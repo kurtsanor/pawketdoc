@@ -184,7 +184,7 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
   const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
 
   const recordData = record?.data!;
-  const isVerified = true;
+  const isVerified = record.data?.userId.isVerified;
   const details = getRecordDetails(recordData);
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 

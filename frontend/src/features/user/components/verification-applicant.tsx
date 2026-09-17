@@ -1,10 +1,9 @@
+import { userImages } from "@/shared/constants/user-images";
 import type { UnverifiedUser } from "../types/user.types";
 
 interface VerificationApplicantProps {
   user: UnverifiedUser;
 }
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
 /**
  * A component that displays the applicant's name, role, and a "New" badge for a pending account verification.
@@ -13,14 +12,15 @@ const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
  */
 export const VerificationApplicant = ({ user }: VerificationApplicantProps) => {
   const fullName = `${user.firstName} ${user.lastName}`;
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   return (
-    <div className="border-b border-neutral-100 p-4">
+    <div className="pr-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
             <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+              src={userImage}
               alt={fullName}
               className="h-full w-full object-cover"
             />

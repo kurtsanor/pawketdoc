@@ -198,7 +198,7 @@ export class RecordService {
     if (!record) throw httpError(404, "Record not found");
 
     await this.assertPetAccess(record.petId.toString(), user);
-    return record.populate("userId", "firstName lastName role");
+    return record.populate("userId", "firstName lastName role isVerified");
   }
 
   /**
@@ -210,7 +210,7 @@ export class RecordService {
     const record = await RecordModel.findById(recordId);
     if (!record) throw httpError(404, "Record not found");
 
-    return record.populate("userId", "firstName lastName role");
+    return record.populate("userId", "firstName lastName role isVerified");
   }
 
   /**

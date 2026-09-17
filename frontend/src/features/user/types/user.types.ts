@@ -42,6 +42,7 @@ export type RegistrationDetails = {
     veterinaryLicenseNumber?: string;
     email: string;
     createdAt: string;
+    enabled: boolean;
   };
   attachments: {
     publicId: string;

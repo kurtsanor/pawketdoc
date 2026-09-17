@@ -224,10 +224,12 @@ export const ShareRecordDetailPage = () => {
                   {record?.data?.userId?.firstName}{" "}
                   {record?.data?.userId?.lastName}
                 </span>
-                <IconRosetteDiscountCheckFilled
-                  size={14}
-                  className="text-sky-600"
-                />
+                {record?.data?.userId.isVerified && (
+                  <IconRosetteDiscountCheckFilled
+                    size={14}
+                    className="text-sky-600"
+                  />
+                )}
               </span>
 
               <p className="mt-3 flex items-center gap-2 text-base font-medium">
@@ -238,10 +240,12 @@ export const ShareRecordDetailPage = () => {
               </p>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sky-600">
-              <IconRosetteDiscountCheckFilled size={16} />
-              Verified
-            </span>
+            {record?.data?.userId.isVerified && (
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sky-600">
+                <IconRosetteDiscountCheckFilled size={16} />
+                Verified
+              </span>
+            )}
           </div>
         </div>
 
