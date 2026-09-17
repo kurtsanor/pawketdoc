@@ -1,12 +1,11 @@
 import { IconChevronRight, IconFileDescription } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
+import { userImages } from "@/shared/constants/user-images";
 import type { UnverifiedUser } from "../types/user.types";
 
 interface VerificationCardGridProps {
   details: UnverifiedUser;
 }
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
 /**
  * Card component that displays a pending account verification in a grid layout.
@@ -23,6 +22,7 @@ export const VerificationCardGrid = ({
     : details.clinicName || "N/A";
 
   const fullName = `${details.firstName} ${details.lastName}`;
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   return (
     <Link
@@ -52,7 +52,7 @@ export const VerificationCardGrid = ({
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
               <img
-                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                src={userImage}
                 alt={fullName}
                 className="h-full w-full object-cover"
               />

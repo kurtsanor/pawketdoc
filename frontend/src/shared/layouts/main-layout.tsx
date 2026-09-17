@@ -3,8 +3,7 @@ import { Topbar } from "./topbar";
 import { MainSidebar } from "../components/main-sidebar";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
+import { userImages } from "@/shared/constants/user-images";
 
 /**
  * The MainLayout component serves as the primary layout for the application, providing a consistent structure with a sidebar and topbar. It uses React Router's Outlet to render nested routes within the main content area.
@@ -12,6 +11,7 @@ const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
  */
 const MainLayout = () => {
   const { data: user, isLoading } = useAuth();
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   if (isLoading) {
     return <div>Loading User...</div>;
@@ -26,7 +26,7 @@ const MainLayout = () => {
           <div className="flex items-center gap-2">
             <div className="relative h-6.5 w-6.5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
               <img
-                src={`https://ui-avatars.com/api/?name=${user?.data.firstName}+${user?.data.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                src={userImage}
                 alt={`${user?.data.firstName} ${user?.data.lastName}`}
                 className="h-full w-full object-cover"
               />

@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "@/utils/dateFormatter";
+import { userImages } from "@/shared/constants/user-images";
 import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import type { UnverifiedUser } from "../types/user.types";
 
@@ -7,8 +8,6 @@ interface UserRowProps {
   setSelected: (user: UserRowProps["user"]) => void;
 }
 
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
-
 /**
  * Table row component that displays information about a user, including their name, email, role, status, organization or LGU office, and last active date. It also provides buttons for enabling or disabling the user account.
  * @param param0 the props for the UserRow component, including the user details and a callback function for setting the selected user.
@@ -16,6 +15,7 @@ const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
  */
 export const UserRow = ({ user, setSelected }: UserRowProps) => {
   const isActive = user.enabled === true;
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   return (
     <tr
@@ -27,7 +27,7 @@ export const UserRow = ({ user, setSelected }: UserRowProps) => {
         <div className="flex items-center gap-3">
           <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
             <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.firstName + " " + user.lastName)}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+              src={userImage}
               alt={user.firstName}
               className="h-full w-full object-cover"
             />

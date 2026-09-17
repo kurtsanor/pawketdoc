@@ -15,6 +15,7 @@ import {
 import { Link, useParams } from "react-router-dom";
 import type { Record } from "@/features/record/types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
+import { userImages } from "@/shared/constants/user-images";
 import { useSharedRecord } from "../hooks/useSharedRecord";
 import { getSharedAttachment } from "../api/get-shared-attachment";
 import toast from "react-hot-toast";
@@ -172,6 +173,7 @@ export const ShareRecordDetailPage = () => {
   const { token, recordId } = useParams<{ token: string; recordId: string }>();
 
   const { data: record, isLoading } = useSharedRecord(token!, recordId!);
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
   const recordData = record?.data;
   const visibleDetails = recordData
     ? getRecordDetails(recordData).filter(
@@ -213,7 +215,7 @@ export const ShareRecordDetailPage = () => {
               <span className="flex items-center gap-1.5">
                 <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                   <img
-                    src="https://ui-avatars.com/api/?name=Maria+Santos&background=0D8ABC&color=fff&size=32"
+                    src={userImage}
                     alt="Maria Santos"
                     className="h-full w-full object-cover"
                   />

@@ -5,9 +5,8 @@ import {
   IconChevronsRight,
 } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
+import { userImages } from "@/shared/constants/user-images";
 import type { Record } from "../types/record.types";
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
 interface TimelineItemProps {
   record: Record;
@@ -18,6 +17,7 @@ interface TimelineItemProps {
  */
 export const TimelineItem = ({ record }: TimelineItemProps) => {
   const isVerified = true;
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   return (
     <div key={record._id} className="flex gap-0 group">
@@ -99,7 +99,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
               <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                 {record.userId ? (
                   <img
-                    src={`https://ui-avatars.com/api/?name=${record.userId.firstName}+${record.userId.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                    src={userImage}
                     alt={`${record.userId.firstName} ${record.userId.lastName}`}
                     className="h-full w-full object-cover"
                   />

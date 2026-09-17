@@ -1,12 +1,10 @@
-import { IconUser } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
+import { userImages } from "@/shared/constants/user-images";
 import type { SharedPetDto } from "../types/sharing.types";
 
 interface SharedPetCardGridProps {
   pet: SharedPetDto;
 }
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
 /**
  * Card component that displays information about a shared pet in a grid layout,
@@ -16,6 +14,8 @@ const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
  * @returns the rendered SharedPetCardGrid component.
  */
 export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
+
   return (
     <Link
       className="group flex flex-col border-neutral-200 rounded-md"
@@ -45,7 +45,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
           <div className="flex items-center gap-1.5 text-sm text-zinc-500">
             <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
               <img
-                src={`https://ui-avatars.com/api/?name=${pet.petId.userId.firstName}+${pet.petId.userId.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                src={userImage}
                 alt={pet.petId.userId.firstName}
                 className="h-full w-full object-cover"
               />

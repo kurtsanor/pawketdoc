@@ -1,73 +1,9 @@
 import { Header } from "@/shared/components/header";
-import { IconPaw, IconClockHeart, IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { MetricGrid } from "../components/metric-grid";
 import { AppointmentList } from "../components/appointment-list";
 import { RecordTable } from "../components/record-table";
 import { useAnalytics } from "../hooks/useAnalytics";
-
-const upcomingAppointments = [
-  {
-    pet: "Bella",
-    type: "Rabies Vaccination",
-    date: "Aug 16, 2026",
-    time: "10:00 AM",
-    due: "In 3 days",
-    urgent: true,
-  },
-  {
-    pet: "Mochi",
-    type: "4-in-1 Booster",
-    date: "Aug 20, 2026",
-    time: "02:30 PM",
-    due: "In 7 days",
-    urgent: false,
-  },
-  {
-    pet: "Max",
-    type: "Routine Deworming",
-    date: "Aug 27, 2026",
-    time: "11:15 AM",
-    due: "In 14 days",
-    urgent: false,
-  },
-  {
-    pet: "Max",
-    type: "Routine Deworming",
-    date: "Aug 27, 2026",
-    time: "11:15 AM",
-    due: "In 14 days",
-    urgent: false,
-  },
-  {
-    pet: "Max",
-    type: "Routine Deworming",
-    date: "Aug 27, 2026",
-    time: "11:15 AM",
-    due: "In 14 days",
-    urgent: false,
-  },
-];
-
-const records = [
-  {
-    pet: "Bella",
-    action: "Rabies vaccination completed",
-    date: "Today",
-    type: "Vaccination",
-  },
-  {
-    pet: "Max",
-    action: "General consultation",
-    date: "Yesterday",
-    type: "Consultation",
-  },
-  {
-    pet: "Mochi",
-    action: "Deworming completed",
-    date: "Jul 25",
-    type: "Deworming",
-  },
-];
 
 /**
  * The PetOwnerDashboardPage component renders the dashboard for pet owners,

@@ -16,10 +16,9 @@ import { useRouteLoaderData } from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import type { ApiResponse } from "@/shared/types/api-response";
+import { userImages } from "@/shared/constants/user-images";
 import { getAttachmentById } from "../api/get-attachment";
 import toast from "react-hot-toast";
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
 
 type RecordDetailItem = {
   label: string;
@@ -187,6 +186,7 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
   const recordData = record?.data!;
   const isVerified = true;
   const details = getRecordDetails(recordData);
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   const visibleDetails = details.filter(
     (item) => item.value !== undefined && item.value !== "",
@@ -225,7 +225,7 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
               <span className="flex items-center gap-1.5">
                 <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                   <img
-                    src={`https://ui-avatars.com/api/?name=${recordData.userId.firstName}+${recordData.userId.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                    src={userImage}
                     alt={`${recordData.userId.firstName} ${recordData.userId.lastName}`}
                     className="h-full w-full object-cover"
                   />

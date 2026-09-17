@@ -17,7 +17,7 @@ export const PetToolbar = ({
   layoutMode,
   setLayoutMode,
   setIsPetModalOpen,
-  applyNameSearchQuery
+  applyNameSearchQuery,
 }: PetToolbarProps) => {
   return (
     <div className="flex justify-between items-center mt-5">
@@ -31,14 +31,16 @@ export const PetToolbar = ({
           type="text"
           className="border border-neutral-200 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 w-full"
           placeholder="Search pets"
-          onChange={(e : React.ChangeEvent<HTMLInputElement>) => applyNameSearchQuery(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            applyNameSearchQuery(e.target.value)
+          }
         />
       </div>
       <div className="flex items-center gap-2">
         <ListGrid mode={layoutMode} onChange={setLayoutMode} />
         <button
           onClick={() => setIsPetModalOpen(true)}
-          className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors"
+          className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors border"
         >
           New Pet
         </button>

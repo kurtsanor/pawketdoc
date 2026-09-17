@@ -1,4 +1,4 @@
-import { IconCalendar, IconKey } from "@tabler/icons-react";
+import { IconKey } from "@tabler/icons-react";
 import { NavLink, Outlet, useRouteLoaderData } from "react-router-dom";
 import type { ApiResponse } from "@/shared/types/api-response";
 import type { SharedPet } from "../types/sharing.types";
@@ -55,7 +55,7 @@ export const ShareLayout = () => {
       </div>
 
       <div className="flex w-full justify-center">
-        <div className="flex w-full max-w-5xl flex-col gap-4 p-6">
+        <div className="flex w-full max-w-6xl flex-col gap-4 p-6">
           <div className="flex flex-col gap-8 rounded-md">
             <div className="flex flex-col gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -98,7 +98,7 @@ export const ShareLayout = () => {
                   to={tab.path}
                   end={tab.path === "."}
                   className={({ isActive }) =>
-                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors sm:flex-initial sm:gap-2 sm:py-2 sm:text-xl tracking-tight ${
+                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors sm:flex-initial sm:gap-2 sm:py-2 sm:text-lg tracking-tight ${
                       isActive
                         ? "border-accent text-accent"
                         : "border-transparent text-zinc-500 hover:text-zinc-800"
@@ -111,37 +111,6 @@ export const ShareLayout = () => {
             </div>
             <div className="py-3 sm:py-5">
               <Outlet />
-            </div>
-          </div>
-          <div className="flex flex-col gap-4 border-t border-zinc-200 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
-                <IconCalendar size={17} />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-zinc-800">
-                  Shared veterinary record
-                </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  Available through this temporary link · Shared on{" "}
-                  <span className="font-medium text-zinc-700">
-                    {new Date().toLocaleDateString("en-PH", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <div className="border-l-2 border-accent pl-3 sm:text-right">
-              <p className="text-sm font-bold tracking-tight text-accent">
-                PawketDoc
-              </p>
-              <p className="mt-0.5 text-xs text-zinc-400">
-                Connected care, made simpler.
-              </p>
             </div>
           </div>
         </div>

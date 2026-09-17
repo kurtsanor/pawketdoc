@@ -10,8 +10,7 @@ import { useUsersWithAccess } from "../../hooks/useUsersWithAccess";
 import { useParams } from "react-router-dom";
 import { useGrantAccess } from "../../hooks/useGrantAccess";
 import { useRevokeAccess } from "../../hooks/useRevokeAccess";
-
-const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
+import { userImages } from "@/shared/constants/user-images";
 
 interface GrantAccessProps {
   isOpen: boolean;
@@ -26,6 +25,7 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
   const { data: accessList } = useUsersWithAccess(petId!); // Replace "petId" with the actual pet ID when available
   const { mutateAsync: grant, isPending: isGrantPending } = useGrantAccess();
   const { mutateAsync: revoke, isPending: isRevokePending } = useRevokeAccess();
+  const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -121,7 +121,7 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
                     <div className="flex items-center gap-3">
                       <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                         <img
-                          src={`https://ui-avatars.com/api/?name=${vet.firstName} ${vet.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                          src={userImage}
                           alt={`${vet.firstName}`}
                           className="h-full w-full object-cover"
                         />
@@ -172,7 +172,7 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
                   <div className="flex items-center gap-3">
                     <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                       <img
-                        src={`https://ui-avatars.com/api/?name=${item.userId.firstName} ${item.userId.lastName}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
+                        src={userImage}
                         alt={`${item.userId.firstName} ${item.userId.lastName}`}
                         className="h-full w-full object-cover"
                       />
