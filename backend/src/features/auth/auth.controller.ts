@@ -4,10 +4,14 @@ import { AuthService } from "./auth.service.js";
 import { LoginDto, RegisterDto } from "./auth.types.js";
 import { UserModel } from "../user/user.model.js";
 import { CreateUserDto } from "../user/user.types.js";
+import { EmailService } from "../../lib/email.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class AuthController {
-  constructor(@inject(AuthService) private authService: AuthService) {}
+  constructor(
+    @inject(AuthService) private authService: AuthService,
+    @inject(EmailService) private emailService: EmailService,
+  ) {}
 
   /**
    * Registers a new user based on their role.
