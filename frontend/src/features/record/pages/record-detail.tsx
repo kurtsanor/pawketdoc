@@ -1,6 +1,9 @@
 import {
   IconArrowLeft,
+  IconDotsVertical,
+  IconEdit,
   IconStethoscope,
+  IconTrash,
   IconVaccine,
   IconPill,
   IconNotes,
@@ -12,6 +15,7 @@ import {
   IconMicroscope,
   IconCalendarWeek,
 } from "@tabler/icons-react";
+import { useState } from "react";
 import { useRouteLoaderData } from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
@@ -180,6 +184,7 @@ type RecordDetailPageProps = {
 };
 
 export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
+  const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
   const dataId = isShared ? "shared-record-detail" : "record-detail";
   const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
 
@@ -201,16 +206,56 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
   return (
     <div className="flex w-full justify-center">
       <div className="w-full max-w-6xl p-6">
-        {/* Back button */}
-        <button className="mb-4 inline-flex items-center gap-2 font-medium text-accent hover:text-green-700">
-          <IconArrowLeft size={18} />
-          Back to records
-        </button>
+        {/* Record navigation and actions */}
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <button className="inline-flex items-center gap-2 font-medium text-accent hover:text-green-700 hover:cursor-pointer">
+            <IconArrowLeft size={20} />
+            Back to records
+          </button>
+
+          {!isShared && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+              >
+                <IconEdit size={20} />
+                Edit
+              </button>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsActionsDropdownOpen((previous) => !previous)
+                  }
+                  className="inline-flex h-full items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2.5 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                  aria-expanded={isActionsDropdownOpen}
+                  aria-label="More record actions"
+                >
+                  <IconDotsVertical size={20} />
+                </button>
+
+                {isActionsDropdownOpen && (
+                  <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
+                    <button
+                      type="button"
+                      className="flex w-full items-center gap-2.5 p-2 text-left text-red-600 transition-colors hover:cursor-pointer hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                    >
+                      <IconTrash size={20} className="shrink-0" />
+                      <span className="font-medium">Delete Record</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Header */}
         <div className="rounded-md border-neutral-200 p-0">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
                 <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                   {recordData.title}
@@ -222,8 +267,8 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
               </div>
 
               {/* Entered by */}
-              <span className="flex items-center gap-1.5">
-                <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+              <span className="flex items-center gap-2">
+                <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                   <img
                     src={userImage}
                     alt={`${recordData.userId.firstName} ${recordData.userId.lastName}`}
@@ -246,12 +291,14 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
               </span>
 
               {/* Date */}
-              <p className="mt-3 flex items-center gap-2 text-base font-medium">
+              <p className="flex items-center gap-2">
                 <span className="rounded-full bg-neutral-100 p-1">
-                  <IconCalendarWeek size={22} stroke={1.5} />
+                  <IconCalendarWeek size={19} stroke={1.5} />
                 </span>
 
-                <span>{formatDate(recordData.recordDate)}</span>
+                <span className="text-zinc-600 font-medium text-sm">
+                  {formatDate(recordData.recordDate)}
+                </span>
               </p>
             </div>
 

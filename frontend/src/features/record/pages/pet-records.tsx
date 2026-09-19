@@ -5,6 +5,7 @@ import { TimelineItem } from "../components/timeline-item";
 import { useRecords } from "../hooks/useRecords";
 import { useParams } from "react-router-dom";
 import { IconChevronDown } from "@tabler/icons-react";
+import type { RecordType } from "../types/record.types";
 
 /**
  * Renders the pet records page with a timeline of health records.
@@ -12,13 +13,14 @@ import { IconChevronDown } from "@tabler/icons-react";
  */
 export const PetRecordsPage = () => {
   const { petId } = useParams() as { petId: string };
+  const [recordType, setRecordType] = useState<RecordType | undefined>();
   const {
     data: records,
     isLoading,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useRecords({ petId, limit: 3 });
+  } = useRecords({ petId, limit: 3, type: recordType });
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const recordsList =
@@ -39,7 +41,11 @@ export const PetRecordsPage = () => {
         />
       )}
 
-      <RecordHeader setIsModalOpen={setIsModalOpen} />
+      <RecordHeader
+        setIsModalOpen={setIsModalOpen}
+        recordType={recordType}
+        setRecordType={setRecordType}
+      />
 
       {/* Timeline */}
       {recordsList.length === 0 ? (
