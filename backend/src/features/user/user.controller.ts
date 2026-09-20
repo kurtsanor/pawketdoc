@@ -104,7 +104,20 @@ export class UserController {
     try {
       const page: number = parseInt(req.query.page as string) || 1;
       const limit: number = parseInt(req.query.limit as string) || 10;
-      const response = await this.userService.findPaginatedUsers(page, limit);
+      const search: string = (req.query.search as string) || "";
+      const role =
+        (req.query.role as
+          | "OWNER"
+          | "VETERINARIAN"
+          | "LGU"
+          | "ADMIN"
+          | "ALL") || "ALL";
+      const response = await this.userService.findPaginatedUsers(
+        page,
+        limit,
+        search,
+        role,
+      );
       res.status(200).json({
         message: "Paginated users fetched.",
         data: response,

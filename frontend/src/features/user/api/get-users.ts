@@ -11,9 +11,11 @@ import type { PaginatedUsersResponse } from "../types/user.types";
 export const getUsers = async (
   page: number = 1,
   limit: number = 10,
+  search: string = "",
+  role: "OWNER" | "VETERINARIAN" | "LGU" | "ADMIN" | "ALL" = "ALL",
 ): Promise<ApiResponse<PaginatedUsersResponse>> => {
   const response = await axiosInstance.get(
-    `/api/users?page=${page}&limit=${limit}`,
+    `/api/users?page=${page}&limit=${limit}&search=${search}&role=${role}`,
   );
   return response.data;
 };

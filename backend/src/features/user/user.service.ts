@@ -282,11 +282,14 @@ export class UserService {
    * Retrieves a paginated list of users from the database.
    * @param page the page number to retrieve (default is 1)
    * @param limit the number of users to retrieve per page (default is 10)
+   * @param search the search term to filter users by
    * @returns the paginated list of users along with pagination information
    */
   async findPaginatedUsers(
     page: number = 1,
     limit: number = 10,
+    search: string = "",
+    role: "OWNER" | "VETERINARIAN" | "LGU" | "ADMIN" | "ALL" = "ALL",
   ): Promise<{
     users: (BaseUser | VetUser | LguUser)[];
     pagination: {
@@ -295,10 +298,24 @@ export class UserService {
       pages: number;
     };
   }> {
+    const query: Record<string, any> = {};
+
+    if (role !== "ALL") {
+      query.role = role;
+    }
+
+    if (search.trim()) {
+      query.$or = [
+        { firstName: { $regex: search, $options: "i" } },
+        { lastName: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+
     const skip = (page - 1) * limit;
     const [users, totalItems] = await Promise.all([
-      UserModel.find().skip(skip).limit(limit).select("-password"),
-      UserModel.countDocuments(),
+      UserModel.find(query).skip(skip).limit(limit).select("-password"),
+      UserModel.countDocuments(query),
     ]);
 
     const totalPages = Math.ceil(totalItems / limit);

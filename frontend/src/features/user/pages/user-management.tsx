@@ -10,10 +10,9 @@ import { useEffect, useRef, useState } from "react";
 import { FilterableUserTable } from "../components/filterable-user-table";
 import { UserFormModal } from "../components/modals/user-form-modal";
 import { useUsers } from "../hooks/useUsers";
-import type { UnverifiedUser } from "../types/user.types";
 import { useSearchParams } from "react-router-dom";
 
-export type Role = "vet" | "lgu" | "admin" | "owner";
+export type Role = "OWNER" | "VETERINARIAN" | "LGU" | "ADMIN";
 export type Status = "active" | "suspended" | "pending";
 
 export interface UserAccount {
@@ -34,21 +33,35 @@ export interface UserAccount {
  * @returns The rendered UserManagementPage component.
  */
 export const UserManagementPage = () => {
+  const [delayedSearchQuery, setDelayedSearchQuery] = useState("");
+  const [activeSearchQuery, applySearchQuery] = useState("");
   const [searchParams, setSearchParams] = useSearchParams({
     page: "1",
     limit: "3",
   });
   const page = Number(searchParams.get("page")) || 1;
   const limit = Number(searchParams.get("limit")) || 3;
+  const activeRole = searchParams.get("role") as Role | null;
+  const activeStatus = searchParams.get("status") as Status | null;
 
-  const { data: users, isLoading, isError } = useUsers({ page, limit });
+  const { data: users, isLoading } = useUsers({
+    page,
+    limit,
+    search: activeSearchQuery,
+    role: activeRole || "ALL",
+  });
 
-  const [selected, setSelected] = useState<UnverifiedUser | null>(null);
   const [isUserFormOpen, setIsUserFormOpen] = useState(false);
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
-  const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
-  const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
   const filterDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const delayUntilQuery = setTimeout(() => {
+      applySearchQuery(delayedSearchQuery);
+    }, 500);
+
+    return () => clearTimeout(delayUntilQuery);
+  }, [delayedSearchQuery]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -64,23 +77,7 @@ export const UserManagementPage = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const roleLabel =
-    roleFilter === "all"
-      ? "All roles"
-      : roleFilter === "vet"
-        ? "Veterinarians"
-        : roleFilter === "lgu"
-          ? "LGU Officers"
-          : roleFilter === "admin"
-            ? "Admins"
-            : "Pet Owners";
-  const statusLabel = statusFilter === "all" ? "All statuses" : statusFilter;
-  const filterLabel =
-    roleFilter === "all" && statusFilter === "all"
-      ? "Filter"
-      : `${roleFilter === "all" ? "All roles" : roleLabel} / ${statusLabel}`;
-
-  if (isLoading) {
+  if (isLoading && !users) {
     return <div>Loading...</div>;
   }
 
@@ -100,10 +97,9 @@ export const UserManagementPage = () => {
             </div>
             <input
               type="text"
-              // value={search}
-              // onChange={(e) => setSearch(e.target.value)}
-              className="border border-gray-200 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent-hover w-full"
-              placeholder="Search by name, email, or organization"
+              onChange={(e) => setDelayedSearchQuery(e.target.value)}
+              className="border border-neutral-300 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 w-full"
+              placeholder="Search users"
             />
           </div>
 
@@ -116,7 +112,7 @@ export const UserManagementPage = () => {
                 aria-haspopup="menu"
               >
                 <IconFilter size={20} />
-                <span>{filterLabel}</span>
+                <span>{activeRole || "Filter"}</span>
                 <IconSelector size={21} />
               </button>
 
@@ -125,33 +121,45 @@ export const UserManagementPage = () => {
                   <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                     Role
                   </p>
-                  {["all", "vet", "lgu", "admin", "owner"].map((role) => (
-                    <button
-                      key={role}
-                      onClick={() => setRoleFilter(role as Role | "all")}
-                      className={`w-full p-2 text-left font-medium text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none ${
-                        roleFilter === role ? "bg-zinc-100" : ""
-                      }`}
-                      role="menuitem"
-                    >
-                      {role === "all" ? "All roles" : roleLabelFor(role)}
-                    </button>
-                  ))}
-                  <p className="mt-1 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  {["ALL", "OWNER", "VETERINARIAN", "LGU", "ADMIN"].map(
+                    (role) => (
+                      <button
+                        key={role}
+                        onClick={() => {
+                          setSearchParams((prev) => {
+                            prev.set("role", role);
+                            return prev;
+                          });
+                          setIsFilterDropdownOpen(false);
+                        }}
+                        className={`w-full p-2 text-left font-medium text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none ${
+                          activeRole === role ? "bg-zinc-100" : ""
+                        }`}
+                        role="menuitem"
+                      >
+                        {role === "all" ? "All roles" : roleLabelFor(role)}
+                      </button>
+                    ),
+                  )}
+                  {/* <p className="mt-1 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                     Status
                   </p>
                   {["all", "active", "suspended", "pending"].map((status) => (
                     <button
                       key={status}
-                      onClick={() => setStatusFilter(status as Status | "all")}
-                      className={`w-full p-2 text-left font-medium capitalize text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none ${
-                        statusFilter === status ? "bg-zinc-100" : ""
-                      }`}
+                      onClick={() =>
+                        setSearchParams((prev) => ({
+                          ...prev,
+                          status: status === "all" ? undefined : status,
+                        }))
+                      }
+                      className={`w-full p-2 text-left font-medium capitalize text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none 
+                      `}
                       role="menuitem"
                     >
                       {status === "all" ? "All statuses" : status}
                     </button>
-                  ))}
+                  ))} */}
                 </div>
               )}
             </div>
@@ -167,10 +175,7 @@ export const UserManagementPage = () => {
         </div>
 
         {/* Table */}
-        <FilterableUserTable
-          paginated={users?.data?.users!}
-          setSelected={setSelected}
-        />
+        <FilterableUserTable paginated={users?.data?.users!} />
 
         {/* Pagination */}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -225,13 +230,13 @@ export const UserManagementPage = () => {
 
 const roleLabelFor = (role: string) => {
   switch (role) {
-    case "vet":
+    case "VETERINARIAN":
       return "Veterinarians";
-    case "lgu":
+    case "LGU":
       return "LGU Officers";
-    case "admin":
+    case "ADMIN":
       return "Admins";
-    case "owner":
+    case "OWNER":
       return "Pet Owners";
     default:
       return "All roles";

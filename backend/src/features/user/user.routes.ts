@@ -5,7 +5,7 @@ import authenticate from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { searchVerifiedVetsSchema } from "../sharing/sharing.schema.js";
 import { validateRequest } from "../../middleware/validate.middleware.js";
-import { createUserSchema } from "./user.schema.js";
+import { createUserSchema, userQuerySchema } from "./user.schema.js";
 
 const router = Router();
 
@@ -20,6 +20,7 @@ router.get(
   "/",
   authenticate,
   authorizeRoles("ADMIN"),
+  validateRequest(userQuerySchema, "query"),
   userController.findPaginatedUsers,
 );
 

@@ -1,10 +1,8 @@
-import type { UserAccount } from "../pages/user-management";
 import type { UnverifiedUser } from "../types/user.types";
 import { UserRow } from "./user-row";
 
 interface FilterableUserTableProps {
   paginated: UnverifiedUser[];
-  setSelected: (user: UnverifiedUser) => void;
 }
 
 /**
@@ -14,10 +12,9 @@ interface FilterableUserTableProps {
  */
 export const FilterableUserTable = ({
   paginated,
-  setSelected,
 }: FilterableUserTableProps) => {
   return (
-    <div className="mt-5 overflow-hidden rounded-md border-neutral-200">
+    <div className="mt-5 overflow-visible rounded-md border-neutral-200">
       <table className="min-w-full">
         <thead className="bg-off-white">
           <tr>
@@ -52,9 +49,7 @@ export const FilterableUserTable = ({
               </td>
             </tr>
           ) : (
-            paginated.map((user) => (
-              <UserRow user={user} setSelected={setSelected} />
-            ))
+            paginated.map((user) => <UserRow key={user._id} user={user} />)
           )}
         </tbody>
       </table>

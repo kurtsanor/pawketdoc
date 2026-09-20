@@ -10,7 +10,6 @@ import type { UnverifiedUser } from "../types/user.types";
 
 interface UserRowProps {
   user: UnverifiedUser;
-  setSelected: (user: UserRowProps["user"]) => void;
 }
 
 /**
@@ -18,7 +17,7 @@ interface UserRowProps {
  * @param param0 the props for the UserRow component, including the user details and a callback function for setting the selected user.
  * @returns the rendered UserRow component.
  */
-export const UserRow = ({ user, setSelected }: UserRowProps) => {
+export const UserRow = ({ user }: UserRowProps) => {
   const isActive = user.enabled === true;
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -49,11 +48,7 @@ export const UserRow = ({ user, setSelected }: UserRowProps) => {
   }, []);
 
   return (
-    <tr
-      key={user._id}
-      className="cursor-pointer hover:bg-off-white"
-      onClick={() => setSelected(user)}
-    >
+    <tr key={user._id} className="cursor-pointer hover:bg-off-white">
       <td className="p-2">
         <div className="flex items-center gap-3">
           <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
 import { getUsers } from "../api/get-users";
 
 /**
@@ -9,12 +10,17 @@ import { getUsers } from "../api/get-users";
 export const useUsers = ({
   page,
   limit,
+  search,
+  role,
 }: {
   page?: number;
   limit?: number;
+  search?: string;
+  role?: "OWNER" | "VETERINARIAN" | "LGU" | "ADMIN" | "ALL";
 }) => {
   return useQuery({
-    queryKey: ["users", { page, limit }],
-    queryFn: () => getUsers(page, limit),
+    queryKey: ["users", { page, limit, search, role }],
+    queryFn: () => getUsers(page, limit, search, role),
+    placeholderData: keepPreviousData,
   });
 };
