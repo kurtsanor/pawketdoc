@@ -67,7 +67,7 @@ export const RecordHeader = ({
           <input
             type="text"
             className="border border-neutral-300 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 w-full"
-            placeholder="Title, Description, or Date"
+            placeholder="Title, Description"
           />
         </div>
 
@@ -75,7 +75,7 @@ export const RecordHeader = ({
           <div className="relative" ref={filterDropdownRef}>
             <button
               onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
-              className="bg-off-white hover:cursor-pointer border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+              className="bg-off-white hover:cursor-pointer border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
               aria-expanded={isFilterDropdownOpen}
               aria-haspopup="menu"
             >
@@ -91,7 +91,7 @@ export const RecordHeader = ({
                     setRecordType(undefined);
                     setIsFilterDropdownOpen(false);
                   }}
-                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors focus:outline-none"
                   role="menuitem"
                 >
                   <IconFilter size={20} className="mt-0.5 shrink-0" />
@@ -107,7 +107,7 @@ export const RecordHeader = ({
                       setRecordType(option);
                       setIsFilterDropdownOpen(false);
                     }}
-                    className={`w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 ${
+                    className={`w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 transition-colors focus:outline-none ${
                       recordType === option ? "bg-zinc-100" : ""
                     }`}
                     role="menuitem"

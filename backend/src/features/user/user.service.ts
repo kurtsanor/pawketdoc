@@ -107,6 +107,69 @@ export class UserService {
     return createdUser;
   }
 
+  async createByAdmin(payload: CreateUserDto): Promise<RegisterResponse> {
+    /**
+     * Check if there is already an existing user with this email.
+     * If yes, throw an error indicating the email already exist, otherwise proceed to creating the user
+     */
+    const isExistingEmail = await UserModel.findOne({ email: payload.email });
+
+    if (isExistingEmail) {
+      throw new Error("Email already exists");
+    }
+
+    /**
+     * Retrieve the password from the payload
+     * then hash it before user creation
+     */
+    const { password } = payload;
+    const hashedPassword = await this.passwordService.hashPassword(password);
+
+    let createdUser;
+
+    switch (payload.role) {
+      case "VETERINARIAN":
+        const { files: vetFiles, ...vetData } = payload;
+        createdUser = await VetModel.create({
+          ...vetData,
+          password: hashedPassword,
+          isVerified: true,
+          enabled: true,
+        });
+        break;
+
+      case "LGU":
+        const { files: lguFiles, ...lguData } = payload;
+        createdUser = await LguModel.create({
+          ...lguData,
+          password: hashedPassword,
+          isVerified: true,
+          enabled: true,
+        });
+        break;
+
+      case "OWNER":
+        createdUser = await OwnerModel.create({
+          enabled: true,
+          ...payload,
+          password: hashedPassword,
+        });
+        break;
+
+      case "ADMIN":
+        createdUser = await AdminModel.create({
+          enabled: true,
+          ...payload,
+          password: hashedPassword,
+        });
+        break;
+
+      default:
+        throw new Error("Invalid role");
+    }
+    return createdUser;
+  }
+
   /**
    * Finds a user by their email address.
    * @param email the email address of the user to find

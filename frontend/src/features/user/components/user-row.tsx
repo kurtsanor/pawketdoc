@@ -1,6 +1,11 @@
 import { formatDisplayDate } from "@/utils/dateFormatter";
 import { userImages } from "@/shared/constants/user-images";
-import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
+import {
+  IconCircleCheck,
+  IconCircleX,
+  IconDotsVertical,
+} from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
 import type { UnverifiedUser } from "../types/user.types";
 
 interface UserRowProps {
@@ -16,6 +21,32 @@ interface UserRowProps {
 export const UserRow = ({ user, setSelected }: UserRowProps) => {
   const isActive = user.enabled === true;
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
+  const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
+  const actionMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        actionMenuRef.current &&
+        !actionMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsActionMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsActionMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   return (
     <tr
@@ -75,33 +106,53 @@ export const UserRow = ({ user, setSelected }: UserRowProps) => {
       </td>
 
       <td className="px-4 py-3">
-        <div className="flex items-center justify-end gap-2">
-          {isActive ? (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 hover:text-red-800"
-              title="Disable account"
-              onClick={(e) => {
-                e.stopPropagation();
-                // disable account logic
-              }}
+        <div
+          ref={actionMenuRef}
+          className="relative flex justify-center"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            aria-label={`Open actions for ${user.firstName} ${user.lastName}`}
+            aria-expanded={isActionMenuOpen}
+            aria-haspopup="menu"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
+            onClick={() => setIsActionMenuOpen((open) => !open)}
+          >
+            <IconDotsVertical size={19} />
+          </button>
+
+          {isActionMenuOpen && (
+            <div
+              className="absolute right-0 top-9 z-20 min-w-40 rounded-md border border-neutral-200 bg-white p-1 shadow-md"
+              role="menu"
             >
-              <IconCircleX size={17} />
-              <span>Disable</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
-              title="Enable account"
-              onClick={(e) => {
-                e.stopPropagation();
-                // enable account logic
-              }}
-            >
-              <IconCircleCheck size={17} />
-              <span>Enable</span>
-            </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-sm font-medium transition-colors focus:outline-none ${
+                  isActive
+                    ? "text-red-700 hover:bg-red-50 hover:text-red-800"
+                    : "text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                }`}
+                onClick={() => {
+                  setIsActionMenuOpen(false);
+                  // account enable/disable logic
+                }}
+              >
+                {isActive ? (
+                  <>
+                    <IconCircleX size={17} />
+                    Disable
+                  </>
+                ) : (
+                  <>
+                    <IconCircleCheck size={17} />
+                    Enable
+                  </>
+                )}
+              </button>
+            </div>
           )}
         </div>
       </td>

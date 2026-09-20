@@ -134,4 +134,20 @@ export class UserController {
       next(error);
     }
   };
+
+  /**
+   * Creates a new user in the system by an admin.
+   * @returns a success message indicating that the user has been created successfully.
+   */
+  createByAdmin = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const payload = req.body;
+      const response = await this.userService.createByAdmin(payload);
+      res.status(201).json({
+        message: "User created successfully",
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

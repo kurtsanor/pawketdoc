@@ -27,7 +27,7 @@ export const Pagination = ({
 
   return (
     <div className="mt-4 flex items-center justify-end gap-5">
-      <p className="text-base text-zinc-500">
+      <p className="text-base text-zinc-500 text-sm">
         Showing {startItem} to {endItem} of {totalItems} users
       </p>
       <div className="flex items-center gap-2">

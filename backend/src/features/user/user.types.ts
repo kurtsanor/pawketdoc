@@ -74,6 +74,22 @@ export type CreateUserDto =
       files: Express.Multer.File[];
     });
 
+export type CreateCustomUserDto =
+  | (BaseCreateUserDto & {
+      role: "OWNER";
+    })
+  | (BaseCreateUserDto & {
+      role: "VETERINARIAN";
+      clinicName: string;
+      veterinaryLicenseNumber: string;
+    })
+  | (BaseCreateUserDto & {
+      role: "ADMIN";
+    })
+  | (BaseCreateUserDto & {
+      role: "LGU";
+    });
+
 /**
  * RegistrationAttachment represents the structure for registration attachments in the system.
  * It includes fields for the user ID, file name, file URL, and file type.

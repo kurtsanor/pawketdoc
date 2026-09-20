@@ -1,17 +1,14 @@
 import { Header } from "@/shared/components/header";
 import { Pagination } from "@/shared/components/pagination";
 import {
+  IconFilter,
+  IconPlus,
+  IconSelector,
   IconSearch,
-  IconUser,
-  IconStethoscope,
-  IconBuilding,
-  IconShieldCheck,
-  IconCheck,
-  IconTrash,
-  IconX,
 } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FilterableUserTable } from "../components/filterable-user-table";
+import { UserFormModal } from "../components/modals/user-form-modal";
 import { useUsers } from "../hooks/useUsers";
 import type { UnverifiedUser } from "../types/user.types";
 import { useSearchParams } from "react-router-dom";
@@ -47,6 +44,41 @@ export const UserManagementPage = () => {
   const { data: users, isLoading, isError } = useUsers({ page, limit });
 
   const [selected, setSelected] = useState<UnverifiedUser | null>(null);
+  const [isUserFormOpen, setIsUserFormOpen] = useState(false);
+  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
+  const filterDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        filterDropdownRef.current &&
+        !filterDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsFilterDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const roleLabel =
+    roleFilter === "all"
+      ? "All roles"
+      : roleFilter === "vet"
+        ? "Veterinarians"
+        : roleFilter === "lgu"
+          ? "LGU Officers"
+          : roleFilter === "admin"
+            ? "Admins"
+            : "Pet Owners";
+  const statusLabel = statusFilter === "all" ? "All statuses" : statusFilter;
+  const filterLabel =
+    roleFilter === "all" && statusFilter === "all"
+      ? "Filter"
+      : `${roleFilter === "all" ? "All roles" : roleLabel} / ${statusLabel}`;
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -76,31 +108,61 @@ export const UserManagementPage = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <select
-                // value={roleFilter}
-                // onChange={(e) => setRoleFilter(e.target.value as any)}
-                className="border border-gray-200 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-accent-hover"
+            <div className="relative" ref={filterDropdownRef}>
+              <button
+                onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+                aria-expanded={isFilterDropdownOpen}
+                aria-haspopup="menu"
               >
-                <option value="all">All roles</option>
-                <option value="vet">Veterinarians</option>
-                <option value="lgu">LGU Officers</option>
-                <option value="admin">Admins</option>
-                <option value="owner">Pet Owners</option>
-              </select>
+                <IconFilter size={20} />
+                <span>{filterLabel}</span>
+                <IconSelector size={21} />
+              </button>
+
+              {isFilterDropdownOpen && (
+                <div className="absolute right-0 z-20 mt-1.5 w-56 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
+                  <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    Role
+                  </p>
+                  {["all", "vet", "lgu", "admin", "owner"].map((role) => (
+                    <button
+                      key={role}
+                      onClick={() => setRoleFilter(role as Role | "all")}
+                      className={`w-full p-2 text-left font-medium text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none ${
+                        roleFilter === role ? "bg-zinc-100" : ""
+                      }`}
+                      role="menuitem"
+                    >
+                      {role === "all" ? "All roles" : roleLabelFor(role)}
+                    </button>
+                  ))}
+                  <p className="mt-1 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    Status
+                  </p>
+                  {["all", "active", "suspended", "pending"].map((status) => (
+                    <button
+                      key={status}
+                      onClick={() => setStatusFilter(status as Status | "all")}
+                      className={`w-full p-2 text-left font-medium capitalize text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none ${
+                        statusFilter === status ? "bg-zinc-100" : ""
+                      }`}
+                      role="menuitem"
+                    >
+                      {status === "all" ? "All statuses" : status}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="relative">
-              <select
-                // value={statusFilter}
-                // onChange={(e) => setStatusFilter(e.target.value as any)}
-                className="border border-gray-200 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-accent-hover"
-              >
-                <option value="all">All statuses</option>
-                <option value="active">Active</option>
-                <option value="suspended">Suspended</option>
-                <option value="pending">Pending</option>
-              </select>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsUserFormOpen(true)}
+              className="inline-flex items-center gap-1 rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:cursor-pointer hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+            >
+              <IconPlus size={20} />
+              User
+            </button>
           </div>
         </div>
 
@@ -111,154 +173,67 @@ export const UserManagementPage = () => {
         />
 
         {/* Pagination */}
-        {users?.data?.pagination?.pages! > 1 && (
-          <Pagination
-            currentPage={users?.data?.pagination.page!}
-            totalPages={users?.data?.pagination.pages!}
-            totalItems={users?.data?.pagination.total!}
-            pageSize={limit}
-            onPageChange={(page) => {
-              setSearchParams((prev) => ({
-                ...prev,
-                page: page.toString(),
-                limit: limit.toString(),
-              }));
-            }}
-          />
-        )}
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <label className="flex items-center gap-2 text-sm text-zinc-500">
+            Rows per page
+            <select
+              value={limit}
+              onChange={(event) => {
+                setSearchParams((prev) => ({
+                  ...prev,
+                  page: "1",
+                  limit: event.target.value,
+                }));
+              }}
+              className="rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-sm text-zinc-700 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+            >
+              {[3, 5, 10, 20].map((rows) => (
+                <option key={rows} value={rows}>
+                  {rows}
+                </option>
+              ))}
+            </select>
+          </label>
+          {users?.data?.pagination?.pages! > 1 && (
+            <Pagination
+              currentPage={users?.data?.pagination.page!}
+              totalPages={users?.data?.pagination.pages!}
+              totalItems={users?.data?.pagination.total!}
+              pageSize={limit}
+              onPageChange={(page) => {
+                setSearchParams((prev) => ({
+                  ...prev,
+                  page: page.toString(),
+                  limit: limit.toString(),
+                }));
+              }}
+            />
+          )}
+        </div>
       </div>
 
       {/* Detail modal */}
-      {/* {selected && (
-        <UserDetailModal
-          isOpen={!!selected}
-          onClose={() => setSelected(null)}
-          user={selected}
+      {isUserFormOpen && (
+        <UserFormModal
+          isOpen={isUserFormOpen}
+          onClose={() => setIsUserFormOpen(false)}
         />
-      )} */}
+      )}
     </div>
   );
 };
 
-const UserDetailModal = ({
-  isOpen,
-  onClose,
-  user,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  user: UserAccount;
-}) => {
-  const formatDisplayDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString("en-PH", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-
-  if (!isOpen) return null;
-
-  const roleIcon =
-    user.role === "vet" ? (
-      <IconStethoscope size={22} />
-    ) : user.role === "lgu" ? (
-      <IconBuilding size={22} />
-    ) : user.role === "admin" ? (
-      <IconShieldCheck size={22} />
-    ) : (
-      <IconUser size={22} />
-    );
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-3xl rounded-md bg-white shadow-xl max-h-[90vh] overflow-auto animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)]">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-4">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold">User Details</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
-          >
-            <IconX size={18} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          <div className="border-b border-neutral-200 p-6 md:border-b-0 md:border-r md:p-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg text-zinc-700">
-                {roleIcon}
-              </div>
-              <div>
-                <p className="text-sm font-semibold capitalize">{user.role}</p>
-                <p className="text-xs text-zinc-500">
-                  {user.organization ?? user.lguOffice ?? "Pet Owner"}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-3 text-sm">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Email
-                </p>
-                <p className="mt-0.5 text-zinc-700">{user.email}</p>
-              </div>
-
-              {user.licenseNumber && (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                    PRC License
-                  </p>
-                  <p className="mt-0.5 text-zinc-700">{user.licenseNumber}</p>
-                </div>
-              )}
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Member Since
-                </p>
-                <p className="mt-0.5 text-zinc-700">
-                  {formatDisplayDate(user.createdAt)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Last Active
-                </p>
-                <p className="mt-0.5 text-zinc-700">
-                  {formatDisplayDate(user.lastActive)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 md:col-span-2">
-            <h3 className="text-xl font-semibold text-zinc-900">{user.name}</h3>
-            <p className="text-sm text-zinc-500">
-              {user.organization ?? user.lguOffice ?? "Pet Owner"}
-            </p>
-
-            <div className="mt-4 flex items-center justify-end gap-2">
-              <button
-                onClick={onClose}
-                className="rounded-md px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-              >
-                Cancel
-              </button>
-              <button className="rounded-md p-2 text-red-800 transition-colors hover:bg-off-white">
-                <IconTrash size={20} />
-              </button>
-              <button className="rounded-md p-2 text-emerald-800 transition-colors hover:bg-off-white">
-                <IconCheck size={20} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+const roleLabelFor = (role: string) => {
+  switch (role) {
+    case "vet":
+      return "Veterinarians";
+    case "lgu":
+      return "LGU Officers";
+    case "admin":
+      return "Admins";
+    case "owner":
+      return "Pet Owners";
+    default:
+      return "All roles";
+  }
 };
