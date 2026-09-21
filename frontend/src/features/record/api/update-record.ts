@@ -34,6 +34,11 @@ export type UpdateRecordRequest = {
   payload: UpdateRecordPayload;
 };
 
+/**
+ * Updates a record by its ID with the provided payload.
+ * @param param0 the record ID and the payload containing the fields to be updated
+ * @returns the response data from the server after updating the record
+ */
 export const updateRecord = async ({
   recordId,
   payload,

@@ -19,7 +19,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateRecord } from "../../hooks/useCreateRecord";
 import { useUpdateRecord } from "../../hooks/useUpdateRecord";
-import { useParams } from "react-router-dom";
+import { useParams, useRevalidator } from "react-router-dom";
 import { useAddAttachment } from "../../hooks/useAddAttachment";
 import { Button } from "@/shared/components/button";
 
@@ -288,6 +288,7 @@ export const RecordFormModal = ({
   const { mutateAsync: createRecord } = useCreateRecord();
   const { mutateAsync: updateRecord } = useUpdateRecord();
   const { mutateAsync: addAttachment } = useAddAttachment();
+  const { revalidate } = useRevalidator();
   const isEditMode = Boolean(record);
 
   const {
@@ -408,6 +409,7 @@ export const RecordFormModal = ({
                 Object.entries(data).filter(([key]) => key !== "type"),
               );
               await updateRecord({ recordId: record._id, payload });
+              await revalidate();
             } else {
               const response = await createRecord({
                 ...data,

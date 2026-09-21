@@ -25,6 +25,7 @@ import { getAttachmentById } from "../api/get-attachment";
 import toast from "react-hot-toast";
 import { useDeleteRecord } from "../hooks/useDeleteRecord";
 import { RecordFormModal } from "../components/modals/record-form-modal";
+import { useRecord } from "../hooks/useRecord";
 
 type RecordDetailItem = {
   label: string;
