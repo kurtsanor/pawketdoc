@@ -226,48 +226,46 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
             Back to records
           </button>
 
-          {!isShared && (
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+            >
+              <IconEdit size={20} />
+              Edit
+            </button>
+
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => setIsEditModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                onClick={() =>
+                  setIsActionsDropdownOpen((previous) => !previous)
+                }
+                className="inline-flex h-full items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2.5 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                aria-expanded={isActionsDropdownOpen}
+                aria-label="More record actions"
               >
-                <IconEdit size={20} />
-                Edit
+                <IconDotsVertical size={20} />
               </button>
 
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setIsActionsDropdownOpen((previous) => !previous)
-                  }
-                  className="inline-flex h-full items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2.5 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                  aria-expanded={isActionsDropdownOpen}
-                  aria-label="More record actions"
-                >
-                  <IconDotsVertical size={20} />
-                </button>
-
-                {isActionsDropdownOpen && (
-                  <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
-                    <button
-                      onClick={async () => {
-                        await deleteRecord(recordId!);
-                        navigate("..");
-                      }}
-                      type="button"
-                      className="flex w-full items-center gap-2.5 p-2 text-left text-red-600 transition-colors hover:cursor-pointer hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                    >
-                      <IconTrash size={20} className="shrink-0" />
-                      <span className="font-medium">Delete Record</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              {isActionsDropdownOpen && (
+                <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
+                  <button
+                    onClick={async () => {
+                      await deleteRecord(recordId!);
+                      navigate("..");
+                    }}
+                    type="button"
+                    className="flex w-full items-center gap-2.5 p-2 text-left text-red-600 transition-colors hover:cursor-pointer hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                  >
+                    <IconTrash size={20} className="shrink-0" />
+                    <span className="font-medium">Delete Record</span>
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
         {/* Header */}
