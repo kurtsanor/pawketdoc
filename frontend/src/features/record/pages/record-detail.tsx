@@ -24,6 +24,7 @@ import { userImages } from "@/shared/constants/user-images";
 import { getAttachmentById } from "../api/get-attachment";
 import toast from "react-hot-toast";
 import { useDeleteRecord } from "../hooks/useDeleteRecord";
+import { RecordFormModal } from "../components/modals/record-form-modal";
 
 type RecordDetailItem = {
   label: string;
@@ -187,8 +188,9 @@ type RecordDetailPageProps = {
 export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
   const navigate = useNavigate();
   const { recordId } = useParams<{ recordId: string }>();
-  const { mutateAsync: deleteRecord, isPending } = useDeleteRecord(); // Assuming you have a hook for deleting records
+  const { mutateAsync: deleteRecord, isPending } = useDeleteRecord();
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const dataId = isShared ? "shared-record-detail" : "record-detail";
   const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
 
@@ -209,6 +211,13 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
 
   return (
     <div className="flex w-full justify-center">
+      {isEditModalOpen && (
+        <RecordFormModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          record={recordData}
+        />
+      )}
       <div className="w-full max-w-6xl p-6">
         {/* Record navigation and actions */}
         <div className="mb-4 flex items-center justify-between gap-4">
@@ -221,6 +230,7 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={() => setIsEditModalOpen(true)}
                 className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               >
                 <IconEdit size={20} />

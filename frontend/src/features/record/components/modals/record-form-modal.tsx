@@ -13,11 +13,12 @@ import {
   IconBandage,
   IconEye,
 } from "@tabler/icons-react";
-import type { RecordType } from "../../types/record.types";
+import type { Record, RecordType } from "../../types/record.types";
 import { recordSchema, type RecordSchema } from "../../schemas/record.schema";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateRecord } from "../../hooks/useCreateRecord";
+import { useUpdateRecord } from "../../hooks/useUpdateRecord";
 import { useParams } from "react-router-dom";
 import { useAddAttachment } from "../../hooks/useAddAttachment";
 import { Button } from "@/shared/components/button";
@@ -25,6 +26,7 @@ import { Button } from "@/shared/components/button";
 interface RecordFormModalProps {
   isOpen: boolean;
   onClose: () => void;
+  record?: Record;
 }
 
 const MONTHS = [
@@ -277,16 +279,23 @@ const DatePicker = ({
  * @param param0 the props for the RecordFormModal component, including isOpen (boolean) to control the visibility of the modal and onClose (function) to handle closing the modal.
  * @returns the RecordFormModal component, which renders the modal with the form for adding a new health record.
  */
-export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
+export const RecordFormModal = ({
+  isOpen,
+  onClose,
+  record,
+}: RecordFormModalProps) => {
   const { petId } = useParams();
   const { mutateAsync: createRecord } = useCreateRecord();
+  const { mutateAsync: updateRecord } = useUpdateRecord();
   const { mutateAsync: addAttachment } = useAddAttachment();
+  const isEditMode = Boolean(record);
 
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<RecordSchema>({
     resolver: zodResolver(recordSchema),
@@ -297,6 +306,18 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
       type: undefined,
     },
   });
+
+  useEffect(() => {
+    if (isOpen && record) {
+      reset({
+        ...record,
+        recordDate: new Date(record.recordDate),
+        nextDueDate: record.nextDueDate
+          ? new Date(record.nextDueDate)
+          : undefined,
+      } as RecordSchema);
+    }
+  }, [isOpen, record, reset]);
 
   const recordType = watch("type");
 
@@ -369,30 +390,38 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
           </button>
 
           <h3 className="text-lg font-semibold text-zinc-900 sm:text-2xl">
-            Add Health Record
+            {isEditMode ? "Edit Health Record" : "Add Health Record"}
           </h3>
 
           <p className="mt-1 max-w-sm text-sm text-zinc-500 sm:text-base">
-            Enter the details below to add a new health record for your pet.
+            {isEditMode
+              ? "Update the details below for this health record."
+              : "Enter the details below to add a new health record for your pet."}
           </p>
         </div>
 
         {/* Form */}
         <form
           onSubmit={handleSubmit(async (data) => {
-            const payload = {
-              ...data,
-              petId: petId,
-            };
-            const response = await createRecord(payload);
-
-            if (response && attachment) {
-              const formData = new FormData();
-              formData.append("files", attachment);
-              await addAttachment({
-                recordId: response.data?._id as string,
-                files: formData,
+            if (isEditMode && record) {
+              const payload = Object.fromEntries(
+                Object.entries(data).filter(([key]) => key !== "type"),
+              );
+              await updateRecord({ recordId: record._id, payload });
+            } else {
+              const response = await createRecord({
+                ...data,
+                petId: petId!,
               });
+
+              if (response && attachment) {
+                const formData = new FormData();
+                formData.append("files", attachment);
+                await addAttachment({
+                  recordId: response.data?._id as string,
+                  files: formData,
+                });
+              }
             }
             onClose();
           })}
@@ -404,58 +433,64 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
               Record Type <span className="text-red-400">*</span>
             </label>
 
-            <div className="relative">
-              <button
-                type="button"
-                ref={typeButtonRef}
-                onClick={() => setShowTypeDropdown((state) => !state)}
-                className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-              >
-                {selectedTypeOption ? (
-                  <span className="flex items-center gap-2 text-zinc-900">
-                    {selectedTypeOption.icon}
-                    {selectedTypeOption.label}
-                  </span>
-                ) : (
-                  <span className="text-zinc-400">Select record type</span>
-                )}
-
-                <IconChevronDown size={16} className="text-zinc-400" />
-              </button>
-
-              {showTypeDropdown && (
-                <div
-                  ref={typeDropdownRef}
-                  className="absolute z-20 mt-2 w-full overflow-hidden rounded-md border border-neutral-300 bg-white p-2 shadow-lg"
+            {isEditMode ? (
+              <div className="rounded-md border border-neutral-300 bg-neutral-50 px-4 py-2 text-zinc-700">
+                {record?.type}
+              </div>
+            ) : (
+              <div className="relative">
+                <button
+                  type="button"
+                  ref={typeButtonRef}
+                  onClick={() => setShowTypeDropdown((state) => !state)}
+                  className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                 >
-                  {recordTypeOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => {
-                        setValue("type", option.value, {
-                          shouldValidate: true,
-                          shouldDirty: true,
-                          shouldTouch: true,
-                        });
+                  {selectedTypeOption ? (
+                    <span className="flex items-center gap-2 text-zinc-900">
+                      {selectedTypeOption.icon}
+                      {selectedTypeOption.label}
+                    </span>
+                  ) : (
+                    <span className="text-zinc-400">Select record type</span>
+                  )}
 
-                        setShowTypeDropdown(false);
-                      }}
-                      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
-                        recordType === option.value
-                          ? "bg-accent/10 text-accent"
-                          : "text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                    >
-                      {option.icon}
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                  <IconChevronDown size={16} className="text-zinc-400" />
+                </button>
 
-            {errors.type && (
+                {showTypeDropdown && (
+                  <div
+                    ref={typeDropdownRef}
+                    className="absolute z-20 mt-2 w-full overflow-hidden rounded-md border border-neutral-300 bg-white p-2 shadow-lg"
+                  >
+                    {recordTypeOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => {
+                          setValue("type", option.value, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                            shouldTouch: true,
+                          });
+
+                          setShowTypeDropdown(false);
+                        }}
+                        className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                          recordType === option.value
+                            ? "bg-accent/10 text-accent"
+                            : "text-zinc-700 hover:bg-zinc-50"
+                        }`}
+                      >
+                        {option.icon}
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!isEditMode && errors.type && (
               <p className="mt-1 text-sm text-red-error">
                 {errors.type.message}
               </p>
@@ -953,41 +988,43 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
           </div>
 
           {/* Attachment */}
-          <div className="mb-4">
-            <label className="mb-1 block text-sm font-semibold">
-              Attachment{" "}
-              <span className="font-normal text-zinc-400">(optional)</span>
-            </label>
+          {!isEditMode && (
+            <div className="mb-4">
+              <label className="mb-1 block text-sm font-semibold">
+                Attachment{" "}
+                <span className="font-normal text-zinc-400">(optional)</span>
+              </label>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-              className="hidden"
-              onChange={handleFileChange}
-            />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                className="hidden"
+                onChange={handleFileChange}
+              />
 
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isSubmitting}
-                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <IconPaperclip size={16} />
-                {attachment ? "Change file" : "Upload file"}
-              </button>
-
-              {attachment && (
-                <span
-                  className="max-w-56 truncate text-sm text-zinc-500"
-                  title={attachment.name}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {attachment.name}
-                </span>
-              )}
+                  <IconPaperclip size={16} />
+                  {attachment ? "Change file" : "Upload file"}
+                </button>
+
+                {attachment && (
+                  <span
+                    className="max-w-56 truncate text-sm text-zinc-500"
+                    title={attachment.name}
+                  >
+                    {attachment.name}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-2">
@@ -1001,7 +1038,7 @@ export const RecordFormModal = ({ isOpen, onClose }: RecordFormModalProps) => {
             </button>
 
             <Button disabled={isSubmitting} type="submit">
-              Add Record
+              {isEditMode ? "Save Changes" : "Add Record"}
             </Button>
           </div>
         </form>

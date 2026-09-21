@@ -9,7 +9,7 @@ import type { Record } from "../types/record.types";
  * @returns the response data from the server after creating the record.
  */
 export const createRecord = async (
-  payload: RecordSchema,
+  payload: RecordSchema & { petId: string },
 ): Promise<ApiResponse<Record>> => {
   const response = await axiosInstance.post("/api/records", payload);
   return response.data;
