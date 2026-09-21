@@ -16,13 +16,14 @@ import {
   IconCalendarWeek,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { useRouteLoaderData } from "react-router-dom";
+import { useNavigate, useParams, useRouteLoaderData } from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import type { ApiResponse } from "@/shared/types/api-response";
 import { userImages } from "@/shared/constants/user-images";
 import { getAttachmentById } from "../api/get-attachment";
 import toast from "react-hot-toast";
+import { useDeleteRecord } from "../hooks/useDeleteRecord";
 
 type RecordDetailItem = {
   label: string;
@@ -184,6 +185,9 @@ type RecordDetailPageProps = {
 };
 
 export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
+  const navigate = useNavigate();
+  const { recordId } = useParams<{ recordId: string }>();
+  const { mutateAsync: deleteRecord, isPending } = useDeleteRecord(); // Assuming you have a hook for deleting records
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
   const dataId = isShared ? "shared-record-detail" : "record-detail";
   const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
@@ -239,6 +243,10 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
                 {isActionsDropdownOpen && (
                   <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
                     <button
+                      onClick={async () => {
+                        await deleteRecord(recordId!);
+                        navigate("..");
+                      }}
                       type="button"
                       className="flex w-full items-center gap-2.5 p-2 text-left text-red-600 transition-colors hover:cursor-pointer hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                     >
@@ -268,7 +276,7 @@ export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
 
               {/* Entered by */}
               <span className="flex items-center gap-2">
-                <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                <div className="relative h-6.5 w-6.5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                   <img
                     src={userImage}
                     alt={`${recordData.userId.firstName} ${recordData.userId.lastName}`}

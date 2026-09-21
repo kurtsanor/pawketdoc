@@ -30,6 +30,19 @@ export class RecordController {
   };
 
   /**
+   * Deletes a specific record by its ID.
+   * @returns a success message if successful, otherwise throws an error
+   */
+  delete = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.recordService.delete(String(req.params.recordId), req.user!);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Retrieves records for a specific pet, applying optional filters such as record type, creator, date range, and search terms.
    * It also handles pagination and sorting of the results.
    * @returns a success message and the retrieved records if successful, otherwise throws an error

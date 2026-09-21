@@ -77,6 +77,26 @@ export class RecordService {
   }
 
   /**
+   * Deletes a record by its ID.
+   * It first checks if the record exists and if the user has permission to delete it.
+   * @param recordId the ID of the record to delete
+   * @param user the user making the request, including their userId and role
+   */
+  async delete(recordId: string, user: RequestUser) {
+    const record = await RecordModel.findById(recordId);
+
+    if (!record) {
+      throw httpError(404, "Record not found");
+    }
+
+    if (record.userId.toString() !== user.userId) {
+      throw httpError(403, "You do not have permission to delete this record");
+    }
+
+    await RecordModel.deleteOne({ _id: recordId });
+  }
+
+  /**
    * Finds records for a specific pet,
    * applying optional filters such as record type, creator, date range, and search terms.
    * It also handles pagination and sorting of the results.

@@ -42,6 +42,12 @@ router.use(authenticate, authorizeRoles("OWNER", "VETERINARIAN"));
 router.post("/", validateRequest(createRecordSchema), recordController.create);
 
 /**
+ * Deletes a specific record by its ID.
+ * @route DELETE /api/records/:recordId
+ */
+router.delete("/:recordId", recordController.delete);
+
+/**
  * Retrieves records for a specific pet, applying optional filters such as record type, creator, date range, and search terms.
  * @route GET /api/records/pets/:petId
  */
