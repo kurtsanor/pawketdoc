@@ -20,7 +20,7 @@ export const navLinks = [
     path: "/lgu",
     icon: IconLayoutDashboard,
     normalizedPath: "lgu",
-    roles: ["ADMIN", "LGU", "OWNER"],
+    roles: ["LGU"],
   },
   {
     name: "Pets",

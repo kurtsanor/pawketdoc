@@ -15,7 +15,7 @@ export const useVerify = (userId: string) => {
   return useMutation({
     mutationFn: () => verifyUser(userId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       toast("User is now verified!");
       navigate("/verifications");
     },

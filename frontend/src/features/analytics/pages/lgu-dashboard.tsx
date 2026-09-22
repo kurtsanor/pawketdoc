@@ -6,69 +6,51 @@ import {
   IconCircleCheck,
   IconMapPin,
 } from "@tabler/icons-react";
+import { useLguAnalytics } from "../hooks/useLguAnalytics";
 
 export const LGUDashboardPage = () => {
+  const { data, isLoading, isError } = useLguAnalytics();
+  const analytics = data?.data;
+
   const statsList = [
     {
       title: "Total Registered Pets",
-      value: "142",
-      trend: "+8.4%",
-      trendColor: "text-emerald-500",
+      value: analytics?.totalPets.toString() || "0",
       icon: IconPaw,
-      // iconColor: "text-blue-500",
     },
     {
       title: "Vaccinated Pets",
-      value: "98",
-      trend: "+5.1%",
-      trendColor: "text-emerald-500",
+      value: analytics?.vaccinatedPets.toString() || "0",
       icon: IconCircleCheck,
       iconColor: "text-emerald-500",
     },
     {
       title: "Unvaccinated Pets",
-      value: "44",
-      trend: "-2.3%",
-      trendColor: "text-emerald-500",
+      value: analytics?.unvaccinatedPets.toString() || "0",
       icon: IconAlertCircle,
       iconColor: "text-rose-500",
     },
     {
       title: "Coverage Rate",
-      value: "69%",
-      trend: "+3.2%",
-      trendColor: "text-emerald-500",
+      value: `${analytics?.coverageRate || 0}%`,
       icon: IconVaccine,
-      // iconColor: "text-blue-500",
     },
   ];
 
-  const vaccineBreakdown = [
-    {
-      name: "Anti-Rabies",
-      vaccinated: 98,
-      total: 115,
-      rate: 85,
-    },
-    {
-      name: "5-in-1 Vaccine",
-      vaccinated: 76,
-      total: 115,
-      rate: 66,
-    },
-    {
-      name: "Cat Vaccines",
-      vaccinated: 18,
-      total: 27,
-      rate: 67,
-    },
-    {
-      name: "Deworming",
-      vaccinated: 60,
-      total: 142,
-      rate: 42,
-    },
-  ];
+  const vaccineBreakdown = analytics?.vaccineBreakdown || [];
+  const speciesBreakdown = analytics?.speciesBreakdown || [];
+
+  if (isLoading) {
+    return <div className="flex w-full justify-center">Loading...</div>;
+  }
+
+  if (isError) {
+    return (
+      <div className="flex w-full justify-center">
+        Error occurred while fetching analytics data.
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full justify-center">
@@ -98,13 +80,6 @@ export const LGUDashboardPage = () => {
                   <span className="text-2xl font-bold tracking-tight text-neutral-800">
                     {stat.value}
                   </span>
-                  {stat.trend && (
-                    <span
-                      className={`text-xs font-semibold ${stat.trendColor}`}
-                    >
-                      {stat.trend}
-                    </span>
-                  )}
                 </div>
               </div>
             );
@@ -123,19 +98,20 @@ export const LGUDashboardPage = () => {
               </p>
             </div>
             <span className="text-sm font-medium text-zinc-500">
-              98 of 142 pets vaccinated
+              {analytics?.vaccinatedPets || 0} of {analytics?.totalPets || 0}{" "}
+              pets vaccinated
             </span>
           </div>
           <div className="w-full bg-neutral-100 rounded-full h-2.5 overflow-hidden">
             <div
               className="h-2.5 rounded-full bg-emerald-500 transition-all"
-              style={{ width: `69%` }}
+              style={{ width: `${analytics?.coverageRate || 0}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>0%</span>
             <span className="text-emerald-600 font-semibold">
-              69% total coverage
+              {analytics?.coverageRate || 0}% total coverage
             </span>
             <span>100%</span>
           </div>
@@ -203,57 +179,41 @@ export const LGUDashboardPage = () => {
               </p>
             </div>
             <div className="flex flex-col gap-4">
-              {/* Dogs Card */}
-              <div className="flex flex-col gap-3 bg-white">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-zinc-900">Dogs</span>
+              {speciesBreakdown.map((species) => (
+                <div
+                  key={species.species}
+                  className="flex flex-col gap-3 bg-white"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-zinc-900">
+                        {species.species}
+                      </span>
+                    </div>
+                    <span className="text-xs font-medium text-zinc-500">
+                      {species.total} total
+                    </span>
                   </div>
-                  <span className="text-xs font-medium text-zinc-500">
-                    115 total
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
-                    <p className="text-2xl font-bold text-accent">98</p>
-                    <p className="text-sm font-medium text-zinc-500">
-                      Vaccinated
-                    </p>
-                  </div>
-                  <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
-                    <p className="text-2xl font-bold text-rose-700">17</p>
-                    <p className="text-sm font-medium text-zinc-500">
-                      Unvaccinated
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Cats Card */}
-              <div className="flex flex-col gap-3 bg-white">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-zinc-900">Cats</span>
-                  </div>
-                  <span className="text-xs font-medium text-zinc-500">
-                    27 total
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
-                    <p className="text-2xl font-bold text-accent">18</p>
-                    <p className="text-sm font-medium text-zinc-500">
-                      Vaccinated
-                    </p>
-                  </div>
-                  <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
-                    <p className="text-2xl font-bold text-rose-700">9</p>
-                    <p className="text-sm font-medium text-zinc-500">
-                      Unvaccinated
-                    </p>
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
+                      <p className="text-2xl font-bold text-accent">
+                        {species.vaccinated}
+                      </p>
+                      <p className="text-sm font-medium text-zinc-500">
+                        Vaccinated
+                      </p>
+                    </div>
+                    <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
+                      <p className="text-2xl font-bold text-rose-700">
+                        {species.unvaccinated}
+                      </p>
+                      <p className="text-sm font-medium text-zinc-500">
+                        Unvaccinated
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>

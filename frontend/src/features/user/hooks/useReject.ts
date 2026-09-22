@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { rejectUser } from "../api/reject-user";
+import { queryClient } from "@/lib/query-client";
 
 /**
  * Hook to reject a user by their ID. It uses React Query's useMutation to handle the rejection process.
@@ -14,6 +15,7 @@ export const useReject = (userId: string) => {
   return useMutation({
     mutationFn: () => rejectUser(userId),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       toast("User has been rejected.");
       navigate("/verifications");
     },

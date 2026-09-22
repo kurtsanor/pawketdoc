@@ -19,7 +19,7 @@ import {
 } from "./features/user";
 
 import { SharedWithMePage } from "./features/sharing";
-import { LGUDashboardPage } from "./features/lgu/pages/lgu-dashboard";
+import { LGUDashboardPage } from "./features/analytics/pages/lgu-dashboard";
 import { ProtectedRoute } from "./routes/protected-route";
 
 import { queryClient } from "./lib/query-client";

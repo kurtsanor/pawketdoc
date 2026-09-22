@@ -186,10 +186,25 @@ export class UserService {
    * @param userId the id of the veterinarian
    * @returns the updated model of the vet
    */
-  async verify(userId: string): Promise<VetUser | null> {
-    return await VetModel.findOneAndUpdate(
-      { _id: userId },
+  async verify(userId: string): Promise<VetUser | LguUser | null> {
+    const user = await UserModel.findById(userId).select("role");
+
+    if (!user) {
+      return null;
+    }
+
+    if (user.role === "LGU") {
+      return await LguModel.findByIdAndUpdate(
+        userId,
+        { isVerified: true, enabled: true },
+        { new: true },
+      );
+    }
+
+    return await VetModel.findByIdAndUpdate(
+      userId,
       { isVerified: true, enabled: true },
+      { new: true },
     );
   }
 
