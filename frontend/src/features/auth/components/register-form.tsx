@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "../schemas/register.schema";
 import { useRegister } from "../hooks/useRegister";
 import { Button } from "@/shared/components/button";
+import { Link } from "react-router-dom";
 
 const ROLE_OPTIONS = [
   { value: "OWNER", label: "Pet Owner" },
@@ -390,6 +391,13 @@ export const RegisterForm = () => {
       <Button isLoading={isPending} className="w-full mt-5">
         Register
       </Button>
+
+      <p className="text-zinc-500 mt-5 text-center text-sm">
+        Dont have an account?{" "}
+        <Link to="/login" className="text-black underline">
+          Sign in
+        </Link>
+      </p>
     </form>
   );
 };

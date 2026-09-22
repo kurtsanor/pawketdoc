@@ -8,13 +8,10 @@ export const LoginHeader = () => {
   return (
     <>
       <h1 className="text-2xl font-semibold mb-1 tracking-tight">
-        Login to your account
+        Welcome back
       </h1>
       <h2 className="text-zinc-500 mb-5">
-        Dont have an account?{" "}
-        <Link to="/register" className="text-black underline">
-          Sign up
-        </Link>
+        Sign in to your account to continue
       </h2>
     </>
   );

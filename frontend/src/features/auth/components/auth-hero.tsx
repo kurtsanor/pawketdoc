@@ -3,7 +3,7 @@ import cover from "@/assets/test.png"; // Make sure your import path matches you
 export const AuthHero = () => {
   return (
     <aside
-      className="border-r border-neutral-200 sticky top-0 hidden h-screen max-h-screen flex-col justify-end overflow-hidden p-8 text-white md:flex md:w-4/10 bg-contain bg-center bg-no-repeat"
+      className="border-r border-neutral-200 sticky top-0 hidden h-screen max-h-screen flex-col justify-end overflow-hidden p-8 text-white md:flex md:w-6/10 bg-contain bg-center bg-no-repeat"
       style={{ backgroundImage: `url(${cover})` }}
     >
       {/* Content overlay */}

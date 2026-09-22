@@ -20,6 +20,7 @@ export const FormContainer = ({ children }: { children: React.ReactNode }) => {
             <a className="underline" href="/terms">
               Terms of Service
             </a>{" "}
+            <br />
             and{" "}
             <a className="underline" href="/privacy">
               Privacy Policy.

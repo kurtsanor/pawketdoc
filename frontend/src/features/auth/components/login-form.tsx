@@ -4,6 +4,7 @@ import type { LoginRequest } from "../types/auth.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "../schemas/login.schema";
 import { Button } from "@/shared/components/button";
+import { Link } from "react-router-dom";
 
 /**
  * The login form component that allows users to enter their email and password to log in.
@@ -71,7 +72,15 @@ export const LoginForm = () => {
         <span className="ml-2 text-sm text-zinc-600">Remember me</span>
       </label>
 
-      <Button isLoading={isPending}>Log in</Button>
+      <Button className="font-medium" isLoading={isPending}>
+        Log in
+      </Button>
+      <p className="text-zinc-500 mt-5 text-center text-sm">
+        Dont have an account?{" "}
+        <Link to="/register" className="text-black underline">
+          Sign up
+        </Link>
+      </p>
     </form>
   );
 };
