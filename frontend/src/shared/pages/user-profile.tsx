@@ -1,32 +1,42 @@
 import {
   IconUserCircle,
   IconMail,
-  IconPhone,
   IconMapPin,
-  IconCalendar,
   IconShieldCheck,
   IconPencil,
   IconDownload,
-  IconExternalLink,
   IconAlertTriangle,
 } from "@tabler/icons-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useAuth } from "../../features/auth/hooks/useAuth";
 import { Header } from "../components/header";
+import { userImages } from "../constants/user-images";
 
 export const UserProfilePage = () => {
+  const { data: authResponse, isLoading } = useAuth();
   const [hasOptedOut, setHasOptedOut] = useState(
     () => localStorage.getItem("pawketdoc-opted-out") === "true",
   );
 
+  if (isLoading) {
+    return <div className="p-6 text-sm text-zinc-500">Loading profile...</div>;
+  }
+
+  const userData = authResponse?.data;
+
+  if (!userData) {
+    return <div className="p-6 text-sm text-zinc-500">Unable to load profile.</div>;
+  }
+
   const user = {
-    name: "Maria Santos",
-    role: "Pet Owner",
-    email: "maria.santos@example.com",
-    phone: "+63 912 345 6789",
-    location: "Makati City, Metro Manila",
-    joinedAt: "2024-08-15",
+    ...userData,
+    name: `${userData.firstName} ${userData.lastName}`,
+    role: `${userData.role.charAt(0)}${userData.role.slice(1).toLowerCase()}`,
   };
+  const [userImage] = useState(
+    () => userImages[Math.floor(Math.random() * userImages.length)],
+  );
 
   const details = [
     {
@@ -43,15 +53,6 @@ export const UserProfilePage = () => {
       label: "Location",
       value: user.location,
       icon: IconMapPin,
-    },
-    {
-      label: "Member Since",
-      value: new Date(user.joinedAt).toLocaleDateString("en-PH", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }),
-      icon: IconCalendar,
     },
     {
       label: "Role",
@@ -144,7 +145,7 @@ export const UserProfilePage = () => {
               <div className="flex flex-col gap-3 border-b border-neutral-200 py-6 sm:flex-row sm:items-center">
                 <div className="relative h-17 w-17 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                   <img
-                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0D8ABC&color=fff&size=128`}
+                    src={userImage}
                     alt={user.name}
                     className="h-full w-full object-cover"
                   />
@@ -163,8 +164,7 @@ export const UserProfilePage = () => {
               </div>
 
               <dl className="divide-y divide-neutral-200">
-                {details.slice(0, 4).map((item) => {
-                  const Icon = item.icon;
+                {details.slice(0, 3).map((item) => {
                   return (
                     <div
                       key={item.label}
@@ -190,8 +190,7 @@ export const UserProfilePage = () => {
                 </p>
               </div>
               <dl className="divide-y divide-neutral-200">
-                {details.slice(4).map((item) => {
-                  const Icon = item.icon;
+                {details.slice(3).map((item) => {
                   return (
                     <div
                       key={item.label}
