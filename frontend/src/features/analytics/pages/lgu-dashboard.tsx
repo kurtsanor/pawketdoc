@@ -1,44 +1,53 @@
 import { Header } from "@/shared/components/header";
 import {
-  IconPaw,
-  IconVaccine,
-  IconAlertCircle,
-  IconCircleCheck,
-  IconMapPin,
-} from "@tabler/icons-react";
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useLguAnalytics } from "../hooks/useLguAnalytics";
 
 export const LGUDashboardPage = () => {
   const { data, isLoading, isError } = useLguAnalytics();
   const analytics = data?.data;
 
+  const vaccineBreakdown = analytics?.vaccineBreakdown || [];
+  const speciesBreakdown = analytics?.speciesBreakdown || [];
   const statsList = [
     {
       title: "Total Registered Pets",
       value: analytics?.totalPets.toString() || "0",
-      icon: IconPaw,
+      chartData: speciesBreakdown.map((item) => ({ value: item.total })),
+      chartColor: "#0f766e",
     },
     {
       title: "Vaccinated Pets",
       value: analytics?.vaccinatedPets.toString() || "0",
-      icon: IconCircleCheck,
-      iconColor: "text-emerald-500",
+      chartData: speciesBreakdown.map((item) => ({ value: item.vaccinated })),
+      chartColor: "#10b981",
     },
     {
       title: "Unvaccinated Pets",
       value: analytics?.unvaccinatedPets.toString() || "0",
-      icon: IconAlertCircle,
-      iconColor: "text-rose-500",
-    },
-    {
-      title: "Coverage Rate",
-      value: `${analytics?.coverageRate || 0}%`,
-      icon: IconVaccine,
+      chartData: speciesBreakdown.map((item) => ({ value: item.unvaccinated })),
+      chartColor: "#f43f5e",
     },
   ];
 
-  const vaccineBreakdown = analytics?.vaccineBreakdown || [];
-  const speciesBreakdown = analytics?.speciesBreakdown || [];
+  const vaccinationStatus = [
+    { name: "Vaccinated", value: analytics?.vaccinatedPets || 0 },
+    { name: "Unvaccinated", value: analytics?.unvaccinatedPets || 0 },
+  ];
+  const statusColors = ["#10b981", "#f43f5e"];
 
   if (isLoading) {
     return <div className="flex w-full justify-center">Loading...</div>;
@@ -61,159 +70,159 @@ export const LGUDashboardPage = () => {
           subtitle="Overview of your local pet vaccination efforts."
         />
 
-        {/* Metric Cards Row */}
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {statsList.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.title}
-                className="flex items-center gap-4 rounded-md border border-neutral-200 bg-white p-4"
-              >
-                <div className="shrink-0">
-                  <Icon className={`h-9 w-9 ${stat.iconColor}`} />
+        {/* Dashboard summary: KPI cards on the left and coverage on the right */}
+        <section className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {statsList.map((stat) => {
+              return (
+                <div
+                  key={stat.title}
+                  className="flex min-h-36 flex-col bg-white"
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-sm font-medium text-neutral-400">
+                      {stat.title}
+                    </span>
+                    <span className="mt-2 text-4xl font-bold tracking-tight text-neutral-800">
+                      {stat.value}
+                    </span>
+                  </div>
+                  <div className="mt-4 h-14 w-full" aria-hidden="true">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={stat.chartData}>
+                        <Area
+                          type="monotone"
+                          dataKey="value"
+                          stroke={stat.chartColor}
+                          fill={stat.chartColor}
+                          fillOpacity={0.14}
+                          strokeWidth={2}
+                          isAnimationActive={false}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
-                <div className="flex flex-col justify-center min-w-0">
-                  <span className="text-sm font-medium text-neutral-400 truncate">
-                    {stat.title}
-                  </span>
-                  <span className="text-2xl font-bold tracking-tight text-neutral-800">
-                    {stat.value}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </section>
+              );
+            })}
+          </div>
 
-        {/* Coverage Progress Bar */}
-        <div className="border border-neutral-200 bg-white rounded-md p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-semibold text-zinc-900 text-lg">
-                Overall Vaccination Coverage
-              </h2>
-              <p className="text-sm text-zinc-500">
-                Community immunization progress towards local targets.
+          {/* Overall coverage chart */}
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Overall Vaccination Coverage
+            </h2>
+            <p className="text-sm text-zinc-500">
+              Community immunization progress across registered pets.
+            </p>
+            <div className="mt-1 flex min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-4">
+              <div className="mt-4 flex items-end gap-2">
+                <span className="text-4xl font-bold tracking-tight text-zinc-900">
+                  {analytics?.coverageRate || 0}%
+                </span>
+                <span className="mb-1 text-sm text-zinc-500">covered</span>
+              </div>
+              <p className="mt-2 text-sm text-zinc-500">
+                {analytics?.vaccinatedPets || 0} of {analytics?.totalPets || 0}{" "}
+                pets vaccinated
               </p>
+              <div className="mt-2 h-56 min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={vaccinationStatus}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius="62%"
+                      outerRadius="86%"
+                      paddingAngle={3}
+                      stroke="none"
+                    >
+                      {vaccinationStatus.map((entry, index) => (
+                        <Cell key={entry.name} fill={statusColors[index]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend verticalAlign="bottom" height={24} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
             </div>
-            <span className="text-sm font-medium text-zinc-500">
-              {analytics?.vaccinatedPets || 0} of {analytics?.totalPets || 0}{" "}
-              pets vaccinated
-            </span>
           </div>
-          <div className="w-full bg-neutral-100 rounded-full h-2.5 overflow-hidden">
-            <div
-              className="h-2.5 rounded-full bg-emerald-500 transition-all"
-              style={{ width: `${analytics?.coverageRate || 0}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>0%</span>
-            <span className="text-emerald-600 font-semibold">
-              {analytics?.coverageRate || 0}% total coverage
-            </span>
-            <span>100%</span>
-          </div>
-        </div>
+        </section>
 
         {/* Two Column Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Vaccine Breakdown */}
-          <div className="border border-neutral-200 bg-white rounded-md p-4 flex flex-col gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-zinc-900">
-                Breakdown by Vaccine Type
-              </h2>
-              <p className="text-sm text-zinc-500">
-                Immunization rates per treatment type.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              {vaccineBreakdown.map((vaccine) => (
-                <div key={vaccine.name} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-zinc-700">
-                      {vaccine.name}
-                    </span>
-                    <span className="text-zinc-500">
-                      {vaccine.vaccinated}/{vaccine.total} —{" "}
-                      <span
-                        className={`font-semibold ${
-                          vaccine.rate >= 80
-                            ? "text-accent"
-                            : vaccine.rate >= 60
-                              ? "text-amber-600"
-                              : "text-rose-600"
-                        }`}
-                      >
-                        {vaccine.rate}%
-                      </span>
-                    </span>
-                  </div>
-                  <div className="w-full bg-neutral-100 rounded-full h-2 overflow-hidden">
-                    <div
-                      className={`h-2 rounded-full transition-all ${
-                        vaccine.rate >= 80
-                          ? "bg-accent"
-                          : vaccine.rate >= 60
-                            ? "bg-amber-500"
-                            : "bg-rose-500"
-                      }`}
-                      style={{ width: `${vaccine.rate}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+          {/* Vaccine rate chart */}
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Coverage by Vaccine Type
+            </h2>
+            <p className="text-sm text-zinc-500">
+              Percentage of registered pets covered by each treatment.
+            </p>
+            <div className="mt-1 h-64 min-w-0 rounded-md border border-neutral-200 bg-white p-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={vaccineBreakdown}
+                  layout="vertical"
+                  margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                  <XAxis type="number" domain={[0, 100]} unit="%" />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={82}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip formatter={(value) => [`${value}%`, "Coverage"]} />
+                  <Bar dataKey="rate" fill="#14b8a6" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
 
-          {/* Species Breakdown */}
-          <div className="border border-neutral-200 bg-white rounded-md p-4 flex flex-col gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-zinc-900">
-                Breakdown by Species
-              </h2>
-              <p className="text-sm text-zinc-500">
-                Vaccination counts split by animal type.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              {speciesBreakdown.map((species) => (
-                <div
-                  key={species.species}
-                  className="flex flex-col gap-3 bg-white"
+          {/* Species comparison chart */}
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Vaccination by Species
+            </h2>
+            <p className="text-sm text-zinc-500">
+              Vaccinated and unvaccinated pets by animal type.
+            </p>
+            <div className="mt-1 h-64 min-w-0 rounded-md border border-neutral-200 bg-white p-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={speciesBreakdown}
+                  margin={{ top: 4, right: 8, left: -16, bottom: 4 }}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-zinc-900">
-                        {species.species}
-                      </span>
-                    </div>
-                    <span className="text-xs font-medium text-zinc-500">
-                      {species.total} total
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
-                      <p className="text-2xl font-bold text-accent">
-                        {species.vaccinated}
-                      </p>
-                      <p className="text-sm font-medium text-zinc-500">
-                        Vaccinated
-                      </p>
-                    </div>
-                    <div className="border border-neutral-200 rounded-md p-2.5 text-center bg-white shadow-sm">
-                      <p className="text-2xl font-bold text-rose-700">
-                        {species.unvaccinated}
-                      </p>
-                      <p className="text-sm font-medium text-zinc-500">
-                        Unvaccinated
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="species" tickLine={false} axisLine={false} />
+                  <YAxis
+                    allowDecimals={false}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip />
+                  <Legend />
+                  <Bar
+                    dataKey="vaccinated"
+                    name="Vaccinated"
+                    stackId="pets"
+                    fill="#10b981"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="unvaccinated"
+                    name="Unvaccinated"
+                    stackId="pets"
+                    fill="#f43f5e"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>
