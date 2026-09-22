@@ -36,6 +36,12 @@ export const validateRecordQuery = (
 router.use(authenticate, authorizeRoles("OWNER", "VETERINARIAN"));
 
 /**
+ * Retrieves all records associated with the authenticated user.
+ * @route GET /api/records/me
+ */
+router.get("/", validateRecordQuery, recordController.findAllByUserId);
+
+/**
  * Creates a new record for a pet.
  * @route POST /api/records
  */

@@ -9,7 +9,13 @@ export type RecordType =
 
 export type Record = {
   _id: string;
-  petId: string;
+  petId:
+    | string
+    | {
+        _id: string;
+        name: string;
+        photoUrl?: string;
+      };
   userId: {
     _id: string;
     firstName: string;
@@ -91,4 +97,8 @@ export type GetRecordsParams = {
   page?: number;
   limit?: number;
   type?: RecordType;
+};
+
+export type GetAllRecordsParams = Omit<GetRecordsParams, "petId"> & {
+  search?: string;
 };

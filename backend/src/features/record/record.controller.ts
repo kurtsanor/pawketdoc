@@ -78,6 +78,22 @@ export class RecordController {
   };
 
   /**
+   * Retrieves all records associated with the authenticated user, applying optional filters such as record type, creator, date range, and search terms.
+   * @returns a success message and the retrieved records if successful, otherwise throws an error
+   */
+  findAllByUserId = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.recordService.findAllByUserId(
+        req.user?.userId!,
+        req.validatedQuery as RecordFilters,
+      );
+      res.json({ message: "Records retrieved successfully", data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Updates a specific record by its ID with the provided payload.
    * @returns a success message and the updated record if successful, otherwise throws an error
    */

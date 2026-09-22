@@ -1,0 +1,53 @@
+import { useState } from "react";
+import { IconChevronDown } from "@tabler/icons-react";
+import { ClinicalRecordHeader } from "../components/clinical-record-header";
+import { ClinicalTimelineItem } from "../components/clinical-timeline-item";
+import { useAllRecords } from "../hooks/useAllRecords";
+import type { RecordType } from "../types/record.types";
+
+export const ClinicalRecords = () => {
+  const [recordType, setRecordType] = useState<RecordType | undefined>();
+  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useAllRecords({ limit: 3, type: recordType });
+  const records = data?.pages.flatMap((page) => page.data?.records ?? []) ?? [];
+
+  if (isLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">Loading...</div>
+    );
+  }
+
+  return (
+    <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
+      <ClinicalRecordHeader
+        setIsModalOpen={() => undefined}
+        recordType={recordType}
+        setRecordType={setRecordType}
+      />
+      {records.length === 0 ? (
+        <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-400">
+          No clinical records found.
+        </div>
+      ) : (
+        <div className="flex flex-col">
+          {records.map((record) => (
+            <ClinicalTimelineItem key={record._id} record={record} />
+          ))}
+        </div>
+      )}
+      {hasNextPage && (
+        <div className="flex items-center">
+          <div className="h-px flex-1 border-t border-neutral-200" />
+          <button
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+            className="mx-2 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-semibold tracking-tight text-accent hover:cursor-pointer hover:bg-neutral-200"
+          >
+            Show more <IconChevronDown size={16} />
+          </button>
+          <div className="h-px flex-1 border-t border-neutral-200" />
+        </div>
+      )}
+    </div>
+  );
+};

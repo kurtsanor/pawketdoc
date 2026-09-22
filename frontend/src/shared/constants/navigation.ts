@@ -29,18 +29,19 @@ export const navLinks = [
     normalizedPath: "pets",
     roles: ["OWNER"],
   },
-  {
-    name: "Account",
-    path: "/account",
-    icon: IconAdjustmentsAlt,
-    normalizedPath: "account",
-    roles: ["ADMIN", "VETERINARIAN", "OWNER"],
-  },
+
   {
     name: "Shared with me",
     path: "/shared",
     icon: IconShare,
     normalizedPath: "shared",
+    roles: ["VETERINARIAN"],
+  },
+  {
+    name: "Clinical Records",
+    path: "/clinical-records",
+    icon: IconFolder,
+    normalizedPath: "clinical-records",
     roles: ["VETERINARIAN"],
   },
   {
@@ -56,5 +57,12 @@ export const navLinks = [
     icon: IconUser,
     normalizedPath: "users",
     roles: ["ADMIN"],
+  },
+  {
+    name: "Account",
+    path: "/account",
+    icon: IconAdjustmentsAlt,
+    normalizedPath: "account",
+    roles: ["ADMIN", "VETERINARIAN", "OWNER"],
   },
 ];

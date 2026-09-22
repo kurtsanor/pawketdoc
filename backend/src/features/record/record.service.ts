@@ -195,6 +195,52 @@ export class RecordService {
   }
 
   /**
+   * Finds all records for a specific user.
+   * @param userId the ID of the user for which to find records
+   * @param filters the filters to apply when searching for records, including type, createdBy, fromDate, toDate, search, page, limit, and sortOrder
+   * @returns the records matching the filters, along with pagination information
+   */
+  async findAllByUserId(userId: string, filters: RecordFilters) {
+    const query: QueryFilter<BaseRecord> = { userId };
+    if (filters.type) query.type = filters.type;
+    if (filters.createdBy) query.userId = filters.createdBy;
+    if (filters.fromDate || filters.toDate) {
+      query.recordDate = {
+        ...(filters.fromDate ? { $gte: filters.fromDate } : {}),
+        ...(filters.toDate ? { $lte: filters.toDate } : {}),
+      };
+    }
+    if (filters.search) {
+      const search = filters.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { notes: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const skip = (filters.page - 1) * filters.limit;
+    const [records, total] = await Promise.all([
+      RecordModel.find(query)
+        .sort({ recordDate: filters.sortOrder === "asc" ? 1 : -1 })
+        .skip(skip)
+        .limit(filters.limit)
+        .populate("petId", "name photoUrl")
+        .lean(),
+      RecordModel.countDocuments(query),
+    ]);
+
+    return {
+      records,
+      pagination: {
+        page: filters.page,
+        limit: filters.limit,
+        total,
+        pages: Math.ceil(total / filters.limit),
+      },
+    };
+  }
+
+  /**
    * Asserts that the user is the creator of the record.
    * @param recordUserId the ID of the user who created the record
    * @param user the user making the request

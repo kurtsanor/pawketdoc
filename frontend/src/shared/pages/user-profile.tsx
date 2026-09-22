@@ -26,7 +26,9 @@ export const UserProfilePage = () => {
   const userData = authResponse?.data;
 
   if (!userData) {
-    return <div className="p-6 text-sm text-zinc-500">Unable to load profile.</div>;
+    return (
+      <div className="p-6 text-sm text-zinc-500">Unable to load profile.</div>
+    );
   }
 
   const user = {

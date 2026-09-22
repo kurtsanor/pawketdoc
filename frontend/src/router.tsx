@@ -7,7 +7,7 @@ import { PetOwnerDashboardPage } from "./features/analytics";
 import { UserProfilePage } from "./shared/pages/user-profile";
 import PetLayout from "./features/pet/layouts/pet-layout";
 import { PetOverviewPage } from "./features/pet";
-import { PetRecordsPage } from "./features/record";
+import { ClinicalRecords, PetRecordsPage } from "./features/record";
 import { PetDocumentsPage } from "./features/document";
 import { PetAppointmentsPage } from "./features/appointment";
 import { RecordDetailPage } from "./features/record/pages/record-detail";
@@ -128,6 +128,11 @@ const router = createBrowserRouter([
             path: "dashboard",
             element: <PetOwnerDashboardPage />,
             handle: { breadcrumb: "Dashboard" },
+          },
+          {
+            path: "clinical-records",
+            element: <ClinicalRecords />,
+            handle: { breadcrumb: "Clinical Records" },
           },
           {
             path: "account",

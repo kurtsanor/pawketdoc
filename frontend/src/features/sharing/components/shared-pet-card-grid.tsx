@@ -36,35 +36,33 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
         />
       </div>
 
-      <article className="py-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold leading-none">
+      <article className="py-2 flex gap-2">
+        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+          <img
+            src={userImage}
+            alt={pet.petId.userId.firstName}
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="flex flex-col">
+          <h2 className="text-lg font-semibold leading-none mb-1 mt-0.5">
             {pet.petId.name}
           </h2>
 
-          <div className="flex items-center gap-1.5 text-sm text-zinc-500">
-            <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
-              <img
-                src={userImage}
-                alt={pet.petId.userId.firstName}
-                className="h-full w-full object-cover"
-              />
-            </div>
-
+          <div className="flex items-center text-zinc-500">
             <span>
-              {pet.petId.userId.firstName}
-              {pet.petId.userId.lastName}
+              {pet.petId.userId.firstName} {pet.petId.userId.lastName}
             </span>
           </div>
+
+          <p className="text-zinc-500 leading-tight mb-0.5">
+            {pet.petId.breed}
+          </p>
+
+          <p className="w-fit mt-1 rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm">
+            {pet.petId.species}
+          </p>
         </div>
-
-        <p className="text-zinc-500 leading-relaxed mb-0.5">
-          {pet.petId.breed}
-        </p>
-
-        <p className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm">
-          {pet.petId.species}
-        </p>
       </article>
     </Link>
   );
