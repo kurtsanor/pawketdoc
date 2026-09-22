@@ -31,6 +31,8 @@ router.post(
  */
 router.post("/login", validateRequest(loginSchema), authController.login);
 
+router.post("/logout", authController.logout);
+
 /**
  * Fetches the currently authenticated user's details.
  * @route GET api/auth/me

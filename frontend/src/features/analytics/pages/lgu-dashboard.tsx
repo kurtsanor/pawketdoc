@@ -63,16 +63,16 @@ export const LGUDashboardPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="flex flex-col w-full max-w-6xl m-6 gap-6 pb-12">
+      <div className="flex flex-col w-full max-w-6xl m-6 gap-6">
         {/* Page Header */}
         <Header
-          title="LGU Dashboard"
+          title="Dashboard"
           subtitle="Overview of your local pet vaccination efforts."
         />
 
-        {/* Dashboard summary: KPI cards on the left and coverage on the right */}
-        <section className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Dashboard summary: KPI cards on top and coverage across the middle */}
+        <section className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {statsList.map((stat) => {
               return (
                 <div
@@ -116,7 +116,7 @@ export const LGUDashboardPage = () => {
               Community immunization progress across registered pets.
             </p>
             <div className="mt-1 flex min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-4">
-              <div className="mt-4 flex items-end gap-2">
+              <div className="mt-0 flex items-end gap-2">
                 <span className="text-4xl font-bold tracking-tight text-zinc-900">
                   {analytics?.coverageRate || 0}%
                 </span>

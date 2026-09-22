@@ -57,6 +57,15 @@ export class AuthController {
     }
   };
 
+  logout = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.clearCookie("accessToken");
+      res.json({ message: "User logged out successfully" });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   /**
    * Retrieves the currently authenticated user's information.
    * @returns a message indicating successful retrieval and the user data
