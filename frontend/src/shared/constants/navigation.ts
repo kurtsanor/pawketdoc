@@ -1,9 +1,11 @@
 import {
   IconAdjustmentsAlt,
+  IconClipboardText,
   IconFolder,
   IconLayoutDashboard,
   IconPaw,
-  IconShare,
+  IconRosetteDiscount,
+  IconRosetteDiscountCheck,
   IconShare2,
   IconUser,
 } from "@tabler/icons-react";
@@ -46,9 +48,16 @@ export const navLinks = [
     roles: ["VETERINARIAN"],
   },
   {
+    name: "Audit Logs",
+    path: "/audit-logs",
+    icon: IconClipboardText,
+    normalizedPath: "audit-logs",
+    roles: ["ADMIN"],
+  },
+  {
     name: "Verifications",
     path: "/verifications",
-    icon: IconFolder,
+    icon: IconRosetteDiscountCheck,
     normalizedPath: "verifications",
     roles: ["ADMIN"],
   },

@@ -26,7 +26,7 @@ export const Pagination = ({
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="mt-4 flex items-center justify-end gap-5">
+    <div className="flex items-center justify-end gap-5">
       <p className="text-base text-zinc-500 text-sm">
         Showing {startItem} to {endItem} of {totalItems} users
       </p>

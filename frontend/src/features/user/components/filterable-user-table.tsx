@@ -14,7 +14,7 @@ export const FilterableUserTable = ({
   paginated,
 }: FilterableUserTableProps) => {
   return (
-    <div className="mt-5 overflow-visible rounded-md border-neutral-200">
+    <div className="mt-5 overflow-visible border rounded-md border-neutral-200">
       <table className="min-w-full">
         <thead className="bg-off-white">
           <tr>
