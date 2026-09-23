@@ -3,6 +3,7 @@ import { container } from "tsyringe";
 import { TokenService } from "../lib/token.service.js";
 import { Roles } from "../features/user/user.types.js";
 import { RecordQuery } from "../features/record/record.schema.js";
+import { AuditLogQuery } from "../features/audit-log/audit-log.schema.js";
 
 declare global {
   namespace Express {
@@ -14,6 +15,7 @@ declare global {
         exp: number;
       };
       validatedQuery?: RecordQuery;
+      validatedAuditLogQuery?: AuditLogQuery;
     }
   }
 }

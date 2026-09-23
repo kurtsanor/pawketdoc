@@ -16,7 +16,8 @@ export class EmailService {
    */
   async send(options: SendEmailOptions): Promise<void> {
     const { error } = await resend.emails.send({
-      from: "PawketDoc <onboarding@resend.dev>",
+      from:
+        process.env.RESEND_FROM_EMAIL || "PawketDoc <onboarding@resend.dev>",
       to: options.to,
       subject: options.subject,
       html: options.html,

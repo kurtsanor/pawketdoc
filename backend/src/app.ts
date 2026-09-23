@@ -13,6 +13,7 @@ import multer from "multer";
 import sharingRoutes from "./features/sharing/sharing.routes.js";
 import vetRoutes from "./features/veterinarian/vet.router.js";
 import accessRoutes from "./features/access/access.routes.js";
+import auditLogRoutes from "./features/audit-log/audit-log.routes.js";
 
 const app: Application = express();
 
@@ -43,6 +44,7 @@ app.use("/api/appointments", appointmentRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/shares", sharingRoutes);
 app.use("/api/vets", vetRoutes);
+app.use("/api/audit-logs", auditLogRoutes);
 
 // Global error handler
 app.use(
