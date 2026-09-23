@@ -4,6 +4,7 @@ import {
   IconLayoutDashboard,
   IconPaw,
   IconShare,
+  IconShare2,
   IconUser,
 } from "@tabler/icons-react";
 
@@ -33,7 +34,7 @@ export const navLinks = [
   {
     name: "Shared with me",
     path: "/shared",
-    icon: IconShare,
+    icon: IconShare2,
     normalizedPath: "shared",
     roles: ["VETERINARIAN"],
   },

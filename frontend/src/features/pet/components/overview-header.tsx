@@ -1,11 +1,11 @@
 import {
   IconEdit,
-  IconShare,
   IconLink,
   IconStethoscope,
   IconDotsVertical,
   IconSelector,
   IconTrash,
+  IconShare2,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { PetStats } from "./pet-stats";
@@ -113,7 +113,7 @@ export const OverviewHeader = ({
                 className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                 aria-expanded={isShareDropdownOpen}
               >
-                <IconShare size={20} />
+                <IconShare2 size={20} />
                 <span>Share Record</span>
                 <IconSelector size={21} />
               </button>

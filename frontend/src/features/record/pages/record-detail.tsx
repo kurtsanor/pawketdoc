@@ -183,16 +183,15 @@ const getRecordDetails = (record: Record): RecordDetailItem[] => {
 };
 
 type RecordDetailPageProps = {
-  isShared: boolean;
+  dataId: string; // Used to determine which route loader data to use (shared or regular record)
 };
 
-export const RecordDetailPage = ({ isShared }: RecordDetailPageProps) => {
+export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
   const navigate = useNavigate();
   const { recordId } = useParams<{ recordId: string }>();
   const { mutateAsync: deleteRecord, isPending } = useDeleteRecord();
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const dataId = isShared ? "shared-record-detail" : "record-detail";
   const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
 
   const recordData = record?.data!;

@@ -93,6 +93,8 @@ export class RecordService {
       throw httpError(403, "You do not have permission to delete this record");
     }
 
+    await this.assertPetAccess(record.petId.toString(), user);
+
     await RecordModel.deleteOne({ _id: recordId });
   }
 
@@ -262,6 +264,13 @@ export class RecordService {
 
     const record = await RecordModel.findById(recordId);
     if (!record) throw httpError(404, "Record not found");
+
+    /**
+     * If the user is the owner of the record, allow access without checking pet access.
+     */
+    if (record.userId.toString() === user.userId) {
+      return record.populate("userId", "firstName lastName role isVerified");
+    }
 
     await this.assertPetAccess(record.petId.toString(), user);
     return record.populate("userId", "firstName lastName role isVerified");

@@ -18,36 +18,38 @@ export const ClinicalRecords = () => {
   }
 
   return (
-    <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
-      <ClinicalRecordHeader
-        setIsModalOpen={() => undefined}
-        recordType={recordType}
-        setRecordType={setRecordType}
-      />
-      {records.length === 0 ? (
-        <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-400">
-          No clinical records found.
-        </div>
-      ) : (
-        <div className="flex flex-col">
-          {records.map((record) => (
-            <ClinicalTimelineItem key={record._id} record={record} />
-          ))}
-        </div>
-      )}
-      {hasNextPage && (
-        <div className="flex items-center">
-          <div className="h-px flex-1 border-t border-neutral-200" />
-          <button
-            onClick={() => fetchNextPage()}
-            disabled={isFetchingNextPage}
-            className="mx-2 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-semibold tracking-tight text-accent hover:cursor-pointer hover:bg-neutral-200"
-          >
-            Show more <IconChevronDown size={16} />
-          </button>
-          <div className="h-px flex-1 border-t border-neutral-200" />
-        </div>
-      )}
+    <div className="flex w-full justify-center">
+      <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
+        <ClinicalRecordHeader
+          setIsModalOpen={() => undefined}
+          recordType={recordType}
+          setRecordType={setRecordType}
+        />
+        {records.length === 0 ? (
+          <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-400">
+            No clinical records found.
+          </div>
+        ) : (
+          <div className="flex flex-col">
+            {records.map((record) => (
+              <ClinicalTimelineItem key={record._id} record={record} />
+            ))}
+          </div>
+        )}
+        {hasNextPage && (
+          <div className="flex items-center">
+            <div className="h-px flex-1 border-t border-neutral-200" />
+            <button
+              onClick={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+              className="mx-2 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-semibold tracking-tight text-accent hover:cursor-pointer hover:bg-neutral-200"
+            >
+              Show more <IconChevronDown size={16} />
+            </button>
+            <div className="h-px flex-1 border-t border-neutral-200" />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

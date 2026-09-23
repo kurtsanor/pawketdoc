@@ -28,7 +28,10 @@ export const PetDocumentsPage = () => {
       )}
       {/* Page Header */}
       <div className="flex items-center justify-between">
-        <Header title="Documents" subtitle="All documents for Mikado" />
+        <Header
+          title="Documents"
+          subtitle="A collection of important documents"
+        />
         <div className="flex gap-2">
           <button className="bg-white border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors">
             <IconFilter size={20} />

@@ -95,7 +95,7 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        element: <RecordDetailPage isShared={false} />,
+                        element: <RecordDetailPage dataId="record-detail" />,
                         id: "record-detail",
                         loader: async ({ params }) => {
                           return queryClient.fetchQuery({
@@ -131,8 +131,28 @@ const router = createBrowserRouter([
           },
           {
             path: "clinical-records",
-            element: <ClinicalRecords />,
             handle: { breadcrumb: "Clinical Records" },
+            children: [
+              {
+                index: true,
+                element: <ClinicalRecords />,
+              },
+              {
+                path: ":recordId",
+                element: <RecordDetailPage dataId="vet-record-detail" />,
+                id: "vet-record-detail",
+                loader: async ({ params }) => {
+                  return queryClient.fetchQuery({
+                    queryKey: ["record", params.recordId],
+                    queryFn: () => getRecordById(params.recordId!),
+                  });
+                },
+                handle: {
+                  breadcrumb: (data: ApiResponse<Record>) =>
+                    data.data?.title || "Record title",
+                },
+              },
+            ],
           },
           {
             path: "account",
@@ -203,7 +223,9 @@ const router = createBrowserRouter([
                       },
                       {
                         path: ":recordId",
-                        element: <RecordDetailPage isShared={true} />,
+                        element: (
+                          <RecordDetailPage dataId="shared-record-detail" />
+                        ),
                         id: "shared-record-detail",
                         loader: async ({ params }) => {
                           return queryClient.fetchQuery({

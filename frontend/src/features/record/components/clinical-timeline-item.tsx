@@ -61,11 +61,7 @@ export const ClinicalTimelineItem = ({ record }: ClinicalTimelineItemProps) => {
       {/* Right — Existing card */}
       <div className="flex min-w-0 flex-1 pl-0 pb-1">
         <Link
-          to={
-            pet
-              ? `/pets/${pet._id}/records/${record._id}`
-              : `/clinical-records/${record._id}`
-          }
+          to={record._id}
           className="relative z-10 flex w-full flex-col gap-2 rounded-md border-neutral-200 bg-white p-4 transition-shadow group"
         >
           {/* Record Type — plain bold header */}
