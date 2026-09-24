@@ -9,3 +9,15 @@ export type PetOwnerAnalytics = {
     pet: { _id: string; name: string; photoUrl: string };
   })[];
 };
+
+export type LguAnalytics = {
+  location: string;
+  totalPets: number;
+  totalOwners: number;
+  newPetsThisMonth: number;
+  vaccinatedPets: number;
+  totalRecords: number;
+  species: { name: string; total: number; vaccinated: number }[];
+  vaccineBreakdown: { name: string; vaccinated: number }[];
+  recordsByType: { type: string; count: number }[];
+};
