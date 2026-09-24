@@ -19,4 +19,15 @@ router.get(
   analyticsController.getPetOwnerAnalytics,
 );
 
+/**
+ * Retrieves aggregate analytics/dashboard data for an LGU.
+ * @route GET /api/analytics/lgu
+ */
+router.get(
+  "/lgu",
+  authenticate,
+  requireRole("LGU"),
+  analyticsController.getLguAnalytics,
+);
+
 export default router;
