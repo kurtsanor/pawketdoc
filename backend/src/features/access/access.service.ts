@@ -9,12 +9,11 @@ import {
 import { AccessModel } from "./access.model.js";
 import { VetModel } from "../user/user.model.js";
 import { httpError } from "../sharing/sharing.policy.js";
+import { PetModel } from "../pet/pet.model.js";
 
 @injectable()
 export class AccessService {
-  constructor(
-    @inject(delay(() => PetService)) private petService: PetService,
-  ) {}
+  constructor() {}
 
   /**
    * Grants access to a pet for a specific user.
@@ -22,7 +21,7 @@ export class AccessService {
    * @returns the newly created Access document.
    */
   async grant(payload: GrantAccessDto): Promise<Access> {
-    const pet = await this.petService.findById(payload.petId);
+    const pet = await PetModel.findById(payload.petId);
     if (!pet) {
       throw new Error("Pet not found");
     }
@@ -59,7 +58,7 @@ export class AccessService {
    * @returns void
    */
   async revoke(payload: RevokeAccessDto): Promise<void> {
-    const pet = await this.petService.findById(payload.petId);
+    const pet = await PetModel.findById(payload.petId);
     if (!pet) {
       throw new Error("Pet not found");
     }
@@ -82,7 +81,7 @@ export class AccessService {
    * @returns a list of active Access documents associated with the specified pet.
    */
   async findAllWithAccess(payload: FindAccessDto): Promise<Access[]> {
-    const pet = await this.petService.findById(payload.petId);
+    const pet = await PetModel.findById(payload.petId);
     if (!pet) {
       throw new Error("Pet not found");
     }
