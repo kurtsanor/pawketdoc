@@ -20,14 +20,14 @@ const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
     useGenerateShareable();
   const [copied, setCopied] = useState(false);
   const [shareableUrl, setShareableUrl] = useState<string>(
-    `${import.meta.env.VITE_BACKEND_URL}/share/abc123`,
+    `${import.meta.env.FRONTEND_URL}/share/abc123`,
   );
 
   useEffect(() => {
     if (isOpen && petId) {
       generateShareableLink(petId).then((response) => {
         setShareableUrl(
-          `${import.meta.env.VITE_BACKEND_URL}/share/${response.data?.token}`,
+          `${import.meta.env.FRONTEND_URL}/share/${response.data?.token}`,
         );
       });
     }
