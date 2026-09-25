@@ -18,7 +18,7 @@ import { AccessModel } from "../access/access.model.js";
 export class PetService {
   constructor(
     @inject(UploadService) private uploadService: UploadService,
-    @inject(AccessService) private accessService: AccessService,
+    @inject(delay(() => AccessService)) private accessService: AccessService,
   ) {}
 
   /**
