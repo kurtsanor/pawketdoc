@@ -6,7 +6,7 @@ import {
   IconThumbDown,
   IconThumbUp,
 } from "@tabler/icons-react";
-import type { PendingAccount } from "../pages/admin-verification";
+
 import type { UnverifiedUser } from "../types/user.types";
 
 interface VerificationCardListProps {
