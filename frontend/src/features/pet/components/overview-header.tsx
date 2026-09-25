@@ -92,8 +92,12 @@ export const OverviewHeader = ({
             className="w-25 h-16 object-cover rounded-md"
           />
           <div className="flex flex-col justify-center">
-            <h1 className="text-3xl font-bold tracking-tight">{pet?.name}</h1>
-            <p className="text-zinc-500 text-lg">{pet?.breed}</p>
+            <h1 className="text-3xl font-bold tracking-tight leading-none">
+              {pet?.name}
+            </h1>
+            <p className="text-zinc-500 text-lg leading-none mt-1 tracking-tight">
+              {pet?.breed}
+            </p>
           </div>
         </div>
 

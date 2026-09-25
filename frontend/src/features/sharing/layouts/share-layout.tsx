@@ -71,10 +71,10 @@ export const ShareLayout = () => {
                   </div>
                 )}
                 <div className="flex flex-col justify-center">
-                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl leading-none">
                     {pet.data?.pet.name}
                   </h1>
-                  <p className="mt-0.5 text-xs text-zinc-500 sm:mt-0 sm:text-lg">
+                  <p className="text-xs text-zinc-500 sm:mt-1 sm:text-lg leading-none tracking-tight">
                     {pet.data?.pet.breed}
                   </p>
                 </div>
@@ -98,10 +98,10 @@ export const ShareLayout = () => {
                   to={tab.path}
                   end={tab.path === "."}
                   className={({ isActive }) =>
-                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors sm:flex-initial sm:gap-2 sm:py-2 sm:text-lg tracking-tight ${
+                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors sm:flex-initial sm:gap-2 sm:py-1.5 sm:text-xl tracking-tight ${
                       isActive
                         ? "border-accent text-accent"
-                        : "border-transparent text-zinc-500 hover:text-zinc-800"
+                        : "border-transparent hover:text-accent"
                     }`
                   }
                 >
