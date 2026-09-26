@@ -46,16 +46,36 @@ export class AnalyticsService {
    * Gets analytics for the LGU dashboard.
    * @returns a promise that resolves to the LGU analytics data
    */
-  async getLguAnalytics(): Promise<LguAnalytics> {
-    const [totalPets, speciesTotals, vaccineTotals, vaccinatedBySpecies] =
+  async getLguAnalytics(userId: string): Promise<LguAnalytics> {
+    const lgu = await this.userService.findById(userId);
+    if (!lgu) {
+      throw new Error("LGU user not found");
+    }
+
+    const petsInLocation = await PetModel.aggregate<{ _id: string }>([
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "owner",
+        },
+      },
+      { $unwind: "$owner" },
+      { $match: { "owner.location": lgu.location } },
+      { $project: { _id: 1 } },
+    ]);
+    const petIds = petsInLocation.map((pet) => pet._id);
+
+    const [speciesTotals, vaccineTotals, vaccinatedBySpecies] =
       await Promise.all([
-        PetModel.countDocuments(),
         PetModel.aggregate<{ _id: string; total: number }>([
+          { $match: { _id: { $in: petIds } } },
           { $group: { _id: "$species", total: { $sum: 1 } } },
           { $sort: { _id: 1 } },
         ]),
         RecordModel.aggregate<{ _id: string; petIds: string[] }>([
-          { $match: { type: "Vaccination" } },
+          { $match: { type: "Vaccination", petId: { $in: petIds } } },
           {
             $group: {
               _id: "$vaccineName",
@@ -66,7 +86,7 @@ export class AnalyticsService {
           { $sort: { _id: 1 } },
         ]),
         RecordModel.aggregate<{ _id: string; petIds: string[] }>([
-          { $match: { type: "Vaccination" } },
+          { $match: { type: "Vaccination", petId: { $in: petIds } } },
           {
             $lookup: {
               from: "pets",
@@ -87,7 +107,9 @@ export class AnalyticsService {
 
     const vaccinatedPets = await RecordModel.distinct("petId", {
       type: "Vaccination",
+      petId: { $in: petIds },
     });
+    const totalPets = petIds.length;
     const vaccinatedPetCount = vaccinatedPets.length;
     const speciesVaccinated = new Map(
       vaccinatedBySpecies.map((item) => [item._id, item.petIds.length]),

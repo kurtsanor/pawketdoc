@@ -182,6 +182,15 @@ export class UserService {
   }
 
   /**
+   * Finds a user by their ID.
+   * @param userId the ID of the user to find
+   * @returns the user document if found, otherwise null
+   */
+  async findById(userId: string): Promise<BaseUser | null> {
+    return await UserModel.findById(userId).select("location role");
+  }
+
+  /**
    * Sets the verification status of a veterinarian to true
    * @param userId the id of the veterinarian
    * @returns the updated model of the vet

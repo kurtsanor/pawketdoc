@@ -34,13 +34,11 @@ export class AnalyticsController {
    * Retrieves analytics/dashboard data for an LGU.
    * @returns a JSON response with the analytics data and a success message.
    */
-  getLguAnalytics = async (
-    _req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
+  getLguAnalytics = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const analytics = await this.analyticsService.getLguAnalytics();
+      const analytics = await this.analyticsService.getLguAnalytics(
+        req.user?.userId as string,
+      );
       res.status(200).json({
         message: "LGU analytics retrieved successfully",
         data: analytics,
