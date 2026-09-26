@@ -12,14 +12,14 @@ interface PetStatsProps {
  */
 export const PetStats = ({ pet }: PetStatsProps) => {
   return (
-    <section className="grid grid-cols-3">
-      <div className="flex flex-col items-center justify-center p-4 border-r border-neutral-200">
+    <section className="grid grid-cols-1 sm:grid-cols-3">
+      <div className="flex flex-col items-center justify-center border-b border-neutral-200 p-4 sm:border-b-0 sm:border-r">
         <h2 className="text-lg font-bold text-accent">
           {pet?.birthdate && formatDate(pet.birthdate)}
         </h2>
         <p className="text-zinc-500">Birthdate</p>
       </div>
-      <div className="flex flex-col items-center justify-center p-4 border-r border-neutral-200">
+      <div className="flex flex-col items-center justify-center border-b border-neutral-200 p-4 sm:border-b-0 sm:border-r">
         <h2 className="text-lg font-bold text-accent">{pet?.species}</h2>
         <p className="text-zinc-500">Species</p>
       </div>

@@ -191,7 +191,7 @@ export const ShareRecordDetailPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-6xl p-0">
+      <div className="w-full max-w-6xl min-w-0 p-0">
         <Link
           to=".."
           className="mb-4 inline-flex items-center gap-2 font-medium text-accent hover:text-green-700"
@@ -202,18 +202,18 @@ export const ShareRecordDetailPage = () => {
 
         <div className="rounded-md border-neutral-200 p-0">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="min-w-0 wrap-break-word text-2xl font-semibold tracking-tight sm:text-3xl">
                   {record?.data?.title}
                 </h1>
-                <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold">
+                <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold first-letter:uppercase">
                   {record?.data?.type}
                 </span>
               </div>
 
-              <span className="flex items-center gap-1.5">
-                <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+              <span className="flex items-center gap-2">
+                <div className="relative h-6.5 w-6.5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                   <img
                     src={userImage}
                     alt="Maria Santos"
@@ -232,11 +232,13 @@ export const ShareRecordDetailPage = () => {
                 )}
               </span>
 
-              <p className="mt-3 flex items-center gap-2 text-base font-medium">
+              <p className="flex items-center gap-2">
                 <span className="rounded-full bg-neutral-100 p-1">
-                  <IconCalendarWeek size={22} stroke={1.5} />
+                  <IconCalendarWeek size={19} stroke={1.5} />
                 </span>
-                <span>{formatDate(record?.data?.recordDate!)}</span>
+                <span className="text-sm font-medium text-zinc-600">
+                  {formatDate(record?.data?.recordDate!)}
+                </span>
               </p>
             </div>
 
@@ -255,7 +257,7 @@ export const ShareRecordDetailPage = () => {
               About {record?.data?.title}
             </h2>
             <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
-              <div className="space-y-5">
+              <div className="space-y-6">
                 {textDetails.length > 0 && (
                   <div className="space-y-5">
                     {textDetails.map((item) => (
@@ -305,7 +307,7 @@ export const ShareRecordDetailPage = () => {
               <h2 className="text-xl font-semibold tracking-tight">Notes</h2>
               <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
                 <p className="whitespace-pre-wrap leading-relaxed text-zinc-900">
-                  {record?.data?.notes}
+                  {record?.data?.notes || "No notes available."}
                 </p>
               </div>
             </div>
@@ -317,39 +319,43 @@ export const ShareRecordDetailPage = () => {
             </h2>
             <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
               <div className="flex flex-col gap-3">
-                {record?.data?.attachments?.length === 0 && (
-                  <p className="text-zinc-500">No attachments available.</p>
-                )}
-                {record?.data?.attachments?.map((attachment) => (
-                  <button
-                    key={attachment._id}
-                    type="button"
-                    onClick={async () => {
-                      const newTab = window.open("", "_blank");
-                      try {
-                        const response = await getSharedAttachment(
-                          token!,
-                          record.data?._id!,
-                          attachment._id,
-                        );
+                {record?.data?.attachments &&
+                record.data.attachments.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    {record.data.attachments.map((attachment) => (
+                      <button
+                        key={attachment._id}
+                        type="button"
+                        onClick={async () => {
+                          const newTab = window.open("", "_blank");
+                          try {
+                            const response = await getSharedAttachment(
+                              token!,
+                              record.data?._id!,
+                              attachment._id,
+                            );
 
-                        if (newTab) {
-                          newTab.location.href = response.data?.url!;
-                        }
-                      } catch (error: any) {
-                        newTab?.close();
-                        console.error(
-                          "Error fetching attachment:",
-                          error.response,
-                        );
-                        toast("Failed to fetch attachment.");
-                      }
-                    }}
-                    className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
-                  >
-                    {attachment.fileName}
-                  </button>
-                ))}
+                            if (newTab) {
+                              newTab.location.href = response.data?.url!;
+                            }
+                          } catch (error: any) {
+                            newTab?.close();
+                            console.error(
+                              "Error fetching attachment:",
+                              error.response,
+                            );
+                            toast("Failed to fetch attachment.");
+                          }
+                        }}
+                        className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
+                      >
+                        {attachment.fileName}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-zinc-500">No attachment available.</p>
+                )}
               </div>
             </div>
           </div>

@@ -22,7 +22,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
   return (
     <div key={record._id} className="flex gap-0 group">
       {/* Left — Date */}
-      <div className="flex w-24 shrink-0 flex-col items-end pr-4 pt-5.5 gap-1 bg-neutral-100">
+      <div className="flex w-16 shrink-0 flex-col items-end gap-1 bg-neutral-100 pr-2 pt-5.5 sm:w-24 sm:pr-4">
         <span className="text-right font-medium leading-tight">
           {formatMonthDay(record.recordDate)}
         </span>
@@ -69,13 +69,13 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
           className="relative z-10 flex w-full flex-col gap-2 rounded-md border-neutral-200 bg-white p-4 transition-shadow group"
         >
           {/* Record Type — plain bold header */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <h3 className="truncate text-lg font-semibold leading-tight group-hover:text-accent transition-colors">
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+              <h3 className="max-w-full break-words text-lg font-semibold leading-tight transition-colors group-hover:text-accent">
                 {record.title}
               </h3>
 
-              <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm first-letter:uppercase">
+              <span className="w-fit shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold first-letter:uppercase">
                 {record.type}
               </span>
             </div>
@@ -90,7 +90,9 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
           </div>
 
           {/* Description */}
-          <p className="leading-snug text-zinc-700">{record.notes}</p>
+          <p className="line-clamp-2 leading-snug text-zinc-700">
+            {record.notes}
+          </p>
 
           {/* Footer */}
           <div className="flex items-center justify-between border-t border-neutral-100 pt-3 text-sm text-zinc-400">
@@ -107,7 +109,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
                   <IconUser className="h-full w-full text-neutral-400" />
                 )}
               </div>
-              <span className="font-medium text-zinc-600">
+              <span className="min-w-0 truncate font-medium text-zinc-600">
                 {record.userId
                   ? `${record.userId.firstName} ${record.userId.lastName}`
                   : "Dr. Juan Reyes"}

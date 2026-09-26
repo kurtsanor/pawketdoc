@@ -32,8 +32,8 @@ export const ShareLayout = () => {
 
   return (
     <div className="flex flex-col min-h-screen text-zinc-900 antialiased">
-      <div className="px-1 pr-4 py-2 shadow-sm min-h-14 max-h-14 top-0 sticky bg-white flex items-center justify-between z-50">
-        <img src={"/pawlogo.png"} alt="Logo" className={"h-10 w-45"} />
+      <div className="sticky top-0 z-50 flex min-h-14 max-h-14 items-center justify-between bg-white px-3 py-2 shadow-sm sm:px-4">
+        <img src={"/pawlogo.png"} alt="Logo" className="h-8 w-auto sm:h-10" />
         {/* user profile */}
         {/* <div className=" rounded-md flex p-1 justify-between items-center hover:bg-neutral-100 cursor-pointer">
           <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export const ShareLayout = () => {
       </div>
 
       <div className="flex w-full justify-center">
-        <div className="flex w-full max-w-6xl flex-col gap-4 p-6">
+        <div className="flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
           <div className="flex flex-col gap-8 rounded-md">
             <div className="flex flex-col gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -91,14 +91,14 @@ export const ShareLayout = () => {
             </div>
           </div>
           <div className="overflow-hidden rounded-md bg-white">
-            <div className="no-scrollbar flex border-neutral-200 gap-6 ">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto border-neutral-200 sm:gap-6">
               {tabs.map((tab) => (
                 <NavLink
                   key={tab.key}
                   to={tab.path}
                   end={tab.path === "."}
                   className={({ isActive }) =>
-                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors sm:flex-initial sm:gap-2 sm:py-1.5 sm:text-xl tracking-tight ${
+                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-medium tracking-tight transition-colors sm:flex-initial sm:gap-2 sm:px-0 sm:py-1.5 sm:text-xl ${
                       isActive
                         ? "border-accent text-accent"
                         : "border-transparent hover:text-accent"

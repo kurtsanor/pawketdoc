@@ -20,8 +20,9 @@ interface GrantAccessProps {
 const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
   const { petId } = useParams<{ petId: string }>(); // Replace with actual pet ID when available
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
 
-  const { data: results, isLoading } = useSearchVets(searchQuery);
+  const { data: results, isLoading } = useSearchVets(debouncedSearchQuery);
   const { data: accessList } = useUsersWithAccess(petId!); // Replace "petId" with the actual pet ID when available
   const { mutateAsync: grant, isPending: isGrantPending } = useGrantAccess();
   const { mutateAsync: revoke, isPending: isRevokePending } = useRevokeAccess();
@@ -30,6 +31,14 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery.trim());
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [searchQuery]);
 
   // Filter out vets who already have access from the search results
   const finalResults = results?.data?.filter(
