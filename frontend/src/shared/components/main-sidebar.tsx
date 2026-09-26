@@ -42,7 +42,7 @@ export const MainSidebar = () => {
           <span
             className={`text-neutral-500 tracking-tight ${isCollapsed ? "hidden" : "block ml-4"}`}
           >
-            Explore
+            Exploree
           </span>
           <button
             onClick={() => setIsCollapsed((prev) => !prev)}
