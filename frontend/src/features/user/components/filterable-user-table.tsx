@@ -3,6 +3,7 @@ import { UserRow } from "./user-row";
 
 interface FilterableUserTableProps {
   paginated: UnverifiedUser[];
+  onToggleStatus: (userId: string, isActive: boolean) => void;
 }
 
 /**
@@ -12,6 +13,7 @@ interface FilterableUserTableProps {
  */
 export const FilterableUserTable = ({
   paginated,
+  onToggleStatus,
 }: FilterableUserTableProps) => {
   return (
     <div className="mt-5 overflow-visible border rounded-md border-neutral-200">
@@ -49,7 +51,13 @@ export const FilterableUserTable = ({
               </td>
             </tr>
           ) : (
-            paginated.map((user) => <UserRow key={user._id} user={user} />)
+            paginated.map((user) => (
+              <UserRow
+                key={user._id}
+                user={user}
+                onToggleStatus={onToggleStatus}
+              />
+            ))
           )}
         </tbody>
       </table>

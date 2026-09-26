@@ -39,6 +39,20 @@ export class UserController {
   };
 
   /**
+   * Disables a user account by setting the "enabled" status to false.
+   * @returns a success message indicating that the user has been disabled.
+   */
+  disable = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id: string = req.params.id as string;
+      const response = await this.userService.disable(id, req.user!);
+      res.status(200).json({ message: "User is now disabled" });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Finds all the unverified veterinarians
    * @returns a list of unverified veterinarians
    */

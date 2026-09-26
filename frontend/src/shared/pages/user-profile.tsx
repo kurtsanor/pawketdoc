@@ -115,19 +115,19 @@ export const UserProfilePage = () => {
             </p>
             <a
               href="#profile"
-              className="mt-3 block border-l-2 border-accent px-3 py-2 text-sm font-semibold text-zinc-900"
+              className="mt-3 block border-l-2 border-accent px-3 py-2 text-base font-semibold text-zinc-900"
             >
               Public profile
             </a>
             <a
               href="#account"
-              className="block border-l-2 border-transparent px-3 py-2 text-sm text-zinc-500 hover:text-zinc-900"
+              className="block border-l-2 border-transparent px-3 py-2 text-base text-zinc-500 hover:text-zinc-900"
             >
               Account
             </a>
             <a
               href="#data-privacy"
-              className="block border-l-2 border-transparent px-3 py-2 text-sm text-zinc-500 hover:text-zinc-900"
+              className="block border-l-2 border-transparent px-3 py-2 text-base text-zinc-500 hover:text-zinc-900"
             >
               Data and privacy
             </a>
@@ -159,10 +159,10 @@ export const UserProfilePage = () => {
                   </h3>
                   <p className="text-zinc-500 leading-snug">{user.role}</p>
                 </div>
-                <button className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50">
+                {/* <button className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50">
                   <IconPencil size={16} />
                   Edit profile
-                </button>
+                </button> */}
               </div>
 
               <dl className="divide-y divide-neutral-200">

@@ -9,6 +9,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { FilterableUserTable } from "../components/filterable-user-table";
 import { UserFormModal } from "../components/modals/user-form-modal";
+import { useDisable } from "../hooks/useDisable";
+import { useEnable } from "../hooks/useEnable";
 import { useUsers } from "../hooks/useUsers";
 import { useSearchParams } from "react-router-dom";
 
@@ -37,7 +39,7 @@ export const UserManagementPage = () => {
   const [activeSearchQuery, applySearchQuery] = useState("");
   const [searchParams, setSearchParams] = useSearchParams({
     page: "1",
-    limit: "3",
+    limit: "10",
   });
   const page = Number(searchParams.get("page")) || 1;
   const limit = Number(searchParams.get("limit")) || 3;
@@ -50,6 +52,8 @@ export const UserManagementPage = () => {
     search: activeSearchQuery,
     role: activeRole || "ALL",
   });
+  const { mutate: disableUser } = useDisable();
+  const { mutate: enableUser } = useEnable();
 
   const [isUserFormOpen, setIsUserFormOpen] = useState(false);
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
@@ -175,7 +179,16 @@ export const UserManagementPage = () => {
         </div>
 
         {/* Table */}
-        <FilterableUserTable paginated={users?.data?.users!} />
+        <FilterableUserTable
+          paginated={users?.data?.users!}
+          onToggleStatus={(userId, isActive) => {
+            if (isActive) {
+              disableUser(userId);
+            } else {
+              enableUser(userId);
+            }
+          }}
+        />
 
         {/* Pagination */}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

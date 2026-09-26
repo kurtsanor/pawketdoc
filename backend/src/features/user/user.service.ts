@@ -281,6 +281,37 @@ export class UserService {
   }
 
   /**
+   * Disables a user by setting their "enabled" status to false.
+   * @param userId the id of the user to disable
+   * @param actor the actor performing the action
+   * @returns the updated user model
+   */
+  async disable(userId: string, actor: AuditActor): Promise<BaseUser | null> {
+    if (actor.userId === userId) {
+      throw new Error("You cannot disable your own account");
+    }
+
+    const targetUser = await UserModel.findById(userId).select("role");
+    if (targetUser?.role === "ADMIN") {
+      throw new Error("You cannot disable another admin account");
+    }
+
+    const disabledUser = await UserModel.findByIdAndUpdate(
+      { _id: userId },
+      { enabled: false },
+    );
+    if (disabledUser)
+      await writeAuditLog(
+        this.auditLogService,
+        actor,
+        auditAction("DISABLE"),
+        "User",
+        userId,
+      );
+    return disabledUser;
+  }
+
+  /**
    * Finds all the unverified veterinarians/lgu
    * @returns a list of unverified veterinarians/lgu
    */

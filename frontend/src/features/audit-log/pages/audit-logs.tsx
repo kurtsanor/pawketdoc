@@ -1,5 +1,6 @@
 import { Header } from "@/shared/components/header";
 import { Pagination } from "@/shared/components/pagination";
+import { userImages } from "@/shared/constants/user-images";
 import { IconFilter, IconSearch, IconSelector } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -201,12 +202,27 @@ export const AuditLogsPage = () => {
                       {formatDate(log.createdAt)}
                     </td>
                     <td className="p-3">
-                      <p className="font-medium text-zinc-900">
-                        {actorName(log)}
-                      </p>
-                      <p className="text-sm text-zinc-500">
-                        {log.actorId?.email || "wala"}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                          <img
+                            src={
+                              userImages[
+                                Math.floor(Math.random() * userImages.length)
+                              ]
+                            }
+                            alt={actorName(log)}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-zinc-900">
+                            {actorName(log)}
+                          </p>
+                          <p className="truncate text-sm text-zinc-500">
+                            {log.actorId?.email || "wala"}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="p-3 text-sm text-zinc-600">
                       {log.actorRole}

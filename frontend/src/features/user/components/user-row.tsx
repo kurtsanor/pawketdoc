@@ -10,6 +10,7 @@ import type { UnverifiedUser } from "../types/user.types";
 
 interface UserRowProps {
   user: UnverifiedUser;
+  onToggleStatus: (userId: string, isActive: boolean) => void;
 }
 
 /**
@@ -17,7 +18,7 @@ interface UserRowProps {
  * @param param0 the props for the UserRow component, including the user details and a callback function for setting the selected user.
  * @returns the rendered UserRow component.
  */
-export const UserRow = ({ user }: UserRowProps) => {
+export const UserRow = ({ user, onToggleStatus }: UserRowProps) => {
   const isActive = user.enabled === true;
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -132,7 +133,7 @@ export const UserRow = ({ user }: UserRowProps) => {
                 }`}
                 onClick={() => {
                   setIsActionMenuOpen(false);
-                  // account enable/disable logic
+                  onToggleStatus(user._id, isActive);
                 }}
               >
                 {isActive ? (

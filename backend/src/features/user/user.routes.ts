@@ -77,6 +77,18 @@ router.post(
 );
 
 /**
+ * Disables a user account.
+ * @route POST api/users/:id/disable
+ * @param id the ID of the user to disable.
+ */
+router.post(
+  "/:id/disable",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  userController.disable,
+);
+
+/**
  * Fetches all unverified users.
  * @route GET api/users/unverified
  */
