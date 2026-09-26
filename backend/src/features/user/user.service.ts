@@ -22,12 +22,19 @@ import {
   UploadService,
 } from "../../lib/upload.service.js";
 import { SearchVerifiedVetsDto } from "../sharing/sharing.types.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import {
+  auditAction,
+  AuditActor,
+  writeAuditLog,
+} from "../audit-log/audit-log.helper.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserService {
   constructor(
     @inject(PasswordService) private passwordService: PasswordService,
     @inject(UploadService) private uploadService: UploadService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
   ) {}
 
   /**
@@ -107,7 +114,10 @@ export class UserService {
     return createdUser;
   }
 
-  async createByAdmin(payload: CreateUserDto): Promise<RegisterResponse> {
+  async createByAdmin(
+    payload: CreateUserDto,
+    actor: AuditActor,
+  ): Promise<RegisterResponse> {
     /**
      * Check if there is already an existing user with this email.
      * If yes, throw an error indicating the email already exist, otherwise proceed to creating the user
@@ -167,6 +177,17 @@ export class UserService {
       default:
         throw new Error("Invalid role");
     }
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("CREATE"),
+      "User",
+      createdUser._id.toString(),
+      {
+        createdRole: createdUser.role,
+        source: "admin",
+      },
+    );
     return createdUser;
   }
 
@@ -195,7 +216,10 @@ export class UserService {
    * @param userId the id of the veterinarian
    * @returns the updated model of the vet
    */
-  async verify(userId: string): Promise<VetUser | LguUser | null> {
+  async verify(
+    userId: string,
+    actor: AuditActor,
+  ): Promise<VetUser | LguUser | null> {
     const user = await UserModel.findById(userId).select("role");
 
     if (!user) {
@@ -203,18 +227,36 @@ export class UserService {
     }
 
     if (user.role === "LGU") {
-      return await LguModel.findByIdAndUpdate(
+      const verifiedUser = await LguModel.findByIdAndUpdate(
         userId,
         { isVerified: true, enabled: true },
         { new: true },
       );
+      if (verifiedUser)
+        await writeAuditLog(
+          this.auditLogService,
+          actor,
+          auditAction("VERIFY"),
+          "User",
+          userId,
+        );
+      return verifiedUser;
     }
 
-    return await VetModel.findByIdAndUpdate(
+    const verifiedUser = await VetModel.findByIdAndUpdate(
       userId,
       { isVerified: true, enabled: true },
       { new: true },
     );
+    if (verifiedUser)
+      await writeAuditLog(
+        this.auditLogService,
+        actor,
+        auditAction("VERIFY"),
+        "User",
+        userId,
+      );
+    return verifiedUser;
   }
 
   /**
@@ -222,11 +264,20 @@ export class UserService {
    * @param userId the id of the user
    * @returns the updated user model
    */
-  async enable(userId: string): Promise<BaseUser | null> {
-    return await UserModel.findByIdAndUpdate(
+  async enable(userId: string, actor: AuditActor): Promise<BaseUser | null> {
+    const enabledUser = await UserModel.findByIdAndUpdate(
       { _id: userId },
       { enabled: true },
     );
+    if (enabledUser)
+      await writeAuditLog(
+        this.auditLogService,
+        actor,
+        auditAction("ENABLE"),
+        "User",
+        userId,
+      );
+    return enabledUser;
   }
 
   /**
@@ -297,9 +348,16 @@ export class UserService {
    * @param userId the ID of the user to remove
    * @returns a promise that resolves when the operation is complete
    */
-  async reject(userId: string): Promise<void> {
+  async reject(userId: string, actor: AuditActor): Promise<void> {
     await UserModel.findByIdAndDelete(userId);
     await RegistrationAttachmentModel.deleteMany({ userId });
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("REJECT"),
+      "User",
+      userId,
+    );
   }
 
   /**

@@ -23,7 +23,7 @@ export class PetController {
         userId: req.user?.userId as string,
         photo: req.file?.buffer as Buffer,
       };
-      const response = await this.petService.create(payload);
+      const response = await this.petService.create(payload, req.user!);
       res
         .status(201)
         .json({ message: "Pet created successfully", data: response });
@@ -91,11 +91,15 @@ export class PetController {
        * The petId is extracted from the request parameters.
        */
       const petId = req.params.petId as string;
-      const response = await this.petService.update(petId, {
-        ...req.body,
-        userId: req.user?.userId as string,
-        photo: req.file?.buffer as Buffer,
-      });
+      const response = await this.petService.update(
+        petId,
+        {
+          ...req.body,
+          userId: req.user?.userId as string,
+          photo: req.file?.buffer as Buffer,
+        },
+        req.user!,
+      );
       res
         .status(200)
         .json({ message: "Pet updated successfully", data: response });
@@ -108,7 +112,11 @@ export class PetController {
     try {
       const petId = req.params.petId as string;
       const { acknowledgement, petForRemoval: removedPet } =
-        await this.petService.remove(petId, req.user?.userId as string);
+        await this.petService.remove(
+          petId,
+          req.user?.userId as string,
+          req.user!,
+        );
 
       var message;
       var status = 200;

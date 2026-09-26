@@ -15,7 +15,10 @@ export class AppointmentController {
   create = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const payload = req.body;
-      const appointment = await this.appointmentService.create(payload);
+      const appointment = await this.appointmentService.create(
+        payload,
+        req.user!,
+      );
       res.status(201).json({
         message: "Appointment created successfully",
         data: appointment,

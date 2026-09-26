@@ -16,6 +16,8 @@ import type {
 import { createRecordSchema } from "./record.schema.js";
 import { hasVetAccess } from "../sharing/sharing.policy.js";
 import { AccessService } from "../access/access.service.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import { auditAction, writeAuditLog } from "../audit-log/audit-log.helper.js";
 
 type RequestUser = { userId: string; role: Roles };
 
@@ -24,7 +26,10 @@ const httpError = (status: number, message: string) =>
 
 @injectable()
 export class RecordService {
-  constructor(@inject(UploadService) private uploadService: UploadService) {}
+  constructor(
+    @inject(UploadService) private uploadService: UploadService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
+  ) {}
 
   /**
    * Ensures that the provided recordId is a valid MongoDB ObjectId.
@@ -70,10 +75,18 @@ export class RecordService {
   async create(payload: CreateRecordDto, user: RequestUser) {
     await this.assertPetAccess(payload.petId, user);
 
-    return RecordModel.create({
+    const record = await RecordModel.create({
       ...payload,
       userId: new Types.ObjectId(user.userId),
     });
+    await writeAuditLog(
+      this.auditLogService,
+      user,
+      auditAction("CREATE"),
+      "Record",
+      record._id.toString(),
+    );
+    return record;
   }
 
   /**
@@ -96,6 +109,13 @@ export class RecordService {
     await this.assertPetAccess(record.petId.toString(), user);
 
     await RecordModel.deleteOne({ _id: recordId });
+    await writeAuditLog(
+      this.auditLogService,
+      user,
+      auditAction("DELETE"),
+      "Record",
+      recordId,
+    );
   }
 
   /**
@@ -332,7 +352,15 @@ export class RecordService {
       ]),
     );
     record.set(update);
-    return record.save();
+    const updatedRecord = await record.save();
+    await writeAuditLog(
+      this.auditLogService,
+      user,
+      auditAction("UPDATE"),
+      "Record",
+      recordId,
+    );
+    return updatedRecord;
   }
 
   /**
@@ -500,6 +528,13 @@ export class RecordService {
       ),
     );
     await record.deleteOne();
+    await writeAuditLog(
+      this.auditLogService,
+      user,
+      auditAction("DELETE"),
+      "Record",
+      recordId,
+    );
   }
 
   /**

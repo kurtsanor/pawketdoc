@@ -16,6 +16,12 @@ import type {
 import { RecordService } from "../record/record.service.js";
 import { RecordFilters } from "../record/record.types.js";
 import { DocumentService } from "../document/document.service.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import {
+  auditAction,
+  AuditActor,
+  writeAuditLog,
+} from "../audit-log/audit-log.helper.js";
 
 const LINK_LIFETIME_MS = 15 * 60 * 1000;
 
@@ -33,6 +39,7 @@ export class SharingService {
     @inject(UploadService) private uploadService: UploadService,
     @inject(RecordService) private recordService: RecordService,
     @inject(DocumentService) private documentService: DocumentService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
   ) {}
 
   /**
@@ -41,19 +48,30 @@ export class SharingService {
    * @param payload the sharing details, including petId and requesterId
    * @returns the sharing token and its expiration date
    */
-  async createLink({
-    petId,
-    requesterId,
-  }: PetSharingDto): Promise<SharingLink> {
+  async createLink(
+    { petId, requesterId }: PetSharingDto,
+    actor: AuditActor,
+  ): Promise<SharingLink> {
     await assertOwner(petId, requesterId);
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + LINK_LIFETIME_MS);
-    await ShareModel.create({
+    const share = await ShareModel.create({
       tokenHash: hashToken(token),
       petId,
       ownerId: requesterId,
       expiresAt,
     });
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("CREATE"),
+      "SharingLink",
+      share._id.toString(),
+      {
+        petId,
+        expiresAt,
+      },
+    );
     return { token, expiresAt };
   }
 

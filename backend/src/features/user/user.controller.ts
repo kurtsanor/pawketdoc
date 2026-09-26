@@ -15,7 +15,7 @@ export class UserController {
   verify = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id: string = req.params.id as string;
-      const response = await this.userService.verify(id);
+      const response = await this.userService.verify(id, req.user!);
 
       res.status(200).json({ message: "User is now verified" });
     } catch (error) {
@@ -30,7 +30,7 @@ export class UserController {
   enable = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id: string = req.params.id as string;
-      const response = await this.userService.enable(id);
+      const response = await this.userService.enable(id, req.user!);
 
       res.status(200).json({ message: "User is now enabled" });
     } catch (error) {
@@ -85,7 +85,7 @@ export class UserController {
   reject = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId: string = req.params.id as string;
-      await this.userService.reject(userId);
+      await this.userService.reject(userId, req.user!);
       res.status(200).json({ message: "User has been rejected" });
     } catch (error) {
       next(error);
@@ -155,7 +155,7 @@ export class UserController {
   createByAdmin = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const payload = req.body;
-      const response = await this.userService.createByAdmin(payload);
+      const response = await this.userService.createByAdmin(payload, req.user!);
       res.status(201).json({
         message: "User created successfully",
       });

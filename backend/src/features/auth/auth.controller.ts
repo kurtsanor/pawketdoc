@@ -59,6 +59,7 @@ export class AuthController {
 
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      await this.authService.logout(req.user!);
       res.clearCookie("accessToken");
       res.json({ message: "User logged out successfully" });
     } catch (error) {

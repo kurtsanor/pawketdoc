@@ -3,17 +3,29 @@ import { AppointmentModel } from "./appointment.model.js";
 import { Appointment, CreateAppointmentDto } from "./appointment.types.js";
 import { PetService } from "../pet/pet.service.js";
 import { Types } from "mongoose";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import {
+  auditAction,
+  AuditActor,
+  writeAuditLog,
+} from "../audit-log/audit-log.helper.js";
 
 @injectable()
 export class AppointmentService {
-  constructor(@inject(PetService) private petService: PetService) {}
+  constructor(
+    @inject(PetService) private petService: PetService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
+  ) {}
 
   /**
    * Creates a new appointment in the database based on the provided payload.
    * @param payload the data transfer object containing the details of the appointment to be created.
    * @returns the newly created appointment document.
    */
-  async create(payload: CreateAppointmentDto): Promise<Appointment> {
+  async create(
+    payload: CreateAppointmentDto,
+    actor: AuditActor,
+  ): Promise<Appointment> {
     const { petId, date, time, ...rest } = payload;
     const dateTime = new Date(`${date}T${time}`);
 
@@ -23,7 +35,15 @@ export class AppointmentService {
       ...rest,
     });
 
-    return await appointment.save();
+    const savedAppointment = await appointment.save();
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("CREATE"),
+      "Appointment",
+      savedAppointment._id.toString(),
+    );
+    return savedAppointment;
   }
 
   /**
@@ -56,9 +76,7 @@ export class AppointmentService {
    * @param userId the unique identifier of the user for whom to retrieve incoming appointments.
    * @returns the list of incoming appointments associated with the specified user ID.
    */
-  async findIncomingByUserId(
-    userId: string,
-  ): Promise<
+  async findIncomingByUserId(userId: string): Promise<
     (Pick<Appointment, "_id" | "title" | "dateTime"> & {
       pet: { _id: string; name: string; photoUrl: string };
     })[]

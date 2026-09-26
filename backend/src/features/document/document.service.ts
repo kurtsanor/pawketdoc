@@ -8,6 +8,8 @@ import {
 } from "../../lib/upload.service.js";
 import { PetDocumentModel } from "./document.model.js";
 import { hasVetAccess } from "../sharing/sharing.policy.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import { auditAction, writeAuditLog } from "../audit-log/audit-log.helper.js";
 
 type RequestUser = { userId: string; role: Roles };
 
@@ -16,7 +18,10 @@ const httpError = (status: number, message: string) =>
 
 @injectable()
 export class DocumentService {
-  constructor(@inject(UploadService) private uploadService: UploadService) {}
+  constructor(
+    @inject(UploadService) private uploadService: UploadService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
+  ) {}
 
   /**
    * Checks if the user has access to the pet with the given petId.
@@ -76,7 +81,7 @@ export class DocumentService {
     }
 
     try {
-      return await PetDocumentModel.create({
+      const document = await PetDocumentModel.create({
         petId: new Types.ObjectId(petId),
         userId: new Types.ObjectId(user.userId),
         publicId: result.public_id,
@@ -85,6 +90,14 @@ export class DocumentService {
         resourceType,
         format: result.format,
       });
+      await writeAuditLog(
+        this.auditLogService,
+        user,
+        auditAction("CREATE"),
+        "Document",
+        document._id.toString(),
+      );
+      return document;
     } catch (error) {
       await this.uploadService.deleteFileByPublicId(
         result.public_id,
@@ -174,5 +187,12 @@ export class DocumentService {
       document.resourceType,
     );
     await document.deleteOne();
+    await writeAuditLog(
+      this.auditLogService,
+      user,
+      auditAction("DELETE"),
+      "Document",
+      documentId,
+    );
   }
 }

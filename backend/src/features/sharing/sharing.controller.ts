@@ -14,10 +14,13 @@ export class SharingController {
    */
   createLink = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await this.sharingService.createLink({
-        petId: req.params.petId as string,
-        requesterId: req.user!.userId,
-      });
+      const data = await this.sharingService.createLink(
+        {
+          petId: req.params.petId as string,
+          requesterId: req.user!.userId,
+        },
+        req.user!,
+      );
       res
         .status(201)
         .json({ message: "Sharing link created successfully", data });

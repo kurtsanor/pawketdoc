@@ -13,12 +13,19 @@ import { UploadService } from "../../lib/upload.service.js";
 import { Types } from "mongoose";
 import { AccessService } from "../access/access.service.js";
 import { AccessModel } from "../access/access.model.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import {
+  auditAction,
+  AuditActor,
+  writeAuditLog,
+} from "../audit-log/audit-log.helper.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
   constructor(
     @inject(UploadService) private uploadService: UploadService,
     @inject(AccessService) private accessService: AccessService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
   ) {}
 
   /**
@@ -26,7 +33,7 @@ export class PetService {
    * @param payload the data for the new pet, adhering to the NewPetDto structure.
    * @returns a promise resolving to the created pet document.
    */
-  async create(payload: NewPetDto): Promise<Pet> {
+  async create(payload: NewPetDto, actor: AuditActor): Promise<Pet> {
     let url;
 
     /**
@@ -41,7 +48,7 @@ export class PetService {
       );
     }
 
-    return await PetModel.create({
+    const pet = await PetModel.create({
       name: payload.name,
       userId: payload.userId,
       gender: payload.gender,
@@ -52,6 +59,14 @@ export class PetService {
       isNeutered: payload.isNeutered,
       biography: payload.biography,
     });
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("CREATE"),
+      "Pet",
+      pet._id.toString(),
+    );
+    return pet;
   }
 
   /**
@@ -60,7 +75,7 @@ export class PetService {
    * @param payload the data to update the pet with, adhering to the UpdatePetDto structure.
    * @returns the updated pet document.
    */
-  async update(petId: string, payload: UpdatePetDto) {
+  async update(petId: string, payload: UpdatePetDto, actor: AuditActor) {
     if (Object.keys(payload).length === 0) {
       // Callers should handle this Error instead of relying on some default value.
       throw new Error("Nothing to update.");
@@ -109,10 +124,18 @@ export class PetService {
     /**
      * Save the updated pet document to the database and return it.
      */
-    return await existingPet.save();
+    const pet = await existingPet.save();
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("UPDATE"),
+      "Pet",
+      petId,
+    );
+    return pet;
   }
 
-  async remove(petId: string, userId: string) {
+  async remove(petId: string, userId: string, actor: AuditActor) {
     /**
      * Check if the pet document exists and if the requester is the owner of the pet.
      * Avoid other owners from being able to accidentally or intentionally vandalising
@@ -135,6 +158,15 @@ export class PetService {
       console.warn("Deletion not acknowledged.");
     }
 
+    if (acknowledgement.acknowledged && acknowledgement.deletedCount === 1) {
+      await writeAuditLog(
+        this.auditLogService,
+        actor,
+        auditAction("DELETE"),
+        "Pet",
+        petId,
+      );
+    }
     return { acknowledgement, petForRemoval };
   }
 

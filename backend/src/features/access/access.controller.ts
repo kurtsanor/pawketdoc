@@ -16,11 +16,14 @@ export class AccessController {
       const payload = req.body;
       const petId = req.params.petId;
       const requesterId = req.user?.userId;
-      const access = await this.accessService.grant({
-        ...payload,
-        petId,
-        requesterId,
-      });
+      const access = await this.accessService.grant(
+        {
+          ...payload,
+          petId,
+          requesterId,
+        },
+        req.user!,
+      );
       res
         .status(201)
         .json({ message: "Access granted successfully", data: access });
@@ -39,7 +42,10 @@ export class AccessController {
       const payload = req.body;
       const petId = req.params.petId;
       const requesterId = req.user?.userId;
-      await this.accessService.revoke({ ...payload, petId, requesterId });
+      await this.accessService.revoke(
+        { ...payload, petId, requesterId },
+        req.user!,
+      );
       res.status(200).json({ message: "Access revoked successfully" });
     } catch (error) {
       next(error);
