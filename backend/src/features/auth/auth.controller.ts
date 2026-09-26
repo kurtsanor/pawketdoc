@@ -47,7 +47,7 @@ export class AuthController {
       res.cookie("accessToken", response.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "none",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
       });
 
@@ -63,7 +63,7 @@ export class AuthController {
       res.clearCookie("accessToken", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "none",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       });
       res.json({ message: "User logged out successfully" });
     } catch (error) {
