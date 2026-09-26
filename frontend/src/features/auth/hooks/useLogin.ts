@@ -1,7 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { login } from "../api/login";
+import { me } from "../api/me";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { queryClient } from "@/lib/query-client";
 
 /**
  * Hook to handle user login functionality.
@@ -13,9 +15,22 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: login,
-    onSuccess: () => {
+    onSuccess: async () => {
+      const user = await queryClient.fetchQuery({
+        queryKey: ["me"],
+        queryFn: me,
+      });
+
       toast("Logged in successfully!");
-      navigate("/dashboard");
+
+      const redirectByRole: Record<string, string> = {
+        OWNER: "/dashboard",
+        VETERINARIAN: "/shared",
+        LGU: "/lgu",
+        ADMIN: "/audit-logs",
+      };
+
+      navigate(redirectByRole[user.data.role] ?? "/dashboard");
     },
     onError: (error: any) => {
       console.log(error.response);
