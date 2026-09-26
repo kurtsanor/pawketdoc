@@ -47,7 +47,7 @@ export class AuthController {
       res.cookie("accessToken", response.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: "none",
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
       });
 
@@ -60,7 +60,11 @@ export class AuthController {
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
       await this.authService.logout(req.user!);
-      res.clearCookie("accessToken");
+      res.clearCookie("accessToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "none",
+      });
       res.json({ message: "User logged out successfully" });
     } catch (error) {
       next(error);
