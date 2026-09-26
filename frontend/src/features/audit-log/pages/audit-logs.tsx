@@ -63,7 +63,7 @@ export const AuditLogsPage = () => {
       });
     }, 500);
     return () => clearTimeout(timeout);
-  }, [delayedEntity, setSearchParams]);
+  }, [delayedEntity]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -205,7 +205,7 @@ export const AuditLogsPage = () => {
                         {actorName(log)}
                       </p>
                       <p className="text-sm text-zinc-500">
-                        {log.actorId?.email}
+                        {log.actorId?.email || "wala"}
                       </p>
                     </td>
                     <td className="p-3 text-sm text-zinc-600">

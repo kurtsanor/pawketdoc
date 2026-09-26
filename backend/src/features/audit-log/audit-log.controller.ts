@@ -27,7 +27,7 @@ export class AuditLogController {
       });
       res.status(200).json({
         message: "Audit logs retrieved successfully",
-        ...result,
+        data: result,
       });
     } catch (error) {
       next(error);
