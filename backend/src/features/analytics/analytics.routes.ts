@@ -20,7 +20,7 @@ router.get(
 );
 
 /**
- * Retrieves analytics/dashboard data for an LGU.
+ * Retrieves aggregate analytics/dashboard data for an LGU.
  * @route GET /api/analytics/lgu
  */
 router.get(

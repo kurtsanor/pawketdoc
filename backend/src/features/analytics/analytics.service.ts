@@ -5,6 +5,7 @@ import { RecordService } from "../record/record.service.js";
 import { RecordModel } from "../record/record.model.js";
 import { PetModel } from "../pet/pet.model.js";
 import { PetOwnerAnalytics, LguAnalytics } from "./analytics.types.js";
+import { UserService } from "../user/user.service.js";
 
 @injectable()
 export class AnalyticsService {
@@ -12,6 +13,7 @@ export class AnalyticsService {
     @inject(PetService) private petService: PetService,
     @inject(AppointmentService) private appointmentService: AppointmentService,
     @inject(RecordService) private recordService: RecordService,
+    @inject(UserService) private userService: UserService,
   ) {}
 
   /**

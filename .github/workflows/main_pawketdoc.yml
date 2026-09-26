@@ -1,7 +1,7 @@
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
-name: Build and deploy Node.js app to Azure Web App - pawketdoc
+name: Pawketdoc CI/CD
 
 on:
   push:
@@ -10,14 +10,47 @@ on:
   workflow_dispatch:
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Detect changed files
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/**'
+
+            backend:
+              - 'backend/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/**'
+
   build-backend:
     runs-on: ubuntu-latest
+    needs: changes # This job will only run if the "changes" job has completed successfully
+    # Only run if there are changes in the backend directory
+    if: needs.changes.outputs.backend == 'true'
     permissions:
       contents: read #This is required for actions/checkout
 
+    # The sequence of steps to run within the job
     steps:
+      # Checks out the repository under $GITHUB_WORKSPACE, so the job can access it
       - uses: actions/checkout@v4
 
+      # Sets up the Node.js environment for use in actions by adding it to the PATH
       - name: Set up Node.js version
         uses: actions/setup-node@v3
         with:
@@ -25,20 +58,26 @@ jobs:
           cache: "npm"
           cache-dependency-path: backend/package-lock.json
 
+      # Installs backend dependencies, builds the backend, and runs tests
       - name: Install backend dependencies
+
+        # Cd into the backend directory to run npm commands
         working-directory: backend
         run: |
           npm ci
           npm run build --if-present
           npm run test --if-present
 
+      # Uploads the backend build artifacts for use in the deployment job
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
-          name: node-app
-          path: backend
+          name: node-app # The name of the artifact to be uploaded
+          path: backend # The path to the backend directory containing the build artifacts
 
   deploy-backend:
+    # Only deploy if push event. If triggered by pull request, do not deploy.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: build-backend
     permissions:
@@ -47,7 +86,7 @@ jobs:
 
     steps:
       - name: Download artifact from build job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4 # This action downloads the artifact uploaded in the build job
         with:
           name: node-app
 
@@ -64,4 +103,4 @@ jobs:
         with:
           app-name: "pawketdoc"
           slot-name: "Production"
-          package: .
+          package: . # The path to the directory containing the build artifacts to be deployed. In this case, it is the current directory (.) where the backend build artifacts are located.
