@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { uploadDocument } from "../api/upload-document";
 import { toast } from "react-hot-toast";
+import { queryClient } from "@/lib/query-client";
 
 /**
  * Hook to handle the upload of a document for a specific pet.
@@ -9,13 +10,15 @@ import { toast } from "react-hot-toast";
 export const useUploadDocument = () => {
   return useMutation({
     mutationFn: uploadDocument,
-    onSuccess: (data) => {
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["documents", variables.petId],
+      });
       toast("Document uploaded successfully!");
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast("There was an error uploading the document.");
-      console.log(error.response);
-      // Handle upload error
+      console.error(error);
     },
   });
 };
