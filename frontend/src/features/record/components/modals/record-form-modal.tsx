@@ -2,8 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import {
   IconArrowLeft,
   IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
   IconStethoscope,
   IconVaccine,
   IconPill,
@@ -22,40 +20,13 @@ import { useUpdateRecord } from "../../hooks/useUpdateRecord";
 import { useParams, useRevalidator } from "react-router-dom";
 import { useAddAttachment } from "../../hooks/useAddAttachment";
 import { Button } from "@/shared/components/button";
+import { DatePicker } from "@/shared/components/date-picker";
 
 interface RecordFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   record?: Record;
 }
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const getDaysInMonth = (year: number, month: number) =>
-  new Date(year, month + 1, 0).getDate();
-
-const getFirstDayOfMonth = (year: number, month: number) =>
-  new Date(year, month, 1).getDay();
-
-const formatDisplayDate = (date: Date) =>
-  date.toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 
 const recordTypeOptions: {
   value: RecordType;
@@ -98,181 +69,6 @@ const recordTypeOptions: {
     icon: <IconEye size={16} />,
   },
 ];
-
-interface DatePickerProps {
-  label: string;
-  required?: boolean;
-  selectedDate: Date | null;
-  onSelectDate: (date: Date) => void;
-  placeholder?: string;
-  error?: string;
-}
-
-const DatePicker = ({
-  label,
-  required = false,
-  selectedDate,
-  onSelectDate,
-  placeholder = "Select date",
-  error,
-}: DatePickerProps) => {
-  const [showCalendar, setShowCalendar] = useState(false);
-
-  const [calendarMonth, setCalendarMonth] = useState(
-    (selectedDate || new Date()).getMonth(),
-  );
-
-  const [calendarYear, setCalendarYear] = useState(
-    (selectedDate || new Date()).getFullYear(),
-  );
-
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setShowCalendar(false);
-      }
-    };
-
-    if (showCalendar) {
-      document.addEventListener("mousedown", handleClickOutside);
-
-      return () =>
-        document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [showCalendar]);
-
-  const daysInMonth = getDaysInMonth(calendarYear, calendarMonth);
-  const firstDay = getFirstDayOfMonth(calendarYear, calendarMonth);
-
-  const goPrevMonth = () => {
-    if (calendarMonth === 0) {
-      setCalendarMonth(11);
-      setCalendarYear((year) => year - 1);
-    } else {
-      setCalendarMonth((month) => month - 1);
-    }
-  };
-
-  const goNextMonth = () => {
-    if (calendarMonth === 11) {
-      setCalendarMonth(0);
-      setCalendarYear((year) => year + 1);
-    } else {
-      setCalendarMonth((month) => month + 1);
-    }
-  };
-
-  const renderCalendarDays = () => {
-    const blanks = Array.from({ length: firstDay }, (_, index) => (
-      <div key={`blank-${index}`} className="h-9 w-9" />
-    ));
-
-    const today = new Date();
-
-    const days = Array.from({ length: daysInMonth }, (_, index) => {
-      const day = index + 1;
-
-      const isToday =
-        day === today.getDate() &&
-        calendarMonth === today.getMonth() &&
-        calendarYear === today.getFullYear();
-
-      const isSelected =
-        selectedDate &&
-        selectedDate.getDate() === day &&
-        selectedDate.getMonth() === calendarMonth &&
-        selectedDate.getFullYear() === calendarYear;
-
-      return (
-        <button
-          key={day}
-          type="button"
-          onClick={() => {
-            onSelectDate(new Date(calendarYear, calendarMonth, day));
-            setShowCalendar(false);
-          }}
-          className={`relative h-9 w-9 rounded-md text-xs font-medium transition-colors ${
-            isSelected
-              ? "bg-accent text-white"
-              : isToday
-                ? "bg-accent/10 text-accent ring-1 ring-inset ring-accent/20"
-                : "text-zinc-700 hover:bg-zinc-100"
-          }`}
-        >
-          {day}
-        </button>
-      );
-    });
-
-    return [...blanks, ...days];
-  };
-
-  return (
-    <div className="relative" ref={containerRef}>
-      <label className="mb-1 block text-sm font-semibold">
-        {label} {required && <span className="text-red-400">*</span>}
-      </label>
-
-      <button
-        type="button"
-        onClick={() => setShowCalendar((state) => !state)}
-        className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-      >
-        <span className={selectedDate ? "text-zinc-900" : "text-zinc-400"}>
-          {selectedDate ? formatDisplayDate(selectedDate) : placeholder}
-        </span>
-
-        <IconChevronDown size={16} className="text-zinc-400" />
-      </button>
-
-      {showCalendar && (
-        <div className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-300 bg-white p-3 shadow-lg">
-          <div className="mb-2 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={goPrevMonth}
-              className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-            >
-              <IconChevronLeft size={18} />
-            </button>
-
-            <div className="text-sm font-semibold text-zinc-800">
-              {MONTHS[calendarMonth]} {calendarYear}
-            </div>
-
-            <button
-              type="button"
-              onClick={goNextMonth}
-              className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-            >
-              <IconChevronRight size={18} />
-            </button>
-          </div>
-
-          <div className="mb-1 grid grid-cols-7 gap-1">
-            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-              <div
-                key={day}
-                className="flex h-9 w-9 items-center justify-center text-xs font-medium text-zinc-400"
-              >
-                {day}
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-1">{renderCalendarDays()}</div>
-        </div>
-      )}
-
-      {error && <p className="mt-1 text-sm text-red-error">{error}</p>}
-    </div>
-  );
-};
 
 /**
  * Modal component for adding a new health record for a pet. It provides a form with various fields based on the selected record type, such as Vaccination, Medical Examination, Treatment, Medication, Laboratory Test, Procedure, and Observation. The form also includes a date picker for selecting the record date and an optional file attachment input.

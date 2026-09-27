@@ -16,31 +16,37 @@ interface QuickShareModalProps {
 
 const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
   const { petId } = useParams<{ petId: string }>();
-  const { mutateAsync: generateShareableLink, isPending } =
+  const { mutateAsync: generateShareableLink, isPending, isError } =
     useGenerateShareable();
   const [copied, setCopied] = useState(false);
-  const [shareableUrl, setShareableUrl] = useState<string>(
-    `${import.meta.env.VITE_FRONTEND_URL}/share/abc123`,
-  );
+  const [shareableUrl, setShareableUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen && petId) {
-      generateShareableLink(petId).then((response) => {
-        setShareableUrl(
-          `${import.meta.env.VITE_FRONTEND_URL}/share/${response.data?.token}`,
-        );
-      });
+      generateShareableLink(petId)
+        .then((response) => {
+          const token = response.data?.token;
+          if (!token) return;
+
+          const frontendUrl = (
+            import.meta.env.VITE_FRONTEND_URL || window.location.origin
+          ).replace(/\/+$/, "");
+          setShareableUrl(`${frontendUrl}/share/${token}`);
+        })
+        .catch(() => undefined);
     }
-  }, [isOpen, petId]);
+  }, [generateShareableLink, isOpen, petId]);
 
   if (!isOpen) return null;
 
-  if (isPending) {
+  if (isPending || !shareableUrl) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div className="bg-white rounded-md shadow-2xl w-full max-w-sm overflow-hidden p-4 animate-[modalSlideDown_0.2s_cubic-bezier(0.16,1,0.3,1)] flex flex-col gap-5">
           <p className="text-center text-zinc-500">
-            Generating shareable link...
+            {isError
+              ? "Unable to generate a shareable link."
+              : "Generating shareable link..."}
           </p>
         </div>
       </div>

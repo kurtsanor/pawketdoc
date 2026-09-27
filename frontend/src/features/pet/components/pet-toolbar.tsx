@@ -1,5 +1,6 @@
 import ListGrid from "@/shared/components/list-grid";
-import { IconSearch } from "@tabler/icons-react";
+import { IconDownload, IconSearch } from "@tabler/icons-react";
+import { useExportPetData } from "@/features/export/hooks/useExportPetData";
 
 interface PetToolbarProps {
   layoutMode: "grid" | "list";
@@ -19,6 +20,8 @@ export const PetToolbar = ({
   setIsPetModalOpen,
   applyNameSearchQuery,
 }: PetToolbarProps) => {
+  const exportPetData = useExportPetData();
+
   return (
     <div className="flex justify-between items-center mt-5">
       <div className="relative max-w-xs w-full">
@@ -38,6 +41,14 @@ export const PetToolbar = ({
       </div>
       <div className="flex items-center gap-2">
         <ListGrid mode={layoutMode} onChange={setLayoutMode} />
+        <button
+          onClick={() => exportPetData.mutate()}
+          disabled={exportPetData.isPending}
+          className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <IconDownload size={16} />
+          {exportPetData.isPending ? "Exporting..." : "Export data"}
+        </button>
         <button
           onClick={() => setIsPetModalOpen(true)}
           className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors border"

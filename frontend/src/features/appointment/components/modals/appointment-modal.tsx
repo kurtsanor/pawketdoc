@@ -1,5 +1,5 @@
 import { useState } from "react";
-import DatePicker from "react-datepicker";
+import ReactDatePicker from "react-datepicker";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useCreateAppointment } from "../../hooks/useCreateAppointment";
 import { useParams } from "react-router-dom";
@@ -8,6 +8,7 @@ import type { AppointmentRequest } from "../../types/appointment.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { appointmentSchema } from "../../schemas/appointment.schema";
 import { Button } from "@/shared/components/button";
+import { DatePicker } from "@/shared/components/date-picker";
 
 interface AppointmentFormState {
   title: string;
@@ -35,7 +36,6 @@ export const AppointmentModal = ({
   const { petId } = useParams<{ petId: string }>();
   const { mutateAsync: createAppointment, isPending } = useCreateAppointment();
 
-  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
 
   const {
@@ -57,6 +57,9 @@ export const AppointmentModal = ({
 
   const watchedDate = watch("date");
   const watchedTime = watch("time");
+  const selectedDate = watchedDate
+    ? new Date(`${watchedDate}T00:00:00`)
+    : null;
 
   const handleDateChange = (date: Date | null) => {
     if (!date) return;
@@ -68,7 +71,6 @@ export const AppointmentModal = ({
 
     setValue("date", toISODate(date));
 
-    setIsDatePickerOpen(false);
   };
 
   const handleTimeChange = (date: Date | null) => {
@@ -155,29 +157,16 @@ export const AppointmentModal = ({
           {/* Date + Time */}
           <div className="mb-4 grid gap-4 md:grid-cols-2">
             {/* Date */}
-            <div className="flex flex-col">
-              <label className="mb-1 block text-sm font-semibold">
-                Date <span className="text-red-400">*</span>
-              </label>
-
+            <div>
               <DatePicker
                 disabled={isPending}
-                selected={watchedDate ? new Date(watchedDate) : null}
-                onChange={handleDateChange}
-                open={isDatePickerOpen}
-                onInputClick={() => setIsDatePickerOpen(true)}
-                onClickOutside={() => setIsDatePickerOpen(false)}
-                dateFormat="MMM d, yyyy"
-                placeholderText="Select date"
-                className="w-full rounded-md border border-neutral-200 bg-white px-4 py-2 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
-                popperPlacement="bottom-start"
+                label="Date"
+                required
+                selectedDate={selectedDate}
+                onSelectDate={handleDateChange}
+                placeholder="Select date"
+                error={errors.date?.message}
               />
-
-              {errors.date && (
-                <p className="text-red-error text-sm mt-1">
-                  {errors.date.message}
-                </p>
-              )}
             </div>
 
             {/* Time */}
@@ -186,7 +175,7 @@ export const AppointmentModal = ({
                 Time <span className="text-red-400">*</span>
               </label>
 
-              <DatePicker
+              <ReactDatePicker
                 disabled={isPending}
                 selected={watchedTime ? parseTimeValue(watchedTime) : null}
                 onChange={handleTimeChange}
@@ -214,7 +203,7 @@ export const AppointmentModal = ({
           {/* Clinic / Vet */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
-              Clinic / Vet
+              Clinic / Vet <span className="text-red-400">*</span>
             </label>
 
             <input
