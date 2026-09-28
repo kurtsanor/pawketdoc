@@ -143,4 +143,13 @@ export class AccessService {
     }).lean();
     return !!access;
   }
+
+  /**
+   * Deletes all access records associated with a specific pet ID.
+   * @param petId the ID of the pet for which to delete access records.
+   * @returns void
+   */
+  async deleteAllByPetId(petId: string): Promise<void> {
+    await AccessModel.deleteMany({ petId });
+  }
 }

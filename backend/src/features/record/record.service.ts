@@ -119,6 +119,15 @@ export class RecordService {
   }
 
   /**
+   * Deletes all records associated with a specific user ID.
+   * @param userId the ID of the user for which to delete records
+   * @returns void
+   */
+  async deleteAllByUserId(userId: string) {
+    await RecordModel.deleteMany({ userId: new Types.ObjectId(userId) });
+  }
+
+  /**
    * Finds records for a specific pet,
    * applying optional filters such as record type, creator, date range, and search terms.
    * It also handles pagination and sorting of the results.

@@ -19,6 +19,7 @@ import {
   AuditActor,
   writeAuditLog,
 } from "../audit-log/audit-log.helper.js";
+import { RecordService } from "../record/record.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
@@ -26,6 +27,7 @@ export class PetService {
     @inject(UploadService) private uploadService: UploadService,
     @inject(AccessService) private accessService: AccessService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
+    @inject(RecordService) private recordService: RecordService,
   ) {}
 
   /**
@@ -143,6 +145,9 @@ export class PetService {
      */
     const petForRemoval = await this.findPetElsePanic(petId, userId);
     const acknowledgement = await petForRemoval.deleteOne();
+
+    await this.accessService.deleteAllByPetId(petId);
+    await this.recordService.deleteAllByUserId(userId);
 
     if (acknowledgement.acknowledged) {
       if (acknowledgement.deletedCount > 1) {
