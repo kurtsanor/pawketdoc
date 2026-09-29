@@ -47,6 +47,8 @@ export const UserProfilePage = () => {
     );
   }
 
+  const isPetOwner = userData.role === "OWNER";
+
   const user = {
     ...userData,
     name: `${userData.firstName} ${userData.lastName}`,
@@ -119,12 +121,14 @@ export const UserProfilePage = () => {
               >
                 Account
               </a>
-              <a
-                href="#data-privacy"
-                className="block border-l-2 border-transparent px-3 py-2 text-base text-zinc-500 hover:text-zinc-900"
-              >
-                Data and privacy
-              </a>
+              {isPetOwner && (
+                <a
+                  href="#data-privacy"
+                  className="block border-l-2 border-transparent px-3 py-2 text-base text-zinc-500 hover:text-zinc-900"
+                >
+                  Data and privacy
+                </a>
+              )}
             </nav>
 
             <div className="min-w-0 space-y-8">
@@ -206,60 +210,62 @@ export const UserProfilePage = () => {
                 </dl>
               </section>
 
-              <section id="data-privacy" className="scroll-mt-6">
-                <div className="border-b border-neutral-200 pb-4">
-                  <h2 className="text-xl font-semibold text-zinc-900">
-                    Data and privacy
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-500">
-                    Control your data and product improvement preferences.
-                  </p>
-                </div>
-                <div className="divide-y divide-neutral-200 border-b border-neutral-200">
-                  <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h3 className="font-medium text-zinc-900">
-                        Export your data
-                      </h3>
-                      <p className="mt-1 max-w-xl text-sm text-zinc-500">
-                        Download your pets and records before deleting your
-                        account.
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => exportPetDataMutation.mutate()}
-                      disabled={isActionPending}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <IconDownload size={16} />
-                      {exportPetDataMutation.isPending
-                        ? "Preparing export..."
-                        : "Export my data"}
-                    </button>
+              {isPetOwner && (
+                <section id="data-privacy" className="scroll-mt-6">
+                  <div className="border-b border-neutral-200 pb-4">
+                    <h2 className="text-xl font-semibold text-zinc-900">
+                      Data and privacy
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-500">
+                      Control your data and product improvement preferences.
+                    </p>
                   </div>
-                  <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h3 className="font-medium text-red-700">
-                        Delete account
-                      </h3>
-                      <p className="mt-1 max-w-xl text-sm text-zinc-500">
-                        Permanently delete your PawketDoc account. Your pets and
-                        related records will remain available.
-                      </p>
+                  <div className="divide-y divide-neutral-200 border-b border-neutral-200">
+                    <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h3 className="font-medium text-zinc-900">
+                          Export your data
+                        </h3>
+                        <p className="mt-1 max-w-xl text-sm text-zinc-500">
+                          Download your pets and records before deleting your
+                          account.
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => exportPetDataMutation.mutate()}
+                        disabled={isActionPending}
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <IconDownload size={16} />
+                        {exportPetDataMutation.isPending
+                          ? "Preparing export..."
+                          : "Export my data"}
+                      </button>
                     </div>
-                    <button
-                      onClick={handleDeleteAccount}
-                      disabled={isActionPending}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <IconAlertTriangle size={16} />
-                      {deleteAccountMutation.isPending
-                        ? "Deleting account..."
-                        : "Delete my account"}
-                    </button>
+                    <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h3 className="font-medium text-red-700">
+                          Delete account
+                        </h3>
+                        <p className="mt-1 max-w-xl text-sm text-zinc-500">
+                          Permanently delete your PawketDoc account. Your pets
+                          and related records will remain available.
+                        </p>
+                      </div>
+                      <button
+                        onClick={handleDeleteAccount}
+                        disabled={isActionPending}
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <IconAlertTriangle size={16} />
+                        {deleteAccountMutation.isPending
+                          ? "Deleting account..."
+                          : "Delete my account"}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              )}
             </div>
           </section>
         </div>

@@ -15,10 +15,13 @@ import {
   YAxis,
 } from "recharts";
 import { useLguAnalytics } from "../hooks/useLguAnalytics";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export const LGUDashboardPage = () => {
   const { data, isLoading, isError } = useLguAnalytics();
+  const { data: authResponse } = useAuth();
   const analytics = data?.data;
+  const userLocation = authResponse?.data.location;
 
   const vaccineBreakdown = analytics?.vaccineBreakdown || [];
   const speciesBreakdown = analytics?.speciesBreakdown || [];
@@ -67,7 +70,7 @@ export const LGUDashboardPage = () => {
         {/* Page Header */}
         <Header
           title="Dashboard"
-          subtitle="Overview of your local pet vaccination efforts."
+          subtitle={`Overview of pet vaccination efforts in ${userLocation || "your municipality"}.`}
         />
 
         {/* Dashboard summary: KPI cards on top and coverage across the middle */}

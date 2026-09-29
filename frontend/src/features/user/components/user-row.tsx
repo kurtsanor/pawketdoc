@@ -70,14 +70,14 @@ export const UserRow = ({ user, onToggleStatus }: UserRowProps) => {
       </td>
 
       <td className="px-4 py-3">
-        <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold capitalize">
+        <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-medium capitalize">
           {user.role}
         </span>
       </td>
 
       <td className="px-4 py-3">
         <span
-          className={`font-medium capitalize ${
+          className={`capitalize ${
             user.enabled === true
               ? "text-emerald-700"
               : user.enabled === false
