@@ -41,6 +41,17 @@ router.get(
 );
 
 /**
+ * Deletes the authenticated user's account without deleting related records.
+ * @route DELETE api/users/me
+ */
+router.delete(
+  "/me",
+  authenticate,
+  authorizeRoles("OWNER"),
+  userController.deleteMyAccount,
+);
+
+/**
  * Verifies a user account.
  * @route POST api/users/:id/verify
  * @param id the ID of the user to verify.

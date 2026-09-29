@@ -53,6 +53,18 @@ export class UserController {
   };
 
   /**
+   * Deletes the authenticated user's account without deleting related data.
+   */
+  deleteMyAccount = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.userService.deleteMyAccount(req.user!.userId);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
    * Finds all the unverified veterinarians
    * @returns a list of unverified veterinarians
    */

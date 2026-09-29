@@ -312,6 +312,18 @@ export class UserService {
   }
 
   /**
+   * Deletes only the authenticated user's account. Related pets, records,
+   * documents, and access entries are intentionally left untouched.
+   */
+  async deleteMyAccount(userId: string): Promise<void> {
+    const result = await UserModel.deleteOne({ _id: userId });
+
+    if (result.deletedCount === 0) {
+      throw new Error("User not found");
+    }
+  }
+
+  /**
    * Finds all the unverified veterinarians/lgu
    * @returns a list of unverified veterinarians/lgu
    */
