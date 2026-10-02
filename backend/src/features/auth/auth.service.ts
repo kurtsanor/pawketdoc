@@ -156,6 +156,17 @@ The PawketDoc Team`,
       throw new Error("Invalid email or password");
     }
 
+    const isVerified = "isVerified" in user ? user.isVerified : true;
+
+    if (
+      (user.role === "VETERINARIAN" || user.role === "LGU") &&
+      !isVerified
+    ) {
+      throw new Error(
+        "Your account is currently under verification. You will receive an email once your account has been approved.",
+      );
+    }
+
     if (!user.enabled) {
       throw new Error("User account is disabled.");
     }

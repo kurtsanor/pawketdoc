@@ -13,7 +13,7 @@ import { queryClient } from "@/lib/query-client";
 export const useReject = (userId: string) => {
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: () => rejectUser(userId),
+    mutationFn: (rejectionReason: string) => rejectUser(userId, rejectionReason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
       toast("User has been rejected.");

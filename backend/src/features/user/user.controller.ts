@@ -111,7 +111,11 @@ export class UserController {
   reject = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId: string = req.params.id as string;
-      await this.userService.reject(userId, req.user!);
+      const rejectionReason = req.body?.rejectionReason;
+      if (typeof rejectionReason !== "string") {
+        throw new Error("Rejection reason is required");
+      }
+      await this.userService.reject(userId, req.user!, rejectionReason);
       res.status(200).json({ message: "User has been rejected" });
     } catch (error) {
       next(error);

@@ -17,6 +17,7 @@ import {
 } from "./user.types.js";
 import { RegisterResponse } from "../auth/auth.types.js";
 import { PasswordService } from "../../lib/password.service.js";
+import { EmailService } from "../../lib/email.service.js";
 import {
   CloudinaryResourceType,
   UploadService,
@@ -35,6 +36,7 @@ export class UserService {
     @inject(PasswordService) private passwordService: PasswordService,
     @inject(UploadService) private uploadService: UploadService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
+    @inject(EmailService) private emailService: EmailService,
   ) {}
 
   /**
@@ -226,29 +228,23 @@ export class UserService {
       return null;
     }
 
+    let verifiedUser: VetUser | LguUser | null = null;
+
     if (user.role === "LGU") {
-      const verifiedUser = await LguModel.findByIdAndUpdate(
+      verifiedUser = await LguModel.findByIdAndUpdate(
         userId,
         { isVerified: true, enabled: true },
         { new: true },
       );
-      if (verifiedUser)
-        await writeAuditLog(
-          this.auditLogService,
-          actor,
-          auditAction("VERIFY"),
-          "User",
-          userId,
-        );
-      return verifiedUser;
+    } else if (user.role === "VETERINARIAN") {
+      verifiedUser = await VetModel.findByIdAndUpdate(
+        userId,
+        { isVerified: true, enabled: true },
+        { new: true },
+      );
     }
 
-    const verifiedUser = await VetModel.findByIdAndUpdate(
-      userId,
-      { isVerified: true, enabled: true },
-      { new: true },
-    );
-    if (verifiedUser)
+    if (verifiedUser) {
       await writeAuditLog(
         this.auditLogService,
         actor,
@@ -256,7 +252,94 @@ export class UserService {
         "User",
         userId,
       );
+
+      try {
+        await this.sendVerificationApprovalEmail(verifiedUser);
+      } catch (error) {
+        console.error("Failed to send verification approval email:", error);
+      }
+    }
+
     return verifiedUser;
+  }
+
+  private async sendVerificationApprovalEmail(
+    user: VetUser | LguUser,
+  ): Promise<void> {
+    const fullName = `${user.firstName} ${user.lastName}`.trim();
+    const roleLabel = user.role === "VETERINARIAN" ? "Veterinarian" : "LGU";
+    const frontendUrl = (
+      process.env.FRONTEND_URL || "http://localhost:5173"
+    ).replace(/\/$/, "");
+    const loginUrl = `${frontendUrl}/login`;
+
+    const escapedName = this.escapeHtml(fullName);
+    const escapedEmail = this.escapeHtml(user.email);
+    const escapedRole = this.escapeHtml(roleLabel);
+    const escapedLoginUrl = this.escapeHtml(loginUrl);
+
+    await this.emailService.send({
+      to: user.email,
+      subject: "PawketDoc Account Approved – You Can Now Log In",
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #181818; max-width: 640px; margin: 0 auto;">
+          <h2>Your PawketDoc account has been approved.</h2>
+          <p>Hello ${escapedName},</p>
+          <p>
+            We are pleased to inform you that your <strong>${escapedRole}</strong> account
+            has been successfully verified and approved by a PawketDoc administrator.
+          </p>
+
+          <h3>Account Details</h3>
+          <p><strong>Name:</strong> ${escapedName}</p>
+          <p><strong>Account type:</strong> ${escapedRole}</p>
+          <p><strong>Email:</strong> ${escapedEmail}</p>
+
+          <p>
+            You can now access your PawketDoc account using the email address and password
+            you provided during registration.
+          </p>
+
+          <p style="margin: 24px 0;">
+            <a href="${escapedLoginUrl}"
+               style="display: inline-block; padding: 12px 20px; background: #1870C7; color: #ffffff; text-decoration: none; border-radius: 6px;">
+              Log In to PawketDoc
+            </a>
+          </p>
+
+          <p>If the button above does not work, you can log in here:</p>
+          <p><a href="${escapedLoginUrl}">${escapedLoginUrl}</a></p>
+
+          <p>Thank you,<br />The PawketDoc Team</p>
+        </div>
+      `,
+      text: `Your PawketDoc account has been approved.
+
+Hello ${fullName},
+
+We are pleased to inform you that your ${roleLabel} account has been successfully verified and approved by a PawketDoc administrator.
+
+Account Details
+Name: ${fullName}
+Account type: ${roleLabel}
+Email: ${user.email}
+
+You can now access your PawketDoc account using the email address and password you provided during registration.
+
+Log in to PawketDoc: ${loginUrl}
+
+Thank you,
+The PawketDoc Team`,
+    });
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
   }
 
   /**
@@ -391,7 +474,36 @@ export class UserService {
    * @param userId the ID of the user to remove
    * @returns a promise that resolves when the operation is complete
    */
-  async reject(userId: string, actor: AuditActor): Promise<void> {
+  async reject(
+    userId: string,
+    actor: AuditActor,
+    rejectionReason: string,
+  ): Promise<void> {
+    const reason = rejectionReason?.trim();
+
+    if (!reason) {
+      throw new Error("Rejection reason is required");
+    }
+
+    const user = await UserModel.findById(userId).select(
+      "firstName lastName email role",
+    );
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    if (user.role !== "VETERINARIAN" && user.role !== "LGU") {
+      throw new Error("Only veterinarian or LGU accounts can be rejected through verification");
+    }
+
+    try {
+      await this.sendVerificationRejectionEmail(user, reason);
+    } catch (error) {
+      // Rejection should still proceed if the notification email cannot be sent.
+      console.error("Failed to send verification rejection email:", error);
+    }
+
     await UserModel.findByIdAndDelete(userId);
     await RegistrationAttachmentModel.deleteMany({ userId });
     await writeAuditLog(
@@ -400,7 +512,68 @@ export class UserService {
       auditAction("REJECT"),
       "User",
       userId,
+      { rejectionReason: reason },
     );
+  }
+
+  private async sendVerificationRejectionEmail(
+    user: VetUser | LguUser | BaseUser,
+    rejectionReason: string,
+  ): Promise<void> {
+    const fullName = `${user.firstName} ${user.lastName}`.trim();
+    const roleLabel = user.role === "VETERINARIAN" ? "Veterinarian" : "LGU";
+    const escapedName = this.escapeHtml(fullName);
+    const escapedEmail = this.escapeHtml(user.email);
+    const escapedRole = this.escapeHtml(roleLabel);
+    const escapedReason = this.escapeHtml(rejectionReason);
+
+    await this.emailService.send({
+      to: user.email,
+      subject: "PawketDoc Registration Update – Verification Not Approved",
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #181818; max-width: 640px; margin: 0 auto;">
+          <h2>Your PawketDoc registration was not approved.</h2>
+          <p>Hello ${escapedName},</p>
+          <p>
+            We are writing to inform you that your <strong>${escapedRole}</strong>
+            account registration was not approved by a PawketDoc administrator.
+          </p>
+
+          <h3>Registration Details</h3>
+          <p><strong>Name:</strong> ${escapedName}</p>
+          <p><strong>Account type:</strong> ${escapedRole}</p>
+          <p><strong>Email:</strong> ${escapedEmail}</p>
+
+          <h3>Reason for Rejection</h3>
+          <p style="white-space: pre-line;">${escapedReason}</p>
+
+          <p>
+            If you believe this decision was made in error or need clarification,
+            please contact the PawketDoc team.
+          </p>
+
+          <p>Thank you,<br />The PawketDoc Team</p>
+        </div>
+      `,
+      text: `Your PawketDoc registration was not approved.
+
+Hello ${fullName},
+
+We are writing to inform you that your ${roleLabel} account registration was not approved by a PawketDoc administrator.
+
+Registration Details
+Name: ${fullName}
+Account type: ${roleLabel}
+Email: ${user.email}
+
+Reason for Rejection
+${rejectionReason}
+
+If you believe this decision was made in error or need clarification, please contact the PawketDoc team.
+
+Thank you,
+The PawketDoc Team`,
+    });
   }
 
   /**

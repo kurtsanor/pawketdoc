@@ -13,8 +13,19 @@ export const useRegister = () => {
 
   return useMutation({
     mutationFn: register,
-    onSuccess: () => {
-      toast("Registration successful! Please log in.");
+    onSuccess: (_, variables) => {
+      const role = variables instanceof FormData
+        ? variables.get("role")
+        : null;
+
+      if (role === "VETERINARIAN" || role === "LGU") {
+        toast(
+          "Registration successful! Your account is now under verification. Please wait for the verification process. You will receive an email once your account has been approved.",
+        );
+      } else {
+        toast("Registration successful! Please log in.");
+      }
+
       navigate("/login");
     },
     onError: (error: any) => {

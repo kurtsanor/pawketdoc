@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { pdfjs } from "react-pdf";
 import { useParams } from "react-router-dom";
 import { useRegistrationDetails } from "../hooks/useRegistrationDetails";
@@ -21,11 +22,28 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 export const VerificationDetailPage = () => {
   const { verificationId } = useParams<{ verificationId: string }>();
   const { data, isLoading } = useRegistrationDetails(verificationId || "");
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
 
-  const { mutate: verify, isPending } = useVerify(verificationId || "");
+  const { mutate: verify } = useVerify(verificationId || "");
   const { mutate: reject, isPending: isRejecting } = useReject(
     data?.data?.user._id || "",
   );
+
+  const handleReject = () => {
+    const reason = rejectionReason.trim();
+
+    if (!reason) {
+      return;
+    }
+
+    reject(reason, {
+      onSuccess: () => {
+        setIsRejectModalOpen(false);
+        setRejectionReason("");
+      },
+    });
+  };
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -45,7 +63,7 @@ export const VerificationDetailPage = () => {
             {/* Actions */}
             <VerificationActions
               onApprove={() => verify()}
-              onReject={() => reject()}
+              onReject={() => setIsRejectModalOpen(true)}
               onCancel={() => {}}
             />
           </aside>
@@ -65,6 +83,55 @@ export const VerificationDetailPage = () => {
           </main>
         </div>
       </div>
+
+      {isRejectModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reject-user-title"
+        >
+          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+            <h2 id="reject-user-title" className="text-lg font-semibold text-neutral-900">
+              Reject Account Verification
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600">
+              Please provide a reason for rejecting this registration. The reason will be sent to the applicant by email.
+            </p>
+
+            <textarea
+              value={rejectionReason}
+              onChange={(event) => setRejectionReason(event.target.value)}
+              placeholder="Enter the reason for rejection..."
+              rows={5}
+              autoFocus
+              className="mt-4 w-full resize-none rounded-md border border-neutral-300 p-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRejectModalOpen(false);
+                  setRejectionReason("");
+                }}
+                disabled={isRejecting}
+                className="rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleReject}
+                disabled={!rejectionReason.trim() || isRejecting}
+                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isRejecting ? "Rejecting..." : "Reject Account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

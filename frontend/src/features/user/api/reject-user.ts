@@ -5,7 +5,12 @@ import axiosInstance from "@/lib/axios";
  * @param userId the ID of the user to reject
  * @returns a promise that resolves when the operation is complete
  */
-export const rejectUser = async (userId: string): Promise<void> => {
-  const response = await axiosInstance.post(`/api/users/${userId}/reject`);
+export const rejectUser = async (
+  userId: string,
+  rejectionReason: string,
+): Promise<void> => {
+  const response = await axiosInstance.post(`/api/users/${userId}/reject`, {
+    rejectionReason,
+  });
   return response.data;
 };
