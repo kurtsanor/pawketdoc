@@ -19,9 +19,9 @@ const csv = (headers: string[], rows: Record<string, unknown>[]) =>
   );
 
 const commonRecordHeaders = [
-  "record_id",
-  "pet_id",
-  "created_by_user_id",
+  "record_number",
+  "pet_name",
+  "created_by_name",
   "title",
   "record_date",
   "notes",
@@ -107,11 +107,20 @@ const recordExports: RecordExportDefinition[] = [
 const createRecordRow = (
   record: Record<string, unknown>,
   fields: RecordField[],
+  recordNumber: number,
 ) => {
+  const pet = record.petId as { name?: string } | null;
+  const creator = record.userId as {
+    firstName?: string;
+    lastName?: string;
+  } | null;
   const row: Record<string, unknown> = {
-    record_id: record._id,
-    pet_id: record.petId,
-    created_by_user_id: record.userId,
+    record_number: recordNumber,
+    pet_name: pet?.name ?? "",
+    created_by_name: [creator?.firstName, creator?.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim(),
     title: record.title,
     record_date: record.recordDate,
     notes: record.notes,
@@ -135,12 +144,14 @@ export class ExportService {
     const petIds = petDocuments.map((pet) => pet._id);
     const recordDocuments = await RecordModel.find({ petId: { $in: petIds } })
       .sort({ recordDate: 1 })
+      .populate("petId", "name")
+      .populate("userId", "firstName lastName")
       .lean();
     const pets = petDocuments as unknown as Record<string, unknown>[];
     const records = recordDocuments as unknown as Record<string, unknown>[];
 
-    const petRows = pets.map((pet) => ({
-      pet_id: pet._id,
+    const petRows = pets.map((pet, index) => ({
+      pet_number: index + 1,
       name: pet.name,
       species: pet.species,
       breed: pet.breed,
@@ -157,7 +168,7 @@ export class ExportService {
         name: "pets.csv",
         data: csv(
           [
-            "pet_id",
+            "pet_number",
             "name",
             "species",
             "breed",
@@ -174,7 +185,9 @@ export class ExportService {
       ...recordExports.flatMap((definition) => {
         const rows = records
           .filter((record) => record.type === definition.type)
-          .map((record) => createRecordRow(record, definition.fields));
+          .map((record, index) =>
+            createRecordRow(record, definition.fields, index + 1),
+          );
 
         if (rows.length === 0) return [];
 
