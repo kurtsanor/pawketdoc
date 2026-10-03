@@ -114,7 +114,7 @@ const router = createBrowserRouter([
                   {
                     path: "appointments",
                     element: <PetAppointmentsPage />,
-                    handle: { breadcrumb: "Appointments" },
+                    handle: { breadcrumb: "Calendar" },
                   },
                   {
                     path: "documents",
@@ -249,7 +249,7 @@ const router = createBrowserRouter([
                   {
                     path: "appointments",
                     element: <PetAppointmentsPage />,
-                    handle: { breadcrumb: "Appointments" },
+                    handle: { breadcrumb: "Calendar" },
                   },
                   {
                     path: "documents",

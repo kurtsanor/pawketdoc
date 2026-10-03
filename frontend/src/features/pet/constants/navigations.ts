@@ -12,7 +12,7 @@ export const petNavLinks = () => [
     roles: ["OWNER", "VETERINARIAN"],
   },
   {
-    name: "Appointments",
+    name: "Calendar",
     path: `appointments`,
     normalizedPath: "appointments",
     roles: ["OWNER"],

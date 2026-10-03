@@ -101,7 +101,7 @@ export const PetAppointmentsPage = () => {
   return (
     <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
       <Header
-        title="Appointments"
+        title="Calendar"
         subtitle="Heres an overview of your upcoming events."
       />
 
