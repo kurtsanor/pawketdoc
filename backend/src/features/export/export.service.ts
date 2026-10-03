@@ -171,21 +171,25 @@ export class ExportService {
           petRows,
         ),
       },
-      ...recordExports.map((definition) => {
+      ...recordExports.flatMap((definition) => {
         const rows = records
           .filter((record) => record.type === definition.type)
           .map((record) => createRecordRow(record, definition.fields));
 
-        return {
-          name: `Record/${definition.fileName}`,
-          data: csv(
-            [
-              ...commonRecordHeaders,
-              ...definition.fields.map((field) => field.header),
-            ],
-            rows,
-          ),
-        };
+        if (rows.length === 0) return [];
+
+        return [
+          {
+            name: `Record/${definition.fileName}`,
+            data: csv(
+              [
+                ...commonRecordHeaders,
+                ...definition.fields.map((field) => field.header),
+              ],
+              rows,
+            ),
+          },
+        ];
       }),
     ];
 
