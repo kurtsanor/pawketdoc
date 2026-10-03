@@ -9,6 +9,10 @@ export type RecordType =
 
 export type Record = {
   _id: string;
+  permissions?: {
+    canEdit: boolean;
+    canDelete: boolean;
+  };
   petId:
     | string
     | {

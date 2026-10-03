@@ -294,15 +294,26 @@ export class RecordService {
     const record = await RecordModel.findById(recordId);
     if (!record) throw httpError(404, "Record not found");
 
-    /**
-     * If the user is the owner of the record, allow access without checking pet access.
-     */
-    if (record.userId.toString() === user.userId) {
-      return record.populate("userId", "firstName lastName role isVerified");
+    const isCreator = record.userId.toString() === user.userId;
+    let canModify = false;
+
+    if (isCreator) {
+      try {
+        await this.assertPetAccess(record.petId.toString(), user);
+        canModify = true;
+      } catch (error) {
+        const status = (error as { status?: number }).status;
+        if (status !== 403 && status !== 404) throw error;
+      }
+    } else {
+      await this.assertPetAccess(record.petId.toString(), user);
     }
 
-    await this.assertPetAccess(record.petId.toString(), user);
-    return record.populate("userId", "firstName lastName role isVerified");
+    await record.populate("userId", "firstName lastName role isVerified");
+    return {
+      ...record.toObject(),
+      permissions: { canEdit: canModify, canDelete: canModify },
+    };
   }
 
   /**

@@ -16,7 +16,7 @@ import {
   IconCalendarWeek,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { useNavigate, useParams, useRouteLoaderData } from "react-router-dom";
+import { Link, useNavigate, useParams, useRouteLoaderData } from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import type { ApiResponse } from "@/shared/types/api-response";
@@ -25,7 +25,6 @@ import { getAttachmentById } from "../api/get-attachment";
 import toast from "react-hot-toast";
 import { useDeleteRecord } from "../hooks/useDeleteRecord";
 import { RecordFormModal } from "../components/modals/record-form-modal";
-import { useRecord } from "../hooks/useRecord";
 
 type RecordDetailItem = {
   label: string;
@@ -195,6 +194,8 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
   const record = useRouteLoaderData(dataId) as ApiResponse<Record>;
 
   const recordData = record?.data!;
+  const canEdit = recordData.permissions?.canEdit === true;
+  const canDelete = recordData.permissions?.canDelete === true;
   const isVerified = record.data?.userId.isVerified;
   const details = getRecordDetails(recordData);
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
@@ -211,7 +212,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
 
   return (
     <div className="flex w-full justify-center">
-      {isEditModalOpen && (
+      {canEdit && isEditModalOpen && (
         <RecordFormModal
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
@@ -221,50 +222,59 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
       <div className="w-full max-w-6xl p-6">
         {/* Record navigation and actions */}
         <div className="mb-4 flex items-center justify-between gap-4">
-          <button className="inline-flex items-center gap-2 font-medium text-accent hover:text-green-700 hover:cursor-pointer">
+          <Link to=".." className="inline-flex items-center gap-2 font-medium text-accent hover:text-green-700 hover:cursor-pointer">
             <IconArrowLeft size={20} />
             Back to records
-          </button>
+          </Link>
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setIsEditModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-            >
-              <IconEdit size={20} />
-              Edit
-            </button>
-
-            <div className="relative">
+            {!canEdit && !canDelete && (
+              <span className="text-sm font-medium text-zinc-500">View only</span>
+            )}
+            {canEdit && (
               <button
                 type="button"
-                onClick={() =>
-                  setIsActionsDropdownOpen((previous) => !previous)
-                }
-                className="inline-flex h-full items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2.5 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                aria-expanded={isActionsDropdownOpen}
-                aria-label="More record actions"
+                onClick={() => setIsEditModalOpen(true)}
+                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               >
-                <IconDotsVertical size={20} />
+                <IconEdit size={20} />
+                Edit
               </button>
+            )}
 
-              {isActionsDropdownOpen && (
-                <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
-                  <button
-                    onClick={async () => {
-                      await deleteRecord(recordId!);
-                      navigate("..");
-                    }}
-                    type="button"
-                    className="flex w-full items-center gap-2.5 p-2 text-left text-red-600 transition-colors hover:cursor-pointer hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                  >
-                    <IconTrash size={20} className="shrink-0" />
-                    <span className="font-medium">Delete Record</span>
-                  </button>
-                </div>
-              )}
-            </div>
+            {canDelete && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsActionsDropdownOpen((previous) => !previous)
+                  }
+                  className="inline-flex h-full items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2.5 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                  aria-expanded={isActionsDropdownOpen}
+                  aria-label="More record actions"
+                >
+                  <IconDotsVertical size={20} />
+                </button>
+
+                {isActionsDropdownOpen && (
+                  <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
+                    <button
+                      onClick={async () => {
+                        if (!canDelete || isPending) return;
+                        await deleteRecord(recordId!);
+                        navigate("..");
+                      }}
+                      type="button"
+                      disabled={isPending}
+                      className="flex w-full items-center gap-2.5 p-2 text-left text-red-600 transition-colors hover:cursor-pointer hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                    >
+                      <IconTrash size={20} className="shrink-0" />
+                      <span className="font-medium">Delete Record</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
