@@ -46,6 +46,9 @@ export class AccessService {
     if (!vet) {
       throw httpError(400, "Select an enabled, verified veterinarian");
     }
+    const recipient = await VetModel.findById(payload.toGrantUserId)
+      .select("firstName lastName email clinicName")
+      .lean();
 
     // Create a new Access document with the provided details and return it.
     const access = await AccessModel.findOneAndUpdate(
@@ -67,6 +70,8 @@ export class AccessService {
       {
         petId: payload.petId,
         userId: payload.toGrantUserId,
+        sharedBy: { userId: actor.userId, role: actor.role },
+        sharedWith: recipient,
       },
     );
     return access!;
@@ -101,6 +106,10 @@ export class AccessService {
       {
         petId: payload.petId,
         userId: payload.toRevokeUserId,
+        revokedBy: { userId: actor.userId, role: actor.role },
+        previousValues: access
+          ? { status: access.status, revokedAt: access.revokedAt }
+          : undefined,
       },
     );
   }

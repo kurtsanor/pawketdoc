@@ -69,6 +69,12 @@ export class SharingService {
       share._id.toString(),
       {
         petId,
+        sharedBy: {
+          userId: actor.userId,
+          role: actor.role,
+        },
+        sharedWith: "Anyone with the sharing link",
+        accessScope: "Pet records and documents",
         expiresAt,
       },
     );

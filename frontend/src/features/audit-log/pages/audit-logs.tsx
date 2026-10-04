@@ -1,7 +1,12 @@
 import { Header } from "@/shared/components/header";
 import { Pagination } from "@/shared/components/pagination";
 import { userImages } from "@/shared/constants/user-images";
-import { IconFilter, IconSearch, IconSelector } from "@tabler/icons-react";
+import {
+  IconFilter,
+  IconSearch,
+  IconSelector,
+  IconX,
+} from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -29,9 +34,23 @@ const formatDate = (date: string) =>
     timeStyle: "short",
   }).format(new Date(date));
 
+const metadataLabel = (key: string) =>
+  key
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+
+const formatMetadataValue = (value: unknown): string => {
+  if (value === null || value === undefined) return "-";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "object") return JSON.stringify(value, null, 2);
+  return String(value);
+};
+
 export const AuditLogsPage = () => {
   const [delayedEntity, setDelayedEntity] = useState("");
   const [activeEntity, setActiveEntity] = useState("");
+  const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
   const [searchParams, setSearchParams] = useSearchParams({
     page: "1",
     limit: "10",
@@ -197,7 +216,19 @@ export const AuditLogsPage = () => {
                 </tr>
               ) : (
                 entries.map((log) => (
-                  <tr key={log._id} className="hover:bg-neutral-50">
+                  <tr
+                    key={log._id}
+                    className="cursor-pointer hover:bg-neutral-50 focus-within:bg-neutral-50"
+                    tabIndex={0}
+                    onClick={() => setSelectedLog(log)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedLog(log);
+                      }
+                    }}
+                    aria-label={`View details for ${actionLabel(log.action)} ${log.entity} audit log`}
+                  >
                     <td className="whitespace-nowrap p-3 text-sm text-zinc-600">
                       {formatDate(log.createdAt)}
                     </td>
@@ -285,6 +316,102 @@ export const AuditLogsPage = () => {
           )}
         </div>
       </div>
+
+      {selectedLog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedLog(null);
+          }}
+        >
+          <section
+            className="max-h-[min(680px,calc(100vh-2rem))] w-full max-w-2xl overflow-y-auto rounded-md bg-white shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="audit-log-detail-title"
+          >
+            <div className="flex items-start justify-between border-b border-neutral-200 p-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-accent">
+                  Audit event
+                </p>
+                <h2
+                  id="audit-log-detail-title"
+                  className="mt-1 text-xl font-semibold text-zinc-900"
+                >
+                  {actionLabel(selectedLog.action)} {selectedLog.entity}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  {formatDate(selectedLog.createdAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedLog(null)}
+                className="rounded-md p-1.5 text-zinc-500 hover:bg-neutral-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-accent"
+                aria-label="Close audit log details"
+              >
+                <IconX size={20} />
+              </button>
+            </div>
+
+            <div className="grid gap-5 p-5 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  Actor
+                </p>
+                <p className="mt-1 font-medium text-zinc-900">
+                  {actorName(selectedLog)}
+                </p>
+                <p className="text-sm text-zinc-500">
+                  {selectedLog.actorId?.email || "No email available"}
+                </p>
+                <p className="text-sm text-zinc-500">
+                  {selectedLog.actorRole}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  Entity
+                </p>
+                <p className="mt-1 font-medium text-zinc-900">
+                  {selectedLog.entity}
+                </p>
+                <p className="break-all font-mono text-xs text-zinc-500">
+                  {selectedLog.entityId || "No entity ID"}
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-neutral-200 p-5">
+              <h3 className="text-sm font-semibold text-zinc-900">Details</h3>
+              {selectedLog.metadata &&
+              Object.keys(selectedLog.metadata).length > 0 ? (
+                <dl className="mt-3 divide-y divide-neutral-100 rounded-md border border-neutral-200">
+                  {Object.entries(selectedLog.metadata).map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="grid gap-2 p-3 sm:grid-cols-[ minmax(120px,0.35fr)_1fr]"
+                    >
+                      <dt className="text-sm font-medium text-zinc-600">
+                        {metadataLabel(key)}
+                      </dt>
+                      <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-zinc-800">
+                        {formatMetadataValue(value)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-3 text-sm text-zinc-500">
+                  No additional details were recorded for this event.
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };

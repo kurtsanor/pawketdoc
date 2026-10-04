@@ -24,6 +24,22 @@ type RequestUser = { userId: string; role: Roles };
 const httpError = (status: number, message: string) =>
   Object.assign(new Error(message), { status });
 
+const auditValuesEqual = (left: unknown, right: unknown) => {
+  if (left instanceof Date || right instanceof Date) {
+    return (
+      left instanceof Date &&
+      right instanceof Date &&
+      left.getTime() === right.getTime()
+    );
+  }
+
+  if (left instanceof Types.ObjectId || right instanceof Types.ObjectId) {
+    return left?.toString() === right?.toString();
+  }
+
+  return JSON.stringify(left) === JSON.stringify(right);
+};
+
 @injectable()
 export class RecordService {
   constructor(
@@ -85,6 +101,11 @@ export class RecordService {
       auditAction("CREATE"),
       "Record",
       record._id.toString(),
+      {
+        recordType: record.type,
+        petId: record.petId.toString(),
+        newValues: record.toObject(),
+      },
     );
     return record;
   }
@@ -115,6 +136,11 @@ export class RecordService {
       auditAction("DELETE"),
       "Record",
       recordId,
+      {
+        recordType: record.type,
+        petId: record.petId.toString(),
+        previousValues: record.toObject(),
+      },
     );
   }
 
@@ -371,15 +397,31 @@ export class RecordService {
         validated.data[key as keyof typeof validated.data],
       ]),
     );
+    const changedKeys = Object.keys(update).filter(
+      (key) => !auditValuesEqual(record.get(key), update[key]),
+    );
+    const previousValues = Object.fromEntries(
+      changedKeys.map((key) => [key, record.get(key)]),
+    );
     record.set(update);
     const updatedRecord = await record.save();
-    await writeAuditLog(
-      this.auditLogService,
-      user,
-      auditAction("UPDATE"),
-      "Record",
-      recordId,
-    );
+    if (changedKeys.length > 0) {
+      await writeAuditLog(
+        this.auditLogService,
+        user,
+        auditAction("UPDATE"),
+        "Record",
+        recordId,
+        {
+          recordType: record.type,
+          petId: record.petId.toString(),
+          previousValues,
+          newValues: Object.fromEntries(
+            changedKeys.map((key) => [key, updatedRecord.get(key)]),
+          ),
+        },
+      );
+    }
     return updatedRecord;
   }
 
@@ -554,6 +596,11 @@ export class RecordService {
       auditAction("DELETE"),
       "Record",
       recordId,
+      {
+        recordType: record.type,
+        petId: record.petId.toString(),
+        previousValues: record.toObject(),
+      },
     );
   }
 

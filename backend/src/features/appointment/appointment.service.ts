@@ -42,6 +42,9 @@ export class AppointmentService {
       auditAction("CREATE"),
       "Appointment",
       savedAppointment._id.toString(),
+      {
+        newValues: savedAppointment.toObject(),
+      },
     );
     return savedAppointment;
   }
