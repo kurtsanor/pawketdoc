@@ -13,7 +13,7 @@ import {
 } from "@tabler/icons-react";
 import type { Record, RecordType } from "../../types/record.types";
 import { recordSchema, type RecordSchema } from "../../schemas/record.schema";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateRecord } from "../../hooks/useCreateRecord";
 import { useUpdateRecord } from "../../hooks/useUpdateRecord";
@@ -21,6 +21,9 @@ import { useParams, useRevalidator } from "react-router-dom";
 import { useAddAttachment } from "../../hooks/useAddAttachment";
 import { Button } from "@/shared/components/button";
 import { DatePicker } from "@/shared/components/date-picker";
+import { SearchableSelect } from "@/shared/components/searchable-select";
+import { usePet } from "@/features/pet/hooks/usePet";
+import { useVaccines } from "@/features/vaccines/hooks/useVaccines";
 
 interface RecordFormModalProps {
   isOpen: boolean;
@@ -88,10 +91,12 @@ export const RecordFormModal = ({
   const isEditMode = Boolean(record);
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
     setValue,
+    clearErrors,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<RecordSchema>({
@@ -117,6 +122,16 @@ export const RecordFormModal = ({
   }, [isOpen, record, reset]);
 
   const recordType = watch("type");
+  const currentPetId = petId || (typeof record?.petId === "string" ? record.petId : record?.petId?._id);
+  const { data: pet, isError: petError } = usePet({ petId: currentPetId || "" });
+  const { data: catalog, isLoading: vaccinesLoading, isError: vaccinesError, refetch: retryVaccines } = useVaccines(pet?.data?.species, isOpen && recordType === "Vaccination");
+  const vaccines = catalog?.data ?? [];
+  const vaccineName = watch("vaccineName");
+  const manufacturerName = watch("manufacturer");
+  const selectedVaccine = vaccines.find((vaccine) => vaccine.vaccineName === vaccineName);
+  const manufacturers = selectedVaccine?.manufacturerIds ?? [];
+  const isHistoricalVaccine = isEditMode && vaccineName === record?.vaccineName && !selectedVaccine;
+  const isHistoricalManufacturer = isEditMode && vaccineName === record?.vaccineName && manufacturerName === record?.manufacturer && !manufacturers.some((manufacturer) => manufacturer.manufacturerName === manufacturerName);
 
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
 
@@ -342,13 +357,30 @@ export const RecordFormModal = ({
                   Vaccine Name <span className="text-red-400">*</span>
                 </label>
 
-                <input
-                  type="text"
-                  {...register("vaccineName")}
-                  placeholder="e.g. Rabies, DHPP"
-                  className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                  disabled={isSubmitting}
-                />
+                <Controller control={control} name="vaccineName" render={({ field, fieldState }) => (
+                  <SearchableSelect
+                    label="Vaccine name"
+                    value={field.value || ""}
+                    inputRef={field.ref}
+                    onBlur={field.onBlur}
+                    invalid={fieldState.invalid}
+                    onChange={(value) => {
+                      setValue("vaccineName", value, { shouldValidate: Boolean(value), shouldDirty: true });
+                      if (value !== field.value) {
+                        setValue("manufacturer", "", { shouldValidate: false, shouldDirty: true });
+                        clearErrors("manufacturer");
+                      }
+                    }}
+                    placeholder={vaccinesLoading ? "Loading vaccines..." : "Search or select vaccine"}
+                    disabled={isSubmitting || vaccinesLoading || !pet?.data?.species || vaccinesError}
+                    options={[
+                      ...(isHistoricalVaccine && record?.vaccineName ? [{ value: record.vaccineName, label: `${record.vaccineName} (existing record)` }] : []),
+                      ...vaccines.map((vaccine) => ({ value: vaccine.vaccineName, label: vaccine.vaccineName, isVerified: vaccine.isVerified })),
+                    ]}
+                  />
+                )} />
+                {(vaccinesError || petError) && <p role="alert" className="mt-1 text-sm text-red-error">Unable to load vaccines. {vaccinesError && <button type="button" className="underline" onClick={() => retryVaccines()}>Retry</button>}</p>}
+                {catalog && vaccines.length === 0 && <p className="mt-1 text-sm text-zinc-500">No active vaccines are available for this species.</p>}
 
                 {"vaccineName" in errors && errors.vaccineName && (
                   <p className="mt-1 text-sm text-red-error">
@@ -363,13 +395,26 @@ export const RecordFormModal = ({
                     Manufacturer <span className="text-red-400">*</span>
                   </label>
 
-                  <input
-                    type="text"
-                    {...register("manufacturer")}
-                    placeholder="e.g. Zoetis"
-                    className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                    disabled={isSubmitting}
-                  />
+                  <Controller control={control} name="manufacturer" render={({ field, fieldState }) => (
+                    <SearchableSelect
+                      label="Manufacturer"
+                      value={field.value || ""}
+                      inputRef={field.ref}
+                      onBlur={field.onBlur}
+                      invalid={fieldState.invalid}
+                      onChange={(value) => setValue("manufacturer", value, {
+                        shouldValidate: Boolean(value),
+                        shouldDirty: true,
+                      })}
+                      placeholder={selectedVaccine ? "Search manufacturer" : "Select vaccine first"}
+                      disabled={isSubmitting || !selectedVaccine || vaccinesLoading || vaccinesError}
+                      options={[
+                        ...(isHistoricalManufacturer && record?.manufacturer ? [{ value: record.manufacturer, label: `${record.manufacturer} (existing record)` }] : []),
+                        ...manufacturers.map((manufacturer) => ({ value: manufacturer.manufacturerName, label: manufacturer.manufacturerName, isVerified: manufacturer.isVerified })),
+                      ]}
+                    />
+                  )} />
+                  {selectedVaccine && manufacturers.length === 0 && <p className="mt-1 text-sm text-zinc-500">No active manufacturers are available for this vaccine.</p>}
 
                   {"manufacturer" in errors && errors.manufacturer && (
                     <p className="mt-1 text-sm text-red-error">

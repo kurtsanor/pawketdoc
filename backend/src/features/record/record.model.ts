@@ -36,8 +36,8 @@ const baseRecordSchema = new Schema<BaseRecord>(
     },
   },
   {
-    timestamps: true, // Automatically adds createdAt and updatedAt fields
-    discriminatorKey: "type", // Allows for different types of records to be stored in the same collection
+    timestamps: true,
+    discriminatorKey: "type",
   },
 );
 

@@ -18,6 +18,7 @@ import { hasVetAccess } from "../sharing/sharing.policy.js";
 import { AccessService } from "../access/access.service.js";
 import { AuditLogService } from "../audit-log/audit-log.service.js";
 import { auditAction, writeAuditLog } from "../audit-log/audit-log.helper.js";
+import { VaccineService } from "../vaccines/vaccine.service.js";
 
 type RequestUser = { userId: string; role: Roles };
 
@@ -29,6 +30,7 @@ export class RecordService {
   constructor(
     @inject(UploadService) private uploadService: UploadService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
+    @inject(VaccineService) private vaccineService: VaccineService,
   ) {}
 
   /**
@@ -74,6 +76,12 @@ export class RecordService {
    */
   async create(payload: CreateRecordDto, user: RequestUser) {
     await this.assertPetAccess(payload.petId, user);
+
+    if (payload.type === "Vaccination") {
+      const pet = await PetModel.findById(payload.petId).select("species").lean();
+      if (!pet) throw httpError(404, "Pet not found");
+      await this.vaccineService.assertSelection(pet.species, String(payload.vaccineName), String(payload.manufacturer));
+    }
 
     const record = await RecordModel.create({
       ...payload,
@@ -371,6 +379,14 @@ export class RecordService {
         validated.data[key as keyof typeof validated.data],
       ]),
     );
+    if (validated.data.type === "Vaccination") {
+      const previous = record.toObject() as unknown as Record<string, unknown>;
+      if (validated.data.vaccineName !== previous.vaccineName || validated.data.manufacturer !== previous.manufacturer) {
+        const pet = await PetModel.findById(record.petId).select("species").lean();
+        if (!pet) throw httpError(404, "Pet not found");
+        await this.vaccineService.assertSelection(pet.species, validated.data.vaccineName, validated.data.manufacturer);
+      }
+    }
     record.set(update);
     const updatedRecord = await record.save();
     await writeAuditLog(
