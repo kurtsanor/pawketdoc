@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type RefCallback } from "react";
-import { IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconRosetteDiscountCheckFilled } from "@tabler/icons-react";
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; isVerified?: boolean };
 
 type SearchableSelectProps = {
   label: string;
@@ -26,6 +26,7 @@ export function SearchableSelect({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const expanded = open && !disabled;
+  const selectedOption = options.find((option) => option.value === value);
   const search = query.trim().toLocaleLowerCase();
   const matches = options
     .map((option) => {
@@ -71,9 +72,9 @@ export function SearchableSelect({
           aria-activedescendant={expanded && matches.length ? `${id}-${activeIndex}` : undefined}
           autoComplete="off"
           disabled={disabled}
-          value={expanded ? query : options.find((option) => option.value === value)?.label ?? value}
+          value={expanded ? query : selectedOption?.label ?? value}
           placeholder={placeholder}
-          className="w-full rounded-md border border-neutral-300 bg-white py-2 pl-4 pr-10 text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-zinc-400"
+          className={`w-full rounded-md border border-neutral-300 bg-white py-2 pl-4 ${!expanded && selectedOption?.isVerified ? "pr-16" : "pr-10"} text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-zinc-400`}
           onFocus={show}
           onClick={() => { if (!expanded) show(); }}
           onChange={(event) => {
@@ -93,6 +94,11 @@ export function SearchableSelect({
             }
           }}
         />
+        {!expanded && selectedOption?.isVerified && (
+          <span role="img" aria-label="Verified" title="Verified" className="pointer-events-none absolute inset-y-0 right-10 flex items-center text-accent">
+            <IconRosetteDiscountCheckFilled size={16} aria-hidden="true" />
+          </span>
+        )}
         <button type="button" disabled={disabled} tabIndex={-1}
           aria-label={`Toggle ${label.toLowerCase()} options`}
           className="absolute inset-y-0 right-0 px-3 text-zinc-500 disabled:opacity-50"
@@ -114,6 +120,11 @@ export function SearchableSelect({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => select(option)}>
               <span className="truncate">{option.label}</span>
+              {option.isVerified && (
+                <span role="img" aria-label="Verified" title="Verified" className="shrink-0 text-accent">
+                  <IconRosetteDiscountCheckFilled size={16} aria-hidden="true" />
+                </span>
+              )}
               {option.value === value && <IconCheck size={16} className="ml-auto shrink-0 text-accent" />}
             </li>
           ))}

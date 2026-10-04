@@ -6,12 +6,12 @@ import type { VaccineSpecies } from "./vaccine.types.js";
 @injectable()
 export class VaccineService {
   async findAvailable(species: VaccineSpecies) {
-    return VaccineModel.find({ species, isActive: true, isVerified: true })
-      .select("vaccineName species manufacturerIds")
+    return VaccineModel.find({ species, isActive: true })
+      .select("vaccineName species manufacturerIds isVerified")
       .populate({
         path: "manufacturerIds",
-        match: { isActive: true, isVerified: true },
-        select: "manufacturerName",
+        match: { isActive: true },
+        select: "manufacturerName isVerified",
       })
       .sort({ vaccineName: 1 })
       .lean();
@@ -28,18 +28,16 @@ export class VaccineService {
     const manufacturer = await ManufacturerModel.findOne({
       manufacturerName,
       isActive: true,
-      isVerified: true,
     });
     const vaccine = manufacturer && await VaccineModel.exists({
       vaccineName,
       species,
       isActive: true,
-      isVerified: true,
       manufacturerIds: manufacturer._id,
     });
     if (!vaccine) {
       throw Object.assign(
-        new Error("Select an active, verified vaccine and one of its active, verified manufacturers for this pet's species"),
+        new Error("Select an active vaccine and one of its active manufacturers for this pet's species"),
         { status: 400 },
       );
     }
