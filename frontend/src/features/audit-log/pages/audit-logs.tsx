@@ -49,8 +49,8 @@ const formatMetadataValue = (value: unknown): string => {
 };
 
 export const AuditLogsPage = () => {
-  const [delayedEntity, setDelayedEntity] = useState("");
-  const [activeEntity, setActiveEntity] = useState("");
+  const [delayedSearch, setDelayedSearch] = useState("");
+  const [activeSearch, setActiveSearch] = useState("");
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams({
     page: "1",
@@ -65,7 +65,7 @@ export const AuditLogsPage = () => {
   const { data: logs, isLoading } = useAuditLogs({
     page,
     limit,
-    ...(activeEntity ? { entity: activeEntity } : {}),
+    ...(activeSearch ? { search: activeSearch } : {}),
     ...(activeAction ? { action: activeAction } : {}),
     ...(searchParams.get("fromDate")
       ? { fromDate: searchParams.get("fromDate")! }
@@ -77,14 +77,14 @@ export const AuditLogsPage = () => {
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setActiveEntity(delayedEntity.trim());
+      setActiveSearch(delayedSearch.trim());
       setSearchParams((previous) => {
         previous.set("page", "1");
         return previous;
       });
     }, 500);
     return () => clearTimeout(timeout);
-  }, [delayedEntity]);
+  }, [delayedSearch]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -132,55 +132,59 @@ export const AuditLogsPage = () => {
             </div>
             <input
               type="search"
-              value={delayedEntity}
-              onChange={(event) => setDelayedEntity(event.target.value)}
+              value={delayedSearch}
+              onChange={(event) => setDelayedSearch(event.target.value)}
               className="w-full rounded-md border border-neutral-300 py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-              placeholder="Search Resource, Actor"
-              aria-label="Search audit log entities"
+              placeholder="Search Resource ID, Actor"
+              aria-label="Search audit log entity IDs or actor names"
             />
           </div>
-
-          <div className="relative" ref={filterRef}>
-            <button
-              onClick={() =>
-                setSearchParams((previous) => {
-                  if (isFilterOpen) previous.delete("filter");
-                  else previous.set("filter", "open");
-                  return previous;
-                })
-              }
-              className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
-              aria-expanded={isFilterOpen}
-              aria-haspopup="menu"
-            >
-              <IconFilter size={20} />
-              <span>{activeAction ? actionLabel(activeAction) : "Filter"}</span>
-              <IconSelector size={21} />
-            </button>
-            {isFilterOpen && (
-              <div className="absolute right-0 z-20 mt-1.5 w-56 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
-                <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Action
-                </p>
-                <button
-                  onClick={() => selectAction()}
-                  className="w-full p-2 text-left font-medium text-zinc-900 hover:bg-zinc-100"
-                  role="menuitem"
-                >
-                  All actions
-                </button>
-                {AUDIT_ACTIONS.map((action) => (
+          <div className="flex items-center">
+            <label className="font-semibold mr-3">Filter by</label>
+            <div className="relative" ref={filterRef}>
+              <button
+                onClick={() =>
+                  setSearchParams((previous) => {
+                    if (isFilterOpen) previous.delete("filter");
+                    else previous.set("filter", "open");
+                    return previous;
+                  })
+                }
+                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+                aria-expanded={isFilterOpen}
+                aria-haspopup="menu"
+              >
+                {/* <IconFilter size={20} /> */}
+                <span>
+                  {activeAction ? actionLabel(activeAction) : "Filter"}
+                </span>
+                <IconSelector size={20} />
+              </button>
+              {isFilterOpen && (
+                <div className="absolute right-0 z-20 mt-1.5 w-56 rounded-md bg-white p-2 shadow-xl max-h-80 overflow-y-auto">
+                  <p className="px-2 py-1 text-xs font-semibold text-zinc-400">
+                    Action
+                  </p>
                   <button
-                    key={action}
-                    onClick={() => selectAction(action)}
-                    className={`w-full p-2 text-left font-medium text-zinc-900 hover:bg-zinc-100 ${activeAction === action ? "bg-zinc-100" : ""}`}
+                    onClick={() => selectAction()}
+                    className="w-full py-1 px-2 text-left font-medium tracking-tight text-zinc-700 hover:bg-zinc-100 hover:cursor-pointer"
                     role="menuitem"
                   >
-                    {actionLabel(action)}
+                    All actions
                   </button>
-                ))}
-              </div>
-            )}
+                  {AUDIT_ACTIONS.map((action) => (
+                    <button
+                      key={action}
+                      onClick={() => selectAction(action)}
+                      className={`w-full rounded-md p-1.5 text-left font-medium tracking-tight ${activeAction === action ? "bg-accent text-white" : "text-zinc-700 hover:bg-zinc-100"} hover:cursor-pointer`}
+                      role="menuitem"
+                    >
+                      {actionLabel(action)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

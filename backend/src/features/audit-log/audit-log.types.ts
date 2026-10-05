@@ -38,6 +38,7 @@ export type CreateAuditLogDto = {
 };
 
 export type AuditLogFilters = {
+  search?: string;
   actorId?: string;
   action?: AuditAction;
   entity?: string;

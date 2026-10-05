@@ -14,11 +14,12 @@ export class AuditLogController {
    */
   findPaginated = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { actorId, action, entity, fromDate, toDate, page, limit } =
+      const { actorId, action, entity, search, fromDate, toDate, page, limit } =
         req.validatedAuditLogQuery!;
       const result = await this.auditLogService.findPaginated({
         page,
         limit,
+        ...(search !== undefined ? { search } : {}),
         ...(actorId !== undefined ? { actorId } : {}),
         ...(action !== undefined ? { action } : {}),
         ...(entity !== undefined ? { entity } : {}),

@@ -95,19 +95,20 @@ export const UserManagementPage = () => {
 
         {/* Filters */}
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative max-w-xs w-full">
-            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+          <div className="relative w-full max-w-xs">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
               <IconSearch className="h-5 w-5 text-gray-400" />
             </div>
             <input
               type="text"
               onChange={(e) => setDelayedSearchQuery(e.target.value)}
-              className="border border-neutral-300 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 w-full"
+              className="w-full rounded-md border border-neutral-300 py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
               placeholder="Search users"
             />
           </div>
 
           <div className="flex items-center gap-2">
+            <label className="mr-1 font-semibold">Filter by</label>
             <div className="relative" ref={filterDropdownRef}>
               <button
                 onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
@@ -115,14 +116,14 @@ export const UserManagementPage = () => {
                 aria-expanded={isFilterDropdownOpen}
                 aria-haspopup="menu"
               >
-                <IconFilter size={20} />
+                {/* <IconFilter size={20} /> */}
                 <span>{activeRole || "Filter"}</span>
-                <IconSelector size={21} />
+                <IconSelector size={20} />
               </button>
 
               {isFilterDropdownOpen && (
-                <div className="absolute right-0 z-20 mt-1.5 w-56 rounded-md border border-neutral-300 bg-white p-1 shadow-sm">
-                  <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                <div className="absolute right-0 z-20 mt-1.5 max-h-80 w-56 overflow-y-auto rounded-md bg-white p-2 shadow-xl">
+                  <p className="px-2 py-1 text-xs font-semibold text-zinc-400">
                     Role
                   </p>
                   {["ALL", "OWNER", "VETERINARIAN", "LGU", "ADMIN"].map(
@@ -136,12 +137,14 @@ export const UserManagementPage = () => {
                           });
                           setIsFilterDropdownOpen(false);
                         }}
-                        className={`w-full p-2 text-left font-medium text-zinc-900 transition-colors hover:cursor-pointer hover:bg-zinc-100 focus:outline-none ${
-                          activeRole === role ? "bg-zinc-100" : ""
-                        }`}
+                        className={`w-full rounded-md p-1.5 text-left font-medium tracking-tight ${
+                          activeRole === role
+                            ? "bg-accent text-white"
+                            : "text-zinc-700 hover:bg-zinc-100"
+                        } hover:cursor-pointer`}
                         role="menuitem"
                       >
-                        {role === "all" ? "All roles" : roleLabelFor(role)}
+                        {roleLabelFor(role)}
                       </button>
                     ),
                   )}

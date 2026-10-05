@@ -49,6 +49,7 @@ export interface AuditLogPage {
 export interface AuditLogQuery {
   page: number;
   limit: number;
+  search?: string;
   entity?: string;
   action?: AuditAction;
   fromDate?: string;
