@@ -70,34 +70,31 @@ export const UserRow = ({ user, onToggleStatus }: UserRowProps) => {
       </td>
 
       <td className="px-4 py-3">
-        <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-medium capitalize">
+        <span className="w-fit rounded-full bg-neutral-100 px-2.5 py-0.5 text-sm font-medium lowercase first-letter:uppercase">
           {user.role}
         </span>
       </td>
 
-      <td className="px-4 py-3">
-        <span
-          className={`capitalize ${
-            user.enabled === true
-              ? "text-emerald-700"
+      <td className="px-4 py-3 text-sm ">
+        <div className="flex items-center gap-2">
+          <div
+            className={`rounded-full w-2 h-2 ${user.enabled === true ? "bg-green-700" : "bg-red-700"} `}
+          ></div>
+          <span>
+            {user.enabled === true
+              ? "Active"
               : user.enabled === false
-                ? "text-red-700"
-                : "text-amber-700"
-          }`}
-        >
-          {user.enabled === true
-            ? "Active"
-            : user.enabled === false
-              ? "Suspended"
-              : "Pending"}
-        </span>
+                ? "Suspended"
+                : "Pending"}
+          </span>
+        </div>
       </td>
 
-      <td className="hidden px-4 py-3 sm:table-cell">
-        {user.clinicName ?? "—"}
+      <td className="hidden px-4 py-3 sm:table-cell text-sm">
+        {user.clinicName ?? "-"}
       </td>
 
-      <td className="hidden px-4 py-3 md:table-cell">
+      <td className="hidden px-4 py-3 md:table-cell text-sm">
         {formatDisplayDate(user.createdAt)}
       </td>
 

@@ -135,7 +135,7 @@ export const AuditLogsPage = () => {
               value={delayedEntity}
               onChange={(event) => setDelayedEntity(event.target.value)}
               className="w-full rounded-md border border-neutral-300 py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-              placeholder="Search entity"
+              placeholder="Search Resource, Actor"
               aria-label="Search audit log entities"
             />
           </div>
@@ -193,8 +193,8 @@ export const AuditLogsPage = () => {
                   "Actor",
                   "Role",
                   "Action",
-                  "Entity",
-                  "Entity ID",
+                  "Resource",
+                  "Resource ID",
                 ].map((heading) => (
                   <th
                     key={heading}
@@ -240,31 +240,35 @@ export const AuditLogsPage = () => {
                         aria-expanded={isExpanded}
                         aria-label={`${isExpanded ? "Collapse" : "Expand"} details for ${actionLabel(log.action)} ${log.entity} audit log`}
                       >
-                        <td className="whitespace-nowrap p-3 text-sm text-zinc-600">
+                        <td className="whitespace-nowrap p-3 text-sm">
                           <div className="flex items-center gap-2">
                             {isExpanded ? (
                               <IconChevronDown
-                                size={16}
-                                className="shrink-0 text-zinc-500"
+                                stroke={2.5}
+                                size={20}
+                                className="shrink-0"
                                 aria-hidden
                               />
                             ) : (
                               <IconChevronRight
-                                size={16}
-                                className="shrink-0 text-zinc-500"
+                                stroke={2.5}
+                                size={20}
+                                className="shrink-0"
                                 aria-hidden
                               />
                             )}
                             <span>{formatDate(log.createdAt)}</span>
                           </div>
                         </td>
-                        <td className="p-3">
+                        <td className="py-2 px-3">
                           <div className="flex items-center gap-3">
                             <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                               <img
                                 src={
                                   userImages[
-                                    Math.floor(Math.random() * userImages.length)
+                                    Math.floor(
+                                      Math.random() * userImages.length,
+                                    )
                                   ]
                                 }
                                 alt={actorName(log)}
@@ -272,7 +276,7 @@ export const AuditLogsPage = () => {
                               />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate font-medium text-zinc-900">
+                              <p className="truncate font-semibold">
                                 {actorName(log)}
                               </p>
                               <p className="truncate text-sm text-zinc-500">
@@ -281,11 +285,11 @@ export const AuditLogsPage = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="p-3 text-sm text-zinc-600">
+                        <td className="p-3 lowercase first-letter:uppercase text-sm">
                           {log.actorRole}
                         </td>
                         <td className="p-3">
-                          <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-zinc-700">
+                          <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold">
                             {actionLabel(log.action)}
                           </span>
                         </td>
@@ -293,73 +297,33 @@ export const AuditLogsPage = () => {
                           {log.entity}
                         </td>
                         <td
-                          className="max-w-40 truncate p-3 font-mono text-xs text-zinc-500"
+                          className="max-w-40 truncate p-3 font-mono text-xs"
                           title={log.entityId}
                         >
                           {log.entityId || "-"}
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="bg-neutral-50/60">
+                        <tr>
                           <td colSpan={6} className="p-4">
-                            <div className="flex flex-col gap-5">
-                              <div className="flex flex-col gap-1">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-                                  Audit event
-                                </p>
-                                <h2 className="text-lg font-semibold text-zinc-900">
-                                  {actionLabel(log.action)} {log.entity}
-                                </h2>
-                                <p className="text-sm text-zinc-500">
-                                  {formatDate(log.createdAt)}
-                                </p>
-                              </div>
-
-                              <div className="grid gap-3 sm:grid-cols-2">
-                                <div className="rounded-md border border-neutral-200 bg-white p-3">
-                                  <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                                    Actor
-                                  </p>
-                                  <p className="mt-1 font-medium text-zinc-900">
-                                    {actorName(log)}
-                                  </p>
-                                  <p className="text-sm text-zinc-500">
-                                    {log.actorId?.email || "No email available"}
-                                  </p>
-                                  <p className="text-sm text-zinc-500">
-                                    {log.actorRole}
-                                  </p>
-                                </div>
-                                <div className="rounded-md border border-neutral-200 bg-white p-3">
-                                  <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                                    Entity
-                                  </p>
-                                  <p className="mt-1 font-medium text-zinc-900">
-                                    {log.entity}
-                                  </p>
-                                  <p className="break-all font-mono text-xs text-zinc-500">
-                                    {log.entityId || "No entity ID"}
-                                  </p>
-                                </div>
-                              </div>
-
+                            <div className="flex flex-col">
                               <div>
-                                <h3 className="text-sm font-semibold text-zinc-900">
-                                  Details
+                                <h3 className="text-lg font-semibold">
+                                  Audit Details
                                 </h3>
                                 {log.metadata &&
                                 Object.keys(log.metadata).length > 0 ? (
-                                  <dl className="mt-3 divide-y divide-neutral-100 rounded-md border border-neutral-200 bg-white">
+                                  <dl className="mt-1 rounded-md border border-neutral-200 bg-white">
                                     {Object.entries(log.metadata).map(
                                       ([key, value]) => (
                                         <div
                                           key={key}
                                           className="grid gap-2 p-3 sm:grid-cols-[ minmax(120px,0.35fr)_1fr]"
                                         >
-                                          <dt className="text-sm font-medium text-zinc-600">
+                                          <dt className="text-sm font-medium">
                                             {metadataLabel(key)}
                                           </dt>
-                                          <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-zinc-800">
+                                          <dd className="min-w-0 whitespace-pre-wrap wrap-break-word text-sm text-zinc-800">
                                             {formatMetadataValue(value)}
                                           </dd>
                                         </div>
@@ -367,7 +331,7 @@ export const AuditLogsPage = () => {
                                     )}
                                   </dl>
                                 ) : (
-                                  <p className="mt-3 text-sm text-zinc-500">
+                                  <p className="mt-1 text-sm text-zinc-500">
                                     No additional details were recorded for this
                                     event.
                                   </p>
@@ -422,7 +386,6 @@ export const AuditLogsPage = () => {
           )}
         </div>
       </div>
-
     </div>
   );
 };

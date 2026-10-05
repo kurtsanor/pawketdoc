@@ -359,6 +359,9 @@ The PawketDoc Team`,
         auditAction("ENABLE"),
         "User",
         userId,
+        {
+          enabledUserId: userId,
+        },
       );
     return enabledUser;
   }
@@ -390,6 +393,9 @@ The PawketDoc Team`,
         auditAction("DISABLE"),
         "User",
         userId,
+        {
+          disabledUserId: userId,
+        },
       );
     return disabledUser;
   }
