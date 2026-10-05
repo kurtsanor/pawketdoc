@@ -44,10 +44,10 @@ export const PetToolbar = ({
         <button
           onClick={() => exportPetData.mutate()}
           disabled={exportPetData.isPending}
-          className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <IconDownload size={16} />
-          {exportPetData.isPending ? "Exporting..." : "Export data"}
+          {exportPetData.isPending ? "Exporting..." : "Export"}
         </button>
         <button
           onClick={() => setIsPetModalOpen(true)}
