@@ -4,6 +4,7 @@ import { useSharedDocuments } from "../hooks/useSharedDocuments";
 import { formatDate } from "@/utils/dateFormatter";
 import toast from "react-hot-toast";
 import { getSharedDocument } from "../api/get-shared-document";
+import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 
 export const SharePetDocumentsPage = () => {
   const { token } = useParams<{ token: string }>();
@@ -16,9 +17,10 @@ export const SharePetDocumentsPage = () => {
   return (
     <div className="flex w-full max-w-6xl flex-col gap-5 p-0">
       {documents?.data?.length === 0 ? (
-        <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-400">
-          No documents found.
-        </div>
+        <EmptyPlaceholder
+          title="No documents yet"
+          description="There are no documents to display right now."
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
           {documents?.data?.map((doc) => (

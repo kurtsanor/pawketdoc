@@ -98,7 +98,7 @@ export const ShareLayout = () => {
                   to={tab.path}
                   end={tab.path === "."}
                   className={({ isActive }) =>
-                    `-mb-px flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-medium tracking-tight transition-colors sm:flex-initial sm:gap-2 sm:px-0 sm:py-1.5 sm:text-xl ${
+                    `-mb-0 flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-medium tracking-tight transition-colors sm:flex-initial sm:gap-2 sm:px-0 sm:py-1.5 sm:text-xl ${
                       isActive
                         ? "border-accent text-accent"
                         : "border-transparent hover:text-accent"

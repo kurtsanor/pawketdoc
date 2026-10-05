@@ -2,6 +2,7 @@ import { TimelineItem } from "@/features/record/components/timeline-item";
 import { useParams } from "react-router-dom";
 import { useSharedRecords } from "../hooks/useSharedRecords";
 import { IconChevronDown } from "@tabler/icons-react";
+import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 
 export const SharedPetRecordsPage = () => {
   const { token } = useParams<{ token: string }>();
@@ -27,9 +28,10 @@ export const SharedPetRecordsPage = () => {
   return (
     <div className="flex flex-col gap-3">
       {recordsList.length === 0 ? (
-        <div className="rounded-md border border-neutral-200 p-10 text-center text-zinc-400 text-sm">
-          No health records found. Add the first record for Mikado.
-        </div>
+        <EmptyPlaceholder
+          title="No health records yet"
+          description="There are no health records to display right now."
+        />
       ) : (
         <div className="flex flex-col">
           {recordsList.map((record) => (
