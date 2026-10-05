@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { formatDate } from "@/utils/dateFormatter";
 import { toast } from "react-hot-toast";
 import { getDocumentById } from "../api/get-document";
+import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 
 export const PetDocumentsPage = () => {
   const { petId } = useParams<{ petId: string }>();
@@ -33,10 +34,10 @@ export const PetDocumentsPage = () => {
           subtitle="A collection of important documents"
         />
         <div className="flex gap-2">
-          <button className="bg-white border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors">
+          {/* <button className="bg-white border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-zinc-50 transition-colors">
             <IconFilter size={20} />
             Filter
-          </button>
+          </button> */}
           <button
             onClick={() => setIsUploadModalOpen((prev) => !prev)}
             className="bg-accent hover:bg-accent-hover inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors"
@@ -49,9 +50,10 @@ export const PetDocumentsPage = () => {
 
       {/* Documents Grid */}
       {documents?.data?.length === 0 ? (
-        <div className="border border-neutral-200 rounded-md p-10 text-center text-zinc-400 text-sm">
-          No documents found. Upload the first document for Mikado.
-        </div>
+        <EmptyPlaceholder
+          title="No documents yet"
+          description="Upload the first document for this pet."
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {documents?.data?.map((doc) => {

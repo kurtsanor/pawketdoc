@@ -109,7 +109,7 @@ export const UserRow = ({ user, onToggleStatus }: UserRowProps) => {
             aria-label={`Open actions for ${user.firstName} ${user.lastName}`}
             aria-expanded={isActionMenuOpen}
             aria-haspopup="menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-neutral-200 hover:text-zinc-900 focus:outline-none hover:cursor-pointer"
             onClick={() => setIsActionMenuOpen((open) => !open)}
           >
             <IconDotsVertical size={19} />

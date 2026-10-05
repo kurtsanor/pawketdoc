@@ -1,6 +1,5 @@
 import { Header } from "@/shared/components/header";
 import {
-  IconFilter,
   IconPlus,
   IconSearch,
   IconSelector,
@@ -71,33 +70,33 @@ export const ClinicalRecordHeader = ({
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          <label className="mr-1 font-semibold">Filter by</label>
           <div className="relative" ref={filterDropdownRef}>
             <button
               onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
-              className="bg-off-white hover:cursor-pointer border border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
               aria-expanded={isFilterDropdownOpen}
               aria-haspopup="menu"
             >
-              <IconFilter size={20} />
               <span>{recordType ?? "Filter"}</span>
-              <IconSelector size={21} />
+              <IconSelector size={20} />
             </button>
 
             {isFilterDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-300 shadow-sm p-1 z-20">
+              <div className="absolute right-0 z-20 mt-1.5 max-h-80 w-56 overflow-y-auto rounded-md bg-white p-2 shadow-xl">
+                <p className="px-2 py-1 text-xs font-semibold text-zinc-400">
+                  Record type
+                </p>
                 <button
                   onClick={() => {
                     setRecordType(undefined);
                     setIsFilterDropdownOpen(false);
                   }}
-                  className="w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 flex items-start gap-2.5 transition-colors focus:outline-none"
+                  className="w-full rounded-md p-1.5 text-left font-medium tracking-tight text-zinc-700 hover:cursor-pointer hover:bg-zinc-100"
                   role="menuitem"
                 >
-                  <IconFilter size={20} className="mt-0.5 shrink-0" />
-                  <span className="font-medium text-zinc-900 tracking-tight">
-                    All Records
-                  </span>
+                  All records
                 </button>
 
                 {recordTypeOptions.map((option) => (
@@ -107,9 +106,11 @@ export const ClinicalRecordHeader = ({
                       setRecordType(option);
                       setIsFilterDropdownOpen(false);
                     }}
-                    className={`w-full hover:cursor-pointer text-left p-2 text-zinc-700 hover:bg-zinc-100 transition-colors focus:outline-none ${
-                      recordType === option ? "bg-zinc-100" : ""
-                    }`}
+                    className={`w-full rounded-md p-1.5 text-left font-medium tracking-tight ${
+                      recordType === option
+                        ? "bg-accent text-white"
+                        : "text-zinc-700 hover:bg-zinc-100"
+                    } hover:cursor-pointer`}
                     role="menuitem"
                   >
                     <span className="font-medium text-zinc-900 tracking-tight">

@@ -1,3 +1,4 @@
+import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 import { useUnverifiedUsers } from "../hooks/useUnverifiedUsers";
 import { VerificationCardGrid } from "./verification-card-grid";
 import { VerificationCardList } from "./verification-card-list";
@@ -25,13 +26,22 @@ export const VerificationToggleableDisplay = ({
     return <div>Loading...</div>;
   }
 
+  if (!data?.data?.length) {
+    return (
+      <EmptyPlaceholder
+        title="No verifications yet"
+        description="There are no pending vet or LGU verification requests to review right now."
+      />
+    );
+  }
+
   return (
     <div
       className={`mt-5 ${
         layoutMode === "grid" ? "grid grid-cols-3 gap-4" : "flex flex-col gap-3"
       }`}
     >
-      {data?.data?.map((detail) =>
+      {data.data.map((detail) =>
         layoutMode === "grid" ? (
           <VerificationCardGrid key={detail._id} details={detail} />
         ) : (

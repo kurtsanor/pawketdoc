@@ -6,6 +6,7 @@ import { useRecords } from "../hooks/useRecords";
 import { useParams } from "react-router-dom";
 import { IconChevronDown } from "@tabler/icons-react";
 import type { RecordType } from "../types/record.types";
+import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 
 /**
  * Renders the pet records page with a timeline of health records.
@@ -49,9 +50,10 @@ export const PetRecordsPage = () => {
 
       {/* Timeline */}
       {recordsList.length === 0 ? (
-        <div className="border border-neutral-200 rounded-md p-10 text-center text-zinc-400 text-sm">
-          No health records found.
-        </div>
+        <EmptyPlaceholder
+          title="No health records yet"
+          description="There are no health records to display right now."
+        />
       ) : (
         <div className="flex flex-col">
           {recordsList.map((record, index) => {
