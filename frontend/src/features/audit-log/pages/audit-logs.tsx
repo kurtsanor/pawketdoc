@@ -2,12 +2,13 @@ import { Header } from "@/shared/components/header";
 import { Pagination } from "@/shared/components/pagination";
 import { userImages } from "@/shared/constants/user-images";
 import {
+  IconChevronDown,
+  IconChevronRight,
   IconFilter,
   IconSearch,
   IconSelector,
-  IconX,
 } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AUDIT_ACTIONS,
@@ -50,7 +51,7 @@ const formatMetadataValue = (value: unknown): string => {
 export const AuditLogsPage = () => {
   const [delayedEntity, setDelayedEntity] = useState("");
   const [activeEntity, setActiveEntity] = useState("");
-  const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
+  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams({
     page: "1",
     limit: "10",
@@ -215,65 +216,170 @@ export const AuditLogsPage = () => {
                   </td>
                 </tr>
               ) : (
-                entries.map((log) => (
-                  <tr
-                    key={log._id}
-                    className="cursor-pointer hover:bg-neutral-50 focus-within:bg-neutral-50"
-                    tabIndex={0}
-                    onClick={() => setSelectedLog(log)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedLog(log);
-                      }
-                    }}
-                    aria-label={`View details for ${actionLabel(log.action)} ${log.entity} audit log`}
-                  >
-                    <td className="whitespace-nowrap p-3 text-sm text-zinc-600">
-                      {formatDate(log.createdAt)}
-                    </td>
-                    <td className="p-3">
-                      <div className="flex items-center gap-3">
-                        <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
-                          <img
-                            src={
-                              userImages[
-                                Math.floor(Math.random() * userImages.length)
-                              ]
-                            }
-                            alt={actorName(log)}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-zinc-900">
-                            {actorName(log)}
-                          </p>
-                          <p className="truncate text-sm text-zinc-500">
-                            {log.actorId?.email || "wala"}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-3 text-sm text-zinc-600">
-                      {log.actorRole}
-                    </td>
-                    <td className="p-3">
-                      <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-zinc-700">
-                        {actionLabel(log.action)}
-                      </span>
-                    </td>
-                    <td className="p-3 text-sm font-medium text-zinc-800">
-                      {log.entity}
-                    </td>
-                    <td
-                      className="max-w-40 truncate p-3 font-mono text-xs text-zinc-500"
-                      title={log.entityId}
-                    >
-                      {log.entityId || "-"}
-                    </td>
-                  </tr>
-                ))
+                entries.map((log) => {
+                  const isExpanded = expandedLogId === log._id;
+
+                  return (
+                    <Fragment key={log._id}>
+                      <tr
+                        className="cursor-pointer hover:bg-neutral-50 focus-within:bg-neutral-50"
+                        tabIndex={0}
+                        onClick={() =>
+                          setExpandedLogId((previous) =>
+                            previous === log._id ? null : log._id,
+                          )
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setExpandedLogId((previous) =>
+                              previous === log._id ? null : log._id,
+                            );
+                          }
+                        }}
+                        aria-expanded={isExpanded}
+                        aria-label={`${isExpanded ? "Collapse" : "Expand"} details for ${actionLabel(log.action)} ${log.entity} audit log`}
+                      >
+                        <td className="whitespace-nowrap p-3 text-sm text-zinc-600">
+                          <div className="flex items-center gap-2">
+                            {isExpanded ? (
+                              <IconChevronDown
+                                size={16}
+                                className="shrink-0 text-zinc-500"
+                                aria-hidden
+                              />
+                            ) : (
+                              <IconChevronRight
+                                size={16}
+                                className="shrink-0 text-zinc-500"
+                                aria-hidden
+                              />
+                            )}
+                            <span>{formatDate(log.createdAt)}</span>
+                          </div>
+                        </td>
+                        <td className="p-3">
+                          <div className="flex items-center gap-3">
+                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+                              <img
+                                src={
+                                  userImages[
+                                    Math.floor(Math.random() * userImages.length)
+                                  ]
+                                }
+                                alt={actorName(log)}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate font-medium text-zinc-900">
+                                {actorName(log)}
+                              </p>
+                              <p className="truncate text-sm text-zinc-500">
+                                {log.actorId?.email || "wala"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-3 text-sm text-zinc-600">
+                          {log.actorRole}
+                        </td>
+                        <td className="p-3">
+                          <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-zinc-700">
+                            {actionLabel(log.action)}
+                          </span>
+                        </td>
+                        <td className="p-3 text-sm font-medium text-zinc-800">
+                          {log.entity}
+                        </td>
+                        <td
+                          className="max-w-40 truncate p-3 font-mono text-xs text-zinc-500"
+                          title={log.entityId}
+                        >
+                          {log.entityId || "-"}
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr className="bg-neutral-50/60">
+                          <td colSpan={6} className="p-4">
+                            <div className="flex flex-col gap-5">
+                              <div className="flex flex-col gap-1">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-accent">
+                                  Audit event
+                                </p>
+                                <h2 className="text-lg font-semibold text-zinc-900">
+                                  {actionLabel(log.action)} {log.entity}
+                                </h2>
+                                <p className="text-sm text-zinc-500">
+                                  {formatDate(log.createdAt)}
+                                </p>
+                              </div>
+
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                <div className="rounded-md border border-neutral-200 bg-white p-3">
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                                    Actor
+                                  </p>
+                                  <p className="mt-1 font-medium text-zinc-900">
+                                    {actorName(log)}
+                                  </p>
+                                  <p className="text-sm text-zinc-500">
+                                    {log.actorId?.email || "No email available"}
+                                  </p>
+                                  <p className="text-sm text-zinc-500">
+                                    {log.actorRole}
+                                  </p>
+                                </div>
+                                <div className="rounded-md border border-neutral-200 bg-white p-3">
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                                    Entity
+                                  </p>
+                                  <p className="mt-1 font-medium text-zinc-900">
+                                    {log.entity}
+                                  </p>
+                                  <p className="break-all font-mono text-xs text-zinc-500">
+                                    {log.entityId || "No entity ID"}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div>
+                                <h3 className="text-sm font-semibold text-zinc-900">
+                                  Details
+                                </h3>
+                                {log.metadata &&
+                                Object.keys(log.metadata).length > 0 ? (
+                                  <dl className="mt-3 divide-y divide-neutral-100 rounded-md border border-neutral-200 bg-white">
+                                    {Object.entries(log.metadata).map(
+                                      ([key, value]) => (
+                                        <div
+                                          key={key}
+                                          className="grid gap-2 p-3 sm:grid-cols-[ minmax(120px,0.35fr)_1fr]"
+                                        >
+                                          <dt className="text-sm font-medium text-zinc-600">
+                                            {metadataLabel(key)}
+                                          </dt>
+                                          <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-zinc-800">
+                                            {formatMetadataValue(value)}
+                                          </dd>
+                                        </div>
+                                      ),
+                                    )}
+                                  </dl>
+                                ) : (
+                                  <p className="mt-3 text-sm text-zinc-500">
+                                    No additional details were recorded for this
+                                    event.
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -317,101 +423,6 @@ export const AuditLogsPage = () => {
         </div>
       </div>
 
-      {selectedLog && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedLog(null);
-          }}
-        >
-          <section
-            className="max-h-[min(680px,calc(100vh-2rem))] w-full max-w-2xl overflow-y-auto rounded-md bg-white shadow-xl"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="audit-log-detail-title"
-          >
-            <div className="flex items-start justify-between border-b border-neutral-200 p-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-                  Audit event
-                </p>
-                <h2
-                  id="audit-log-detail-title"
-                  className="mt-1 text-xl font-semibold text-zinc-900"
-                >
-                  {actionLabel(selectedLog.action)} {selectedLog.entity}
-                </h2>
-                <p className="mt-1 text-sm text-zinc-500">
-                  {formatDate(selectedLog.createdAt)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedLog(null)}
-                className="rounded-md p-1.5 text-zinc-500 hover:bg-neutral-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-accent"
-                aria-label="Close audit log details"
-              >
-                <IconX size={20} />
-              </button>
-            </div>
-
-            <div className="grid gap-5 p-5 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Actor
-                </p>
-                <p className="mt-1 font-medium text-zinc-900">
-                  {actorName(selectedLog)}
-                </p>
-                <p className="text-sm text-zinc-500">
-                  {selectedLog.actorId?.email || "No email available"}
-                </p>
-                <p className="text-sm text-zinc-500">
-                  {selectedLog.actorRole}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Entity
-                </p>
-                <p className="mt-1 font-medium text-zinc-900">
-                  {selectedLog.entity}
-                </p>
-                <p className="break-all font-mono text-xs text-zinc-500">
-                  {selectedLog.entityId || "No entity ID"}
-                </p>
-              </div>
-            </div>
-
-            <div className="border-t border-neutral-200 p-5">
-              <h3 className="text-sm font-semibold text-zinc-900">Details</h3>
-              {selectedLog.metadata &&
-              Object.keys(selectedLog.metadata).length > 0 ? (
-                <dl className="mt-3 divide-y divide-neutral-100 rounded-md border border-neutral-200">
-                  {Object.entries(selectedLog.metadata).map(([key, value]) => (
-                    <div
-                      key={key}
-                      className="grid gap-2 p-3 sm:grid-cols-[ minmax(120px,0.35fr)_1fr]"
-                    >
-                      <dt className="text-sm font-medium text-zinc-600">
-                        {metadataLabel(key)}
-                      </dt>
-                      <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-zinc-800">
-                        {formatMetadataValue(value)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p className="mt-3 text-sm text-zinc-500">
-                  No additional details were recorded for this event.
-                </p>
-              )}
-            </div>
-          </section>
-        </div>
-      )}
     </div>
   );
 };

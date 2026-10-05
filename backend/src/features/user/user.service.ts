@@ -494,7 +494,9 @@ The PawketDoc Team`,
     }
 
     if (user.role !== "VETERINARIAN" && user.role !== "LGU") {
-      throw new Error("Only veterinarian or LGU accounts can be rejected through verification");
+      throw new Error(
+        "Only veterinarian or LGU accounts can be rejected through verification",
+      );
     }
 
     try {
