@@ -1,7 +1,12 @@
 import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { AuthService } from "./auth.service.js";
-import { LoginDto, RegisterDto } from "./auth.types.js";
+import {
+  LoginDto,
+  ResendVerificationDto,
+  RegisterDto,
+  VerifyEmailDto,
+} from "./auth.types.js";
 import { UserModel } from "../user/user.model.js";
 import { CreateUserDto } from "../user/user.types.js";
 import { EmailService } from "../../lib/email.service.js";
@@ -52,6 +57,33 @@ export class AuthController {
       });
 
       res.json({ message: "User logged in successfully", data: response });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.authService.verifyEmail(req.body as VerifyEmailDto);
+      res.json({ message: "Email verified successfully. You can now log in." });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  resendVerification = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      await this.authService.resendVerification(
+        req.body as ResendVerificationDto,
+      );
+      res.json({
+        message:
+          "If an unverified Pet Owner account exists for that email, a verification email has been sent.",
+      });
     } catch (error) {
       next(error);
     }

@@ -85,8 +85,12 @@ export class UserService {
 
       case "OWNER":
         createdUser = await OwnerModel.create({
-          enabled: true,
-          ...payload,
+          email: payload.email,
+          firstName: payload.firstName,
+          lastName: payload.lastName,
+          location: payload.location,
+          role: payload.role,
+          enabled: false,
           password: hashedPassword,
         });
         break;
@@ -201,7 +205,9 @@ export class UserService {
   async findByEmail(
     email: string,
   ): Promise<BaseUser | VetUser | LguUser | null> {
-    return await UserModel.findOne({ email });
+    return await UserModel.findOne({ email }).select(
+      "+emailVerificationTokenHash +emailVerificationTokenExpiresAt +emailVerificationLastSentAt",
+    );
   }
 
   /**

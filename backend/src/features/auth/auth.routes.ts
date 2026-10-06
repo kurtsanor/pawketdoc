@@ -5,7 +5,12 @@ import {
   validateMultipartRequest,
   validateRequest,
 } from "../../middleware/validate.middleware.js";
-import { loginSchema, registerSchema } from "./auth.schema.js";
+import {
+  loginSchema,
+  registerSchema,
+  resendVerificationSchema,
+  verifyEmailSchema,
+} from "./auth.schema.js";
 import upload from "../../config/multer.js";
 import authenticate from "../../middleware/auth.middleware.js";
 
@@ -30,6 +35,16 @@ router.post(
  * @route POST api/auth/login
  */
 router.post("/login", validateRequest(loginSchema), authController.login);
+router.post(
+  "/verify-email",
+  validateRequest(verifyEmailSchema),
+  authController.verifyEmail,
+);
+router.post(
+  "/resend-verification",
+  validateRequest(resendVerificationSchema),
+  authController.resendVerification,
+);
 
 router.post("/logout", authenticate, authController.logout);
 

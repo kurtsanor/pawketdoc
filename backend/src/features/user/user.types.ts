@@ -13,6 +13,9 @@ export type BaseUser = Document & {
   location: string;
   role: "OWNER" | "VETERINARIAN" | "ADMIN" | "LGU";
   enabled: boolean;
+  emailVerificationTokenHash?: string;
+  emailVerificationTokenExpiresAt?: Date;
+  emailVerificationLastSentAt?: Date;
 };
 
 /**

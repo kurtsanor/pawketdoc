@@ -53,3 +53,11 @@ export type LoginDto = {
 export type LoginResponse = {
   accessToken: string;
 };
+
+export type VerifyEmailDto = {
+  token: string;
+};
+
+export type ResendVerificationDto = {
+  email: string;
+};

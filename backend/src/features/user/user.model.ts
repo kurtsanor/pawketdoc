@@ -20,6 +20,9 @@ const BaseUserSchema = new Schema<BaseUser>(
     lastName: { type: String, required: true },
     location: { type: String, required: true },
     enabled: { type: Boolean, default: false },
+    emailVerificationTokenHash: { type: String, select: false },
+    emailVerificationTokenExpiresAt: { type: Date, select: false },
+    emailVerificationLastSentAt: { type: Date, select: false },
   },
   {
     timestamps: true,

@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { LoginPage, RegisterPage } from "./features/auth";
+import { LoginPage, RegisterPage, VerifyEmailPage } from "./features/auth";
 import { AuthLayout } from "./features/auth/layouts/auth-layout";
 import MainLayout from "./shared/layouts/main-layout";
 import { PetsPage } from "./features/pet";
@@ -50,6 +50,7 @@ const router = createBrowserRouter([
     children: [
       { path: "login", element: <LoginPage /> },
       { path: "register", element: <RegisterPage /> },
+      { path: "verify-email", element: <VerifyEmailPage /> },
     ],
   },
   {

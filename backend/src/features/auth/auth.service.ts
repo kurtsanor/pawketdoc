@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import { UserService } from "../user/user.service.js";
 import {
@@ -5,6 +6,8 @@ import {
   LoginResponse,
   RegisterDto,
   RegisterResponse,
+  ResendVerificationDto,
+  VerifyEmailDto,
 } from "./auth.types.js";
 import { TokenService } from "../../lib/token.service.js";
 import { PasswordService } from "../../lib/password.service.js";
@@ -16,6 +19,10 @@ import {
   AuditActor,
   writeAuditLog,
 } from "../audit-log/audit-log.helper.js";
+import { OwnerModel } from "../user/user.model.js";
+
+const EMAIL_VERIFICATION_TTL_MS = 30 * 60 * 1000;
+const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class AuthService {
@@ -43,7 +50,9 @@ export class AuthService {
       { source: "registration" },
     );
 
-    if (payload.role === "VETERINARIAN" || payload.role === "LGU") {
+    if (payload.role === "OWNER") {
+      await this.sendOwnerVerificationEmail(user._id.toString(), payload.email);
+    } else if (payload.role === "VETERINARIAN" || payload.role === "LGU") {
       try {
         await this.sendRegistrationEmail(payload);
       } catch (error) {
@@ -76,7 +85,7 @@ export class AuthService {
 
     await this.emailService.send({
       to: payload.email,
-      subject: "PawketDoc Registration Received – Account Under Verification",
+      subject: "PawketDoc Registration Received - Account Under Verification",
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #181818; max-width: 640px; margin: 0 auto;">
           <h2>Thank you for registering with PawketDoc.</h2>
@@ -158,17 +167,18 @@ The PawketDoc Team`,
 
     const isVerified = "isVerified" in user ? user.isVerified : true;
 
-    if (
-      (user.role === "VETERINARIAN" || user.role === "LGU") &&
-      !isVerified
-    ) {
+    if ((user.role === "VETERINARIAN" || user.role === "LGU") && !isVerified) {
       throw new Error(
         "Your account is currently under verification. You will receive an email once your account has been approved.",
       );
     }
 
     if (!user.enabled) {
-      throw new Error("User account is disabled.");
+      throw new Error(
+        user.role === "OWNER"
+          ? "Please verify your email address before logging in."
+          : "User account is disabled.",
+      );
     }
 
     const token = this.tokenService.generateToken({
@@ -185,6 +195,119 @@ The PawketDoc Team`,
     );
 
     return { accessToken: token };
+  }
+
+  async verifyEmail({ token }: VerifyEmailDto): Promise<void> {
+    const tokenHash = this.hashVerificationToken(token);
+    const user = await OwnerModel.findOne({
+      emailVerificationTokenHash: tokenHash,
+    }).select("+emailVerificationTokenHash +emailVerificationTokenExpiresAt");
+
+    if (
+      !user ||
+      !user.emailVerificationTokenExpiresAt ||
+      user.emailVerificationTokenExpiresAt.getTime() <= Date.now()
+    ) {
+      throw new Error("This verification link is invalid or has expired.");
+    }
+
+    await user.updateOne({
+      $set: { enabled: true },
+      $unset: {
+        emailVerificationTokenHash: 1,
+        emailVerificationTokenExpiresAt: 1,
+        emailVerificationLastSentAt: 1,
+      },
+    });
+  }
+
+  async resendVerification({ email }: ResendVerificationDto): Promise<void> {
+    const user = await OwnerModel.findOne({ email }).select(
+      "+emailVerificationLastSentAt",
+    );
+
+    if (!user || user.enabled) {
+      return;
+    }
+
+    if (
+      user.emailVerificationLastSentAt &&
+      user.emailVerificationLastSentAt.getTime() +
+        EMAIL_VERIFICATION_RESEND_COOLDOWN_MS >
+        Date.now()
+    ) {
+      throw new Error(
+        "Please wait before requesting another verification email.",
+      );
+    }
+
+    await this.sendOwnerVerificationEmail(user._id.toString(), user.email);
+  }
+
+  private async sendOwnerVerificationEmail(
+    userId: string,
+    email: string,
+  ): Promise<void> {
+    const token = randomBytes(32).toString("hex");
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + EMAIL_VERIFICATION_TTL_MS);
+
+    await OwnerModel.findByIdAndUpdate(userId, {
+      emailVerificationTokenHash: this.hashVerificationToken(token),
+      emailVerificationTokenExpiresAt: expiresAt,
+      emailVerificationLastSentAt: now,
+    });
+
+    const frontendUrl = (
+      process.env.FRONTEND_URL || "https://pawketdoc.pages.dev"
+    ).replace(/\/$/, "");
+    const verificationUrl = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
+
+    try {
+      await this.emailService.send({
+        to: email,
+        subject: "Verify your PawketDoc email address",
+        html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #181818; max-width: 640px; margin: 0 auto;">
+              <h2>Verify your PawketDoc email address</h2>
+              <p>Please verify your email address to activate your PawketDoc Pet Owner account.</p>
+              <p style="margin: 24px 0;">
+                <a href="${this.escapeHtml(verificationUrl)}"
+                   style="display: inline-block; padding: 12px 20px; background: #1870C7; color: #ffffff; text-decoration: none; border-radius: 6px;">
+                  Verify My Email
+                </a>
+              </p>
+              <p>This link expires in 30 minutes and can only be used once.</p>
+              <p>If you did not register for PawketDoc, you can safely ignore this email.</p>
+              <p>Thank you,<br />The PawketDoc Team</p>
+            </div>
+          `,
+        text: `Verify your PawketDoc email address
+
+Please verify your email address to activate your PawketDoc Pet Owner account.
+
+Verify My Email: ${verificationUrl}
+
+This link expires in 30 minutes and can only be used once.
+If you did not register for PawketDoc, you can safely ignore this email.
+
+Thank you,
+The PawketDoc Team`,
+      });
+    } catch (error) {
+      await OwnerModel.findByIdAndUpdate(userId, {
+        $unset: {
+          emailVerificationTokenHash: 1,
+          emailVerificationTokenExpiresAt: 1,
+          emailVerificationLastSentAt: 1,
+        },
+      });
+      throw error;
+    }
+  }
+
+  private hashVerificationToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex");
   }
 
   async logout(actor: AuditActor): Promise<void> {

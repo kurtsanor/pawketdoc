@@ -23,7 +23,9 @@ export const useRegister = () => {
           "Registration successful! Your account is now under verification. Please wait for the verification process. You will receive an email once your account has been approved.",
         );
       } else {
-        toast("Registration successful! Please log in.");
+        toast(
+          "Registration successful! Check your email to verify your account before logging in.",
+        );
       }
 
       navigate("/login");
