@@ -1,4 +1,5 @@
 import { type LayoutMode } from "@/shared/components/list-grid";
+import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 import { useEffect, useState } from "react";
 import { PetFormModal } from "../components/modals/pet-form-modal";
 import { Header } from "@/shared/components/header";
@@ -65,16 +66,16 @@ export const PetsPage = () => {
           setIsPetModalOpen={setIsPetModalOpen}
           applyNameSearchQuery={delayNameSearchQuery}
         />
-        {
-          // TODO: Make a basic <PetNotFoundState> only visible while the search query is being processed,
-          // and <PetSearchingState> when the search yearned no results. Do not remove existing code below,
-          // simply logically move it so it appears on successful queries.
-          layoutMode == "grid" ? (
-            <PetGrid queryPending={searchPending} queryResults={pets} />
-          ) : (
-            <PetList queryPending={searchPending} queryResults={pets} />
-          )
-        }
+        {!searchPending && pets.length === 0 ? (
+          <EmptyPlaceholder
+            title="No pets found"
+            description="There are no pets to display."
+          />
+        ) : layoutMode === "grid" ? (
+          <PetGrid queryPending={searchPending} queryResults={pets} />
+        ) : (
+          <PetList queryPending={searchPending} queryResults={pets} />
+        )}
         {/* Divider with pagination */}
         {hasNextPage && (
           <div className="flex items-center">
