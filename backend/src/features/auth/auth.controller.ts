@@ -89,6 +89,18 @@ export class AuthController {
     }
   };
 
+  setupAccount = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.authService.setupAccount(
+        req.body.token,
+        req.body.password,
+      );
+      res.json({ message: "Account setup completed successfully. You can now log in." });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
       await this.authService.logout(req.user!);

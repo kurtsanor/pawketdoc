@@ -84,3 +84,14 @@ export const verifyEmailSchema = z.object({
 export const resendVerificationSchema = z.object({
   email: z.email(),
 });
+
+export const setupAccountSchema = z
+  .object({
+    token: z.string().min(1),
+    password: z.string().min(8),
+    confirmPassword: z.string().min(8),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });

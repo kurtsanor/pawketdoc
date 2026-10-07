@@ -11,7 +11,7 @@ export const useCreateUser = () => {
   return useMutation({
     mutationFn: createUser,
     onSuccess: (data) => {
-      toast("User has been created");
+      toast(data.message);
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });

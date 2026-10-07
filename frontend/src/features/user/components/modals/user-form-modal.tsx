@@ -18,7 +18,6 @@ type UserFormValues = {
   lastName: string;
   location: string;
   email: string;
-  password: string;
   clinicName?: string;
   veterinaryLicenseNumber?: string;
 };
@@ -59,7 +58,6 @@ export const UserFormModal = ({ isOpen, onClose }: UserFormModalProps) => {
       lastName: "",
       location: "",
       email: "",
-      password: "",
     },
   });
 
@@ -107,7 +105,6 @@ export const UserFormModal = ({ isOpen, onClose }: UserFormModalProps) => {
         lastName: data.lastName,
         location: data.location,
         email: data.email,
-        password: data.password,
         clinicName: data.clinicName ?? "",
         veterinaryLicenseNumber: data.veterinaryLicenseNumber ?? "",
       });
@@ -118,7 +115,6 @@ export const UserFormModal = ({ isOpen, onClose }: UserFormModalProps) => {
         lastName: data.lastName,
         location: data.location,
         email: data.email,
-        password: data.password,
       });
     }
 
@@ -319,21 +315,6 @@ export const UserFormModal = ({ isOpen, onClose }: UserFormModalProps) => {
               placeholder="you@example.com"
             />
           </Field>
-          <Field label="Password" error={errors.password?.message}>
-            <input
-              type="password"
-              {...register("password", {
-                required: "Password is required",
-                minLength: {
-                  value: 8,
-                  message: "Password must be at least 8 characters",
-                },
-              })}
-              className={inputClassName}
-              placeholder="Enter a secure password"
-            />
-          </Field>
-
           {selectedRole === "VETERINARIAN" && (
             <>
               <Field label="Clinic Name" error={errors.clinicName?.message}>

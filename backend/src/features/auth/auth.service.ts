@@ -19,7 +19,7 @@ import {
   AuditActor,
   writeAuditLog,
 } from "../audit-log/audit-log.helper.js";
-import { OwnerModel } from "../user/user.model.js";
+import { OwnerModel, UserModel } from "../user/user.model.js";
 
 const EMAIL_VERIFICATION_TTL_MS = 30 * 60 * 1000;
 const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -156,6 +156,10 @@ The PawketDoc Team`,
       throw new Error("Invalid email or password");
     }
 
+    if (!user.password || user.setupTokenHash) {
+      throw new Error("Please complete your account setup before logging in.");
+    }
+
     const isPasswordValid = await this.passwordService.comparePassword(
       payload.password,
       user.password,
@@ -195,6 +199,34 @@ The PawketDoc Team`,
     );
 
     return { accessToken: token };
+  }
+
+  async setupAccount(token: string, password: string): Promise<void> {
+    const tokenHash = this.hashVerificationToken(token);
+    const user = await UserModel.findOne({
+      setupTokenHash: tokenHash,
+      setupTokenExpiresAt: { $gt: new Date() },
+    }).select("+setupTokenHash +setupTokenExpiresAt");
+
+    if (!user) {
+      throw new Error("This account setup link is invalid or has expired.");
+    }
+
+    const passwordHash = await this.passwordService.hashPassword(password);
+    const result = await UserModel.updateOne(
+      {
+        _id: user._id,
+        setupTokenHash: tokenHash,
+        setupTokenExpiresAt: { $gt: new Date() },
+      },
+      {
+        $set: { password: passwordHash },
+        $unset: { setupTokenHash: 1, setupTokenExpiresAt: 1 },
+      },
+    );
+    if (result.modifiedCount !== 1) {
+      throw new Error("This account setup link is invalid or has expired.");
+    }
   }
 
   async verifyEmail({ token }: VerifyEmailDto): Promise<void> {

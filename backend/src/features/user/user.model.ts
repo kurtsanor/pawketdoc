@@ -15,7 +15,7 @@ import {
 const BaseUserSchema = new Schema<BaseUser>(
   {
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
+    password: { type: String },
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
     location: { type: String, required: true },
@@ -23,6 +23,8 @@ const BaseUserSchema = new Schema<BaseUser>(
     emailVerificationTokenHash: { type: String, select: false },
     emailVerificationTokenExpiresAt: { type: Date, select: false },
     emailVerificationLastSentAt: { type: Date, select: false },
+    setupTokenHash: { type: String, select: false },
+    setupTokenExpiresAt: { type: Date, select: false },
   },
   {
     timestamps: true,

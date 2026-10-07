@@ -7,7 +7,7 @@ import { Document, Schema, Types } from "mongoose";
  */
 export type BaseUser = Document & {
   email: string;
-  password: string;
+  password?: string;
   firstName: string;
   lastName: string;
   location: string;
@@ -16,6 +16,8 @@ export type BaseUser = Document & {
   emailVerificationTokenHash?: string;
   emailVerificationTokenExpiresAt?: Date;
   emailVerificationLastSentAt?: Date;
+  setupTokenHash?: string;
+  setupTokenExpiresAt?: Date;
 };
 
 /**
@@ -54,6 +56,17 @@ type BaseCreateUserDto = {
   lastName: string;
   location: string;
 };
+
+type BaseAdminCreateUserDto = Omit<BaseCreateUserDto, "password">;
+
+export type AdminCreateUserDto =
+  | (BaseAdminCreateUserDto & { role: "OWNER" | "ADMIN" })
+  | (BaseAdminCreateUserDto & {
+      role: "VETERINARIAN";
+      clinicName: string;
+      veterinaryLicenseNumber: string;
+    })
+  | (BaseAdminCreateUserDto & { role: "LGU" });
 
 /**
  * CreateUserDto is a union type that represents the data transfer object for creating a new user in the system.

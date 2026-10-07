@@ -9,6 +9,7 @@ import {
   loginSchema,
   registerSchema,
   resendVerificationSchema,
+  setupAccountSchema,
   verifyEmailSchema,
 } from "./auth.schema.js";
 import upload from "../../config/multer.js";
@@ -44,6 +45,11 @@ router.post(
   "/resend-verification",
   validateRequest(resendVerificationSchema),
   authController.resendVerification,
+);
+router.post(
+  "/setup-account",
+  validateRequest(setupAccountSchema),
+  authController.setupAccount,
 );
 
 router.post("/logout", authenticate, authController.logout);

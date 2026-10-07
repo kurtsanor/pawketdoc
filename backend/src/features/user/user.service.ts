@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import {
   AdminModel,
@@ -10,6 +11,7 @@ import {
 import {
   BaseUser,
   CreateAdminDto,
+  AdminCreateUserDto,
   CreateUserDto,
   LguUser,
   RegistrationAttachment,
@@ -121,9 +123,9 @@ export class UserService {
   }
 
   async createByAdmin(
-    payload: CreateUserDto,
+    payload: AdminCreateUserDto,
     actor: AuditActor,
-  ): Promise<RegisterResponse> {
+  ): Promise<{ user: RegisterResponse; setupEmailSent: boolean }> {
     /**
      * Check if there is already an existing user with this email.
      * If yes, throw an error indicating the email already exist, otherwise proceed to creating the user
@@ -134,31 +136,28 @@ export class UserService {
       throw new Error("Email already exists");
     }
 
-    /**
-     * Retrieve the password from the payload
-     * then hash it before user creation
-     */
-    const { password } = payload;
-    const hashedPassword = await this.passwordService.hashPassword(password);
+    const setupToken = randomBytes(32).toString("hex");
+    const setupTokenHash = createHash("sha256").update(setupToken).digest("hex");
+    const setupTokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     let createdUser;
 
     switch (payload.role) {
       case "VETERINARIAN":
-        const { files: vetFiles, ...vetData } = payload;
         createdUser = await VetModel.create({
-          ...vetData,
-          password: hashedPassword,
+          ...payload,
+          setupTokenHash,
+          setupTokenExpiresAt,
           isVerified: true,
           enabled: true,
         });
         break;
 
       case "LGU":
-        const { files: lguFiles, ...lguData } = payload;
         createdUser = await LguModel.create({
-          ...lguData,
-          password: hashedPassword,
+          ...payload,
+          setupTokenHash,
+          setupTokenExpiresAt,
           isVerified: true,
           enabled: true,
         });
@@ -168,7 +167,8 @@ export class UserService {
         createdUser = await OwnerModel.create({
           enabled: true,
           ...payload,
-          password: hashedPassword,
+          setupTokenHash,
+          setupTokenExpiresAt,
         });
         break;
 
@@ -176,7 +176,8 @@ export class UserService {
         createdUser = await AdminModel.create({
           enabled: true,
           ...payload,
-          password: hashedPassword,
+          setupTokenHash,
+          setupTokenExpiresAt,
         });
         break;
 
@@ -194,7 +195,38 @@ export class UserService {
         source: "admin",
       },
     );
-    return createdUser;
+    let setupEmailSent = true;
+    try {
+      const frontendUrl = (
+        process.env.FRONTEND_URL || "https://pawketdoc.pages.dev"
+      ).replace(/\/$/, "");
+      const setupUrl = `${frontendUrl}/setup-account?token=${encodeURIComponent(setupToken)}`;
+      const fullName = `${createdUser.firstName} ${createdUser.lastName}`.trim();
+      await this.emailService.send({
+        to: createdUser.email,
+        subject: "Set up your PawketDoc account",
+        html: `
+          <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #181818; max-width: 640px; margin: 0 auto;">
+            <h2>Set up your PawketDoc account</h2>
+            <p>Hello ${this.escapeHtml(fullName)},</p>
+            <p>A PawketDoc account has been created for you by an administrator. Please use the link below to set your password and activate access to your account.</p>
+            <p style="margin: 24px 0;">
+              <a href="${this.escapeHtml(setupUrl)}" style="display: inline-block; padding: 12px 20px; background: #1870C7; color: #ffffff; text-decoration: none; border-radius: 6px;">Set up my account</a>
+            </p>
+            <p>This link expires in 24 hours and can only be used once.</p>
+          </div>
+        `,
+        text: `A PawketDoc account has been created for you by an administrator. Please use the link below to set your password and activate access to your account.\n\nSet up your account: ${setupUrl}\n\nThis link expires in 24 hours and can only be used once.`,
+      });
+    } catch (error) {
+      setupEmailSent = false;
+      await UserModel.findByIdAndUpdate(createdUser._id, {
+        $unset: { setupTokenHash: 1, setupTokenExpiresAt: 1 },
+      });
+      console.error("Failed to send account setup email:", error);
+    }
+
+    return { user: createdUser, setupEmailSent };
   }
 
   /**
@@ -206,7 +238,7 @@ export class UserService {
     email: string,
   ): Promise<BaseUser | VetUser | LguUser | null> {
     return await UserModel.findOne({ email }).select(
-      "+emailVerificationTokenHash +emailVerificationTokenExpiresAt +emailVerificationLastSentAt",
+      "+password +setupTokenHash +setupTokenExpiresAt +emailVerificationTokenHash +emailVerificationTokenExpiresAt +emailVerificationLastSentAt",
     );
   }
 

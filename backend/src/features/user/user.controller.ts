@@ -187,7 +187,9 @@ export class UserController {
       const payload = req.body;
       const response = await this.userService.createByAdmin(payload, req.user!);
       res.status(201).json({
-        message: "User created successfully",
+        message: response.setupEmailSent
+          ? "Account created successfully. An account setup instruction has been sent to the user's email."
+          : "Account created successfully, but the setup email could not be sent. Please contact support to resend the setup instruction.",
       });
     } catch (error) {
       next(error);

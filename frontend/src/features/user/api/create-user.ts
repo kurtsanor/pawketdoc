@@ -9,7 +9,7 @@ import type { ApiResponse } from "@/shared/types/api-response";
  */
 export const createUser = async (
   payload: CreateUserSchema,
-): Promise<ApiResponse<string>> => {
+): Promise<ApiResponse<undefined>> => {
   const response = await axiosInstance.post("/api/users", payload);
   return response.data;
 };
