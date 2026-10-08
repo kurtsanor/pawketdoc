@@ -12,19 +12,19 @@ interface PetStatsProps {
  */
 export const PetStats = ({ pet }: PetStatsProps) => {
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-3">
-      <div className="flex flex-col items-center justify-center border-b border-neutral-200 p-4 sm:border-b-0 sm:border-r">
-        <h2 className="text-lg font-bold text-accent">
+    <section className="grid grid-cols-1 md:grid-cols-3">
+      <div className="flex flex-col items-center justify-center border-b border-neutral-200 p-4 md:border-b-0 md:border-r">
+        <h2 className="max-w-full text-lg font-bold text-accent">
           {pet?.birthdate && formatDate(pet.birthdate)}
         </h2>
         <p className="text-zinc-500">Birthdate</p>
       </div>
-      <div className="flex flex-col items-center justify-center border-b border-neutral-200 p-4 sm:border-b-0 sm:border-r">
-        <h2 className="text-lg font-bold text-accent">{pet?.species}</h2>
+      <div className="flex flex-col items-center justify-center border-b border-neutral-200 p-4 md:border-b-0 md:border-r">
+        <h2 className="max-w-full text-lg font-bold text-accent">{pet?.species}</h2>
         <p className="text-zinc-500">Species</p>
       </div>
       <div className="flex flex-col items-center justify-center p-4">
-        <h2 className="text-lg font-bold text-accent">{pet?.breed}</h2>
+        <h2 className="max-w-full text-lg font-bold text-accent truncate">{pet?.breed}</h2>
         <p className="text-zinc-500">Breed</p>
       </div>
     </section>
