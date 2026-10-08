@@ -84,18 +84,18 @@ export const OverviewHeader = ({
         />
       )}
 
-      <header className="flex items-start justify-between">
-        <div className="flex gap-4">
+      <header className="flex flex-col gap-4 xl:gap-0 xl:flex-row items-start justify-between">
+        <div className="flex min-w-0 max-w-full flex-1 gap-4 xl:pr-8">
           <img
             src={pet.photoUrl || "/src/assets/cat.jpg"}
             alt="Pet"
             className="w-25 h-16 object-cover rounded-md"
           />
-          <div className="flex flex-col justify-center">
-            <h1 className="text-3xl font-bold tracking-tight leading-none">
+          <div className="flex min-w-0 flex-1 flex-col justify-center max-w-full">
+            <span className="max-w-full text-3xl font-bold tracking-tight leading-none truncate min-w-0">
               {pet?.name}
-            </h1>
-            <p className="text-zinc-500 text-lg leading-none mt-1 tracking-tight">
+            </span>
+            <p className="text-zinc-500 text-lg leading-none mt-1 tracking-tight truncate min-w-0">
               {pet?.breed}
             </p>
           </div>
@@ -108,17 +108,17 @@ export const OverviewHeader = ({
               className="bg-off-white border hover:cursor-pointer border-neutral-300 text-zinc-700 inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
             >
               <IconEdit size={20} />
-              Edit
+              <span className="hidden lg:inline">Edit</span>
             </button>
             {/* Share Record Dropdown */}
-            <div className="relative" ref={dropdownRef}>
+            <div className="flex-1 relative max-h-full" ref={dropdownRef}>
               <button
                 onClick={() => setIsShareDropdownOpen((prev) => !prev)}
-                className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                className="h-full bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                 aria-expanded={isShareDropdownOpen}
               >
                 <IconShare2 size={20} />
-                <span>Share Record</span>
+                <span className="hidden lg:inline">Share Record</span>
                 <IconSelector size={21} />
               </button>
 

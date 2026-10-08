@@ -7,7 +7,7 @@ import { PetSidebar } from "../components/pet-sidebar";
  */
 const PetLayout = () => {
   return (
-    <div className="flex flex-1">
+    <div className="flex min-w-0 flex-1">
       <PetSidebar />
       <div className="flex flex-1 justify-center overflow-auto">
         <Outlet />

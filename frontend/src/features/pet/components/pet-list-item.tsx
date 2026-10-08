@@ -30,9 +30,9 @@ export const PetListItem = ({ pet }: PetCardProps) => {
             "
             />
         </div>
-        <h2 className="flex-1 text-lg font-semibold">{pet.name}</h2>
-        <p className="flex-1 text-zinc-500">{pet.breed}</p>
-        <p className="w-20 rounded-full bg-neutral-200 px-4 py-0.5 font-semibold text-center text-sm">
+        <h2 className="flex-1 text-lg font-semibold truncate">{pet.name}</h2>
+        <p className="hidden min-[800px]:block flex-1 text-zinc-500 truncate">{pet.breed}</p>
+        <p className="hidden min-[650px]:block fw-20 rounded-full bg-neutral-200 px-4 py-0.5 font-semibold text-center text-sm">
           {pet.species}
         </p>
       </article>

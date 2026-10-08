@@ -28,7 +28,7 @@ export default function ListGrid({ mode, onChange }: LayoutSwitchProps) {
         aria-pressed={mode === "grid"}
       >
         <IconLayoutGrid className="w-4 h-4" />
-        <span className="hidden sm:inline">Grid</span>
+        <span className="hidden md:inline">Grid</span>
       </button>
 
       {/* List View Option */}
@@ -44,7 +44,7 @@ export default function ListGrid({ mode, onChange }: LayoutSwitchProps) {
         aria-pressed={mode === "list"}
       >
         <IconList className="w-4 h-4" />
-        <span className="hidden sm:inline">List</span>
+        <span className="hidden md:inline">List</span>
       </button>
     </div>
   );

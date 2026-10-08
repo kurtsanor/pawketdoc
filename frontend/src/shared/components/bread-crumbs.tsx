@@ -67,7 +67,7 @@ export const Breadcrumbs = ({
                   to={item.href || "#"}
                   className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-gray-900"
                 >
-                  <span>{item.label}</span>
+                  <span className="block max-w-[160px] truncate">{item.label}</span>
                 </Link>
               )}
             </li>

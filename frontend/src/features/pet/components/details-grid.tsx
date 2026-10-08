@@ -20,7 +20,7 @@ interface DetailsGridProps {
  */
 export const DetailsGrid = ({ pet }: DetailsGridProps) => {
   return (
-    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] min-[1300px]:grid-cols-3 gap-3">
       <div className="flex items-center gap-3">
         <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           <IconCalendar size={24} />
@@ -45,14 +45,14 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-1 items-center gap-3">
         <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
           <IconCat size={24} />
         </div>
 
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <dt className="text-base font-medium text-zinc-900">Breed</dt>
-          <dd className="text-sm text-zinc-500">{pet?.breed}</dd>
+          <dd className="text-sm text-zinc-500 truncate">{pet?.breed}</dd>
         </div>
       </div>
 
