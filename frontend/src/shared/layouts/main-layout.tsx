@@ -86,7 +86,7 @@ const MainLayout = () => {
       <div className="flex flex-1">
         <MainSidebar />
         {/* Right Side Main Content */}
-        <div className="flex flex-col flex-1 shadow-md m-0 ml-0 bg-white">
+        <div className="flex min-w-0 flex-col flex-1 shadow-md m-0 ml-0 bg-white">
           <Topbar />
           <main className={`flex flex-1`}>
             <Outlet />
