@@ -1,5 +1,6 @@
 import ListGrid from "@/shared/components/list-grid";
-import { IconDownload, IconSearch } from "@tabler/icons-react";
+import { Spinner } from "@/shared/components/spinner";
+import { IconDownload, IconPlus, IconSearch } from "@tabler/icons-react";
 import { useExportPetData } from "@/features/export/hooks/useExportPetData";
 
 interface PetToolbarProps {
@@ -23,7 +24,7 @@ export const PetToolbar = ({
   const exportPetData = useExportPetData();
 
   return (
-    <div className="flex justify-between items-center mt-5">
+    <div className="flex gap-2 justify-between items-center mt-5">
       <div className="relative max-w-xs w-full">
         {/* Search Icon Container */}
         <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -46,14 +47,24 @@ export const PetToolbar = ({
           disabled={exportPetData.isPending}
           className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <IconDownload size={16} />
-          {exportPetData.isPending ? "Exporting..." : "Export data"}
+          {
+            exportPetData.isPending
+              ? (<>
+                <Spinner />
+                <span className="hidden lg:inline">Exporting...</span>
+              </>)
+              : (<>
+                <IconDownload size={24} />
+                <span className="hidden lg:inline">Export data</span>
+              </>)
+          }
         </button>
         <button
           onClick={() => setIsPetModalOpen(true)}
           className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors border"
         >
-          New Pet
+          <span className="hidden min-[950px]:inline">New Pet</span>
+          <IconPlus className="hidden max-[950px]:inline" />
         </button>
       </div>
     </div>
