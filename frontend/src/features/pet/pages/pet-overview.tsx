@@ -30,8 +30,8 @@ export const PetOverviewPage = ({ isShared }: PetOverviewPageProps) => {
   };
 
   return (
-    <div className="flex flex-col w-full max-w-6xl p-6 gap-4">
-      <div className="flex flex-col gap-8 rounded-md">
+    <div className="flex w-full flex-col p-6 gap-4">
+      <div className="flex w-full flex-col gap-8 rounded-md">
         {/* Header */}
         <OverviewHeader
           pet={result.data!}
@@ -44,8 +44,8 @@ export const PetOverviewPage = ({ isShared }: PetOverviewPageProps) => {
       </div>
 
       {/* Basic Details Section */}
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight mb-1">
+      <div className="flex-1">
+        <h2 className="flex-1 text-xl font-semibold tracking-tight mb-1 truncate">
           {`About ${result.data?.name}`}
         </h2>
         <div className="rounded-md border-zinc-200 bg-white p-4 border">
@@ -54,7 +54,7 @@ export const PetOverviewPage = ({ isShared }: PetOverviewPageProps) => {
       </div>
 
       {/* Biography */}
-      <div>
+      <div className="flex-1">
         <h2 className="text-xl font-semibold mb-1 tracking-tight">Bio</h2>
         <article className="border border-neutral-200 p-4 rounded-md">
           <p className="text-zinc-500">{result.data?.biography}</p>
