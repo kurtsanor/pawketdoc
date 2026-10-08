@@ -31,8 +31,8 @@ export const PetCard = ({ pet }: PetCardProps) => {
       </div>
 
       <article className="py-2">
-        <h2 className="text-lg font-semibold leading-none">{pet.name}</h2>
-        <p className="text-zinc-500 leading-relaxed mb-0.5">{pet.breed}</p>
+        <h2 className="text-lg font-semibold leading-none truncate">{pet.name}</h2>
+        <p className="text-zinc-500 leading-relaxed mb-0.5 truncate">{pet.breed}</p>
         <p className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 font-semibold text-sm">
           {pet.species}
         </p>
