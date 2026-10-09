@@ -154,15 +154,16 @@ const manufacturerNames = [
 
 /**
  * Seeds the vaccine catalog using upserts so it is safe to run on every startup.
- * Existing catalog entries are updated to match the configured manufacturers.
+ * Existing catalog entries are left as they are so changes made by the admin
+ * (active status, manufacturers) are not overwritten on restart.
  */
 export const seedVaccines = async (): Promise<void> => {
   const manufacturerOperations = manufacturerNames.map((manufacturerName) => ({
     updateOne: {
       filter: { manufacturerName },
       update: {
-        $set: { manufacturerName, isActive: true },
-        $setOnInsert: { isVerified: false },
+        $set: { manufacturerName },
+        $setOnInsert: { isActive: true, isVerified: false },
       },
       upsert: true,
     },
@@ -196,13 +197,12 @@ export const seedVaccines = async (): Promise<void> => {
     updateOne: {
       filter: { vaccineName, species },
       update: {
-        $set: {
-          vaccineName,
-          species,
+        $set: { vaccineName, species },
+        $setOnInsert: {
           manufacturerIds: getManufacturerIds(names),
           isActive: true,
+          isVerified: false,
         },
-        $setOnInsert: { isVerified: false },
       },
       upsert: true,
     },

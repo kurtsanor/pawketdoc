@@ -1,10 +1,30 @@
-import { injectable } from "tsyringe";
+import { inject, injectable } from "tsyringe";
+import { Types } from "mongoose";
 import { VaccineModel } from "./vaccine.model.js";
 import { ManufacturerModel } from "./manufacturer/manufacturer.model.js";
-import type { VaccineSpecies } from "./vaccine.types.js";
+import { RecordModel } from "../record/record.model.js";
+import { PetModel } from "../pet/pet.model.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import {
+  auditAction,
+  writeAuditLog,
+  type AuditActor,
+} from "../audit-log/audit-log.helper.js";
+import type {
+  CreateVaccineDto,
+  UpdateVaccineDto,
+  VaccineSpecies,
+} from "./vaccine.types.js";
+
+const httpError = (status: number, message: string) =>
+  Object.assign(new Error(message), { status });
 
 @injectable()
 export class VaccineService {
+  constructor(
+    @inject(AuditLogService) private auditLogService: AuditLogService,
+  ) {}
+
   async findAvailable(species: VaccineSpecies) {
     return VaccineModel.find({ species, isActive: true })
       .select("vaccineName species manufacturerIds isVerified")
@@ -15,6 +35,222 @@ export class VaccineService {
       })
       .sort({ vaccineName: 1 })
       .lean();
+  }
+
+  /**
+   * Retrieves every vaccine, including inactive ones, for the admin catalog.
+   * Each vaccine includes how many vaccination records already use it.
+   * @returns the vaccines with their manufacturers and record counts
+   */
+  async findAll() {
+    const vaccines = await VaccineModel.find()
+      .populate({
+        path: "manufacturerIds",
+        select: "manufacturerName isActive isVerified",
+      })
+      .sort({ species: 1, vaccineName: 1 })
+      .lean();
+
+    const usage = await RecordModel.aggregate([
+      { $match: { type: "Vaccination" } },
+      {
+        $lookup: {
+          from: PetModel.collection.name,
+          localField: "petId",
+          foreignField: "_id",
+          as: "pet",
+        },
+      },
+      { $unwind: "$pet" },
+      {
+        $group: {
+          _id: { vaccineName: "$vaccineName", species: "$pet.species" },
+          total: { $sum: 1 },
+        },
+      },
+    ]);
+    const recordCounts = new Map<string, number>(
+      usage.map((item) => [
+        `${item._id.species}:${item._id.vaccineName}`,
+        item.total,
+      ]),
+    );
+
+    return vaccines.map((vaccine) => ({
+      ...vaccine,
+      recordCount:
+        recordCounts.get(`${vaccine.species}:${vaccine.vaccineName}`) ?? 0,
+    }));
+  }
+
+  /**
+   * Retrieves the active manufacturers an admin can assign to a vaccine.
+   * @returns the active manufacturers sorted by name
+   */
+  async findManufacturers() {
+    return ManufacturerModel.find({ isActive: true })
+      .select("manufacturerName isVerified")
+      .sort({ manufacturerName: 1 })
+      .lean();
+  }
+
+  /**
+   * Creates a new vaccine for the vaccine catalog.
+   * @param payload the vaccine details
+   * @param actor the admin creating the vaccine
+   * @returns the newly created vaccine
+   */
+  async create(payload: CreateVaccineDto, actor: AuditActor) {
+    await this.assertUniqueVaccine(payload.vaccineName, payload.species);
+    await this.assertActiveManufacturers(payload.manufacturerIds);
+
+    const vaccine = await VaccineModel.create({
+      ...payload,
+      manufacturerIds: payload.manufacturerIds.map(
+        (id) => new Types.ObjectId(id),
+      ),
+    });
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("CREATE"),
+      "Vaccine",
+      vaccine._id.toString(),
+      { newValues: vaccine.toObject() },
+    );
+    return vaccine;
+  }
+
+  /**
+   * Updates a vaccine. The name and species of a vaccine that is already used
+   * in vaccination records cannot be changed, so it must be deactivated instead.
+   * @param vaccineId the ID of the vaccine to update
+   * @param payload the fields to update
+   * @param actor the admin updating the vaccine
+   * @returns the updated vaccine
+   */
+  async update(vaccineId: string, payload: UpdateVaccineDto, actor: AuditActor) {
+    const vaccine = await VaccineModel.findById(vaccineId);
+    if (!vaccine) throw httpError(404, "Vaccine not found");
+
+    const previous = vaccine.toObject() as unknown as Record<string, unknown>;
+    const changedKeys = (Object.keys(payload) as (keyof UpdateVaccineDto)[])
+      .filter((key) => payload[key] !== undefined)
+      .filter(
+        (key) => JSON.stringify(previous[key]) !== JSON.stringify(payload[key]),
+      );
+    if (changedKeys.length === 0) return vaccine;
+
+    const nextName = payload.vaccineName ?? vaccine.vaccineName;
+    const nextSpecies = payload.species ?? vaccine.species;
+    if (nextName !== vaccine.vaccineName || nextSpecies !== vaccine.species) {
+      const recordCount = await this.countRecords(
+        vaccine.vaccineName,
+        vaccine.species,
+      );
+      if (recordCount > 0) {
+        throw httpError(
+          409,
+          "This vaccine is already used in vaccination records. Deactivate it instead of changing its name or species",
+        );
+      }
+      await this.assertUniqueVaccine(nextName, nextSpecies, vaccine._id);
+    }
+    if (payload.manufacturerIds) {
+      await this.assertActiveManufacturers(payload.manufacturerIds);
+    }
+
+    const previousValues = Object.fromEntries(
+      changedKeys.map((key) => [key, previous[key]]),
+    );
+    vaccine.set({
+      ...payload,
+      ...(payload.manufacturerIds
+        ? {
+            manufacturerIds: payload.manufacturerIds.map(
+              (id) => new Types.ObjectId(id),
+            ),
+          }
+        : {}),
+    });
+    const updatedVaccine = await vaccine.save();
+
+    const isStatusChange =
+      changedKeys.length === 1 && changedKeys[0] === "isActive";
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction(
+        isStatusChange ? (updatedVaccine.isActive ? "ENABLE" : "DISABLE") : "UPDATE",
+      ),
+      "Vaccine",
+      vaccineId,
+      {
+        previousValues,
+        newValues: Object.fromEntries(
+          changedKeys.map((key) => [key, updatedVaccine.get(key)]),
+        ),
+      },
+    );
+    return updatedVaccine;
+  }
+
+  /**
+   * Ensures no other vaccine has the same name for the same species, ignoring letter case.
+   * @param vaccineName the vaccine name to check
+   * @param species the species the vaccine applies to
+   * @param excludeId the vaccine to ignore, used when editing
+   */
+  private async assertUniqueVaccine(
+    vaccineName: string,
+    species: VaccineSpecies,
+    excludeId?: Types.ObjectId,
+  ) {
+    const duplicate = await VaccineModel.exists({
+      vaccineName,
+      species,
+      ...(excludeId ? { _id: { $ne: excludeId } } : {}),
+    }).collation({ locale: "en", strength: 2 });
+    if (duplicate) {
+      throw httpError(409, "A vaccine with this name already exists for this species");
+    }
+  }
+
+  /**
+   * Ensures every selected manufacturer exists and is active.
+   * @param manufacturerIds the manufacturer IDs to check
+   */
+  private async assertActiveManufacturers(manufacturerIds: string[]) {
+    const count = await ManufacturerModel.countDocuments({
+      _id: { $in: manufacturerIds },
+      isActive: true,
+    });
+    if (count !== manufacturerIds.length) {
+      throw httpError(400, "Select only active manufacturers");
+    }
+  }
+
+  /**
+   * Counts the vaccination records of pets of the given species that use a vaccine name.
+   * @param vaccineName the vaccine name stored on the records
+   * @param species the species of the pets
+   * @returns the number of matching vaccination records
+   */
+  private async countRecords(vaccineName: string, species: VaccineSpecies) {
+    const result = await RecordModel.aggregate([
+      { $match: { type: "Vaccination", vaccineName } },
+      {
+        $lookup: {
+          from: PetModel.collection.name,
+          localField: "petId",
+          foreignField: "_id",
+          as: "pet",
+        },
+      },
+      { $match: { "pet.species": species } },
+      { $count: "total" },
+    ]);
+    return result[0]?.total ?? 0;
   }
 
   async assertSelection(

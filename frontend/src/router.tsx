@@ -40,6 +40,7 @@ import { ShareRecordDetailPage } from "./features/sharing/pages/share-record-det
 import { SharePetDocumentsPage } from "./features/sharing/pages/share-pet-documents";
 import { getSharedPet } from "./features/sharing/api/get-shared-pet";
 import { AuditLogsPage } from "./features/audit-log/pages/audit-logs";
+import { VaccineManagementPage } from "./features/vaccines";
 
 /**
  * Creates a router for the application using React Router.
@@ -186,6 +187,11 @@ const router = createBrowserRouter([
             path: "users",
             element: <UserManagementPage />,
             handle: { breadcrumb: "Users" },
+          },
+          {
+            path: "vaccines",
+            element: <VaccineManagementPage />,
+            handle: { breadcrumb: "Vaccines" },
           },
           {
             path: "audit-logs",

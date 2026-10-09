@@ -8,6 +8,7 @@ import {
   IconRosetteDiscountCheck,
   IconShare2,
   IconUser,
+  IconVaccine,
 } from "@tabler/icons-react";
 
 export const navLinks = [
@@ -66,6 +67,13 @@ export const navLinks = [
     path: "/users",
     icon: IconUser,
     normalizedPath: "users",
+    roles: ["ADMIN"],
+  },
+  {
+    name: "Vaccines",
+    path: "/vaccines",
+    icon: IconVaccine,
+    normalizedPath: "vaccines",
     roles: ["ADMIN"],
   },
   {
