@@ -20,4 +20,67 @@ export class VaccineController {
       next(error);
     }
   };
+
+  /**
+   * Retrieves all vaccines, including inactive ones, for the admin.
+   * @returns the vaccines with their manufacturers and record counts
+   */
+  findAll = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.vaccineService.findAll();
+      res.status(200).json({ message: "Vaccines retrieved successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Retrieves the active manufacturers that can be assigned to a vaccine.
+   * @returns the active manufacturers
+   */
+  findManufacturers = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const data = await this.vaccineService.findManufacturers();
+      res
+        .status(200)
+        .json({ message: "Manufacturers retrieved successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Creates a new vaccine.
+   * @returns a success message and the new vaccine
+   */
+  create = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.vaccineService.create(req.body, req.user!);
+      res.status(201).json({ message: "Vaccine created successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * Updates an existing vaccine, including activating or deactivating it.
+   * @returns a success message and the updated vaccine
+   */
+  update = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const vaccineId: string = req.params.vaccineId as string;
+      const data = await this.vaccineService.update(
+        vaccineId,
+        req.body,
+        req.user!,
+      );
+      res.status(200).json({ message: "Vaccine updated successfully", data });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

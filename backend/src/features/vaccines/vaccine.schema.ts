@@ -4,7 +4,11 @@ import { VACCINE_SPECIES } from "./vaccine.types.js";
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid ObjectId");
 
 const vaccineFields = z.object({
-  vaccineName: z.string().trim().min(1, "Vaccine name is required"),
+  vaccineName: z
+    .string()
+    .trim()
+    .min(1, "Vaccine name is required")
+    .max(100, "Vaccine name must be 100 characters or fewer"),
   manufacturerIds: z
     .array(objectId)
     .min(1, "At least one manufacturer is required")
