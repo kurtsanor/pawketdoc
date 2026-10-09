@@ -15,6 +15,7 @@ import vetRoutes from "./features/veterinarian/vet.router.js";
 import accessRoutes from "./features/access/access.routes.js";
 import auditLogRoutes from "./features/audit-log/audit-log.routes.js";
 import exportRoutes from "./features/export/export.routes.js";
+import vaccineRoutes from "./features/vaccines/vaccine.routes.js";
 
 const app: Application = express();
 
@@ -47,6 +48,7 @@ app.use("/api/shares", sharingRoutes);
 app.use("/api/vets", vetRoutes);
 app.use("/api/audit-logs", auditLogRoutes);
 app.use("/api/exports", exportRoutes);
+app.use("/api/vaccines", vaccineRoutes);
 
 // Global error handler
 app.use(

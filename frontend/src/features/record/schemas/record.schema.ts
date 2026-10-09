@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 const baseRecordSchema = z.object({
-  //   petId: z.string().regex(/^[a-f\d]{24}$/i, "Invalid ObjectId"),
   title: z.string().trim().min(1),
   recordDate: z.date(),
   notes: z.string().trim().min(1),
@@ -10,8 +9,8 @@ const baseRecordSchema = z.object({
 export const recordSchema = z.discriminatedUnion("type", [
   baseRecordSchema.extend({
     type: z.literal("Vaccination"),
-    vaccineName: z.string().trim().min(1),
-    manufacturer: z.string().trim().min(1),
+    vaccineName: z.string().trim().min(1, "Please select a vaccine"),
+    manufacturer: z.string().trim().min(1, "Please select a manufacturer"),
     batchNumber: z.string().trim().min(1),
     nextDueDate: z.date().optional(),
   }),
