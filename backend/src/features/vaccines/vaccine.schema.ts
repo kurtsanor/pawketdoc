@@ -34,3 +34,5 @@ export const updateVaccineSchema = vaccineFields.partial().refine(
 export const vaccineParamsSchema = z.object({ vaccineId: objectId });
 
 export const vaccineQuerySchema = z.object({ species: z.enum(VACCINE_SPECIES) });
+
+
