@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requestVaccineSchema } from "@/features/vaccines/schemas/vaccine.schema";
 
 const baseRecordSchema = z.object({
   title: z.string().trim().min(1),
@@ -9,6 +10,7 @@ const baseRecordSchema = z.object({
 export const recordSchema = z.discriminatedUnion("type", [
   baseRecordSchema.extend({
     type: z.literal("Vaccination"),
+    newVaccine: requestVaccineSchema.optional(),
     vaccineName: z.string().trim().min(1, "Please select a vaccine"),
     manufacturer: z.string().trim().min(1, "Please select a manufacturer"),
     batchNumber: z.string().trim().min(1),

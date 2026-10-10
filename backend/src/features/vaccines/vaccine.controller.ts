@@ -83,4 +83,26 @@ export class VaccineController {
       next(error);
     }
   };
+  
+  /**
+   * Retrieves pending vaccine requests for the admin.
+   * @returns the pending requests
+   */
+  findRequests = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.vaccineService.findRequests();
+      res.json({ message: "Vaccine requests retrieved successfully", data });
+    } catch (error) { next(error); }
+  };
+
+  /**
+   * Adds a reviewed request to the catalog.
+   * @returns the approved vaccine
+   */
+  processRequest = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.vaccineService.processRequest(String(req.params.vaccineId), req.body, req.user!);
+      res.json({ message: "Vaccine added to catalog", data });
+    } catch (error) { next(error); }
+  };
 }

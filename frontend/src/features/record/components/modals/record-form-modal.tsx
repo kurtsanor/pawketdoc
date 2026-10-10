@@ -23,6 +23,8 @@ import { Button } from "@/shared/components/button";
 import { DatePicker } from "@/shared/components/date-picker";
 import { SearchableSelect } from "@/shared/components/searchable-select";
 import { usePet } from "@/features/pet/hooks/usePet";
+import { VaccineRequestModal } from "@/features/vaccines/components/modals/vaccine-request-modal";
+import type { VaccineOption, VaccineDraft, ManufacturerOption } from "@/features/vaccines/types/vaccine.types";
 import { useVaccines } from "@/features/vaccines/hooks/useVaccines";
 
 interface RecordFormModalProps {
@@ -97,6 +99,7 @@ export const RecordFormModal = ({
     watch,
     setValue,
     clearErrors,
+    setError,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<RecordSchema>({
@@ -125,7 +128,16 @@ export const RecordFormModal = ({
   const currentPetId = petId || (typeof record?.petId === "string" ? record.petId : record?.petId?._id);
   const { data: pet, isError: petError } = usePet({ petId: currentPetId || "" });
   const { data: catalog, isLoading: vaccinesLoading, isError: vaccinesError, refetch: retryVaccines } = useVaccines(pet?.data?.species, isOpen && recordType === "Vaccination");
-  const vaccines = catalog?.data ?? [];
+  const [isAddVaccineOpen, setIsAddVaccineOpen] = useState(false);
+  const [draftVaccine, setDraftVaccine] = useState<VaccineOption>();
+  useEffect(() => {
+    if (!isOpen || recordType !== "Vaccination") {
+      setIsAddVaccineOpen(false);
+      setDraftVaccine(undefined);
+      setValue("newVaccine", undefined);
+    }
+  }, [isOpen, recordType, setValue]);
+  const vaccines = [...(catalog?.data ?? []), ...(draftVaccine ? [draftVaccine] : [])];
   const vaccineName = watch("vaccineName");
   const manufacturerName = watch("manufacturer");
   const selectedVaccine = vaccines.find((vaccine) => vaccine.vaccineName === vaccineName);
@@ -178,6 +190,14 @@ export const RecordFormModal = ({
     ? recordTypeOptions.find((option) => option.value === recordType)
     : undefined;
 
+  const addVaccine = (draft: VaccineDraft, manufacturers: ManufacturerOption[]) => {
+    setDraftVaccine({ _id: "draft", ...draft, isVerified: false, manufacturerIds: manufacturers });
+    setValue("newVaccine", draft);
+    setValue("vaccineName", draft.vaccineName, { shouldValidate: true, shouldDirty: true });
+    setValue("manufacturer", manufacturers.length === 1 ? manufacturers[0].manufacturerName : "", { shouldDirty: true });
+    clearErrors("manufacturer");
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -215,28 +235,34 @@ export const RecordFormModal = ({
         {/* Form */}
         <form
           onSubmit={handleSubmit(async (data) => {
-            if (isEditMode && record) {
-              const payload = Object.fromEntries(
-                Object.entries(data).filter(([key]) => key !== "type"),
-              );
-              await updateRecord({ recordId: record._id, payload });
-              await revalidate();
-            } else {
-              const response = await createRecord({
-                ...data,
-                petId: petId!,
-              });
-
-              if (response && attachment) {
-                const formData = new FormData();
-                formData.append("files", attachment);
-                await addAttachment({
-                  recordId: response.data?._id as string,
-                  files: formData,
+            clearErrors("root");
+            try {
+              if (isEditMode && record) {
+                const payload = Object.fromEntries(
+                  Object.entries(data).filter(([key]) => key !== "type"),
+                );
+                await updateRecord({ recordId: record._id, payload });
+                await revalidate();
+              } else {
+                const response = await createRecord({
+                  ...data,
+                  petId: petId!,
                 });
+
+                if (response && attachment) {
+                  const formData = new FormData();
+                  formData.append("files", attachment);
+                  await addAttachment({
+                    recordId: response.data?._id as string,
+                    files: formData,
+                  });
+                }
               }
+              onClose();
+            } catch (error) {
+              const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+              setError("root", { message: message || "Unable to save the record. Please try again." });
             }
-            onClose();
           })}
           className="flex flex-col"
         >
@@ -365,6 +391,7 @@ export const RecordFormModal = ({
                     onBlur={field.onBlur}
                     invalid={fieldState.invalid}
                     onChange={(value) => {
+                      setValue("newVaccine", value === draftVaccine?.vaccineName ? { vaccineName: draftVaccine.vaccineName, species: draftVaccine.species, manufacturerIds: draftVaccine.manufacturerIds.map((item) => item._id) } : undefined);
                       setValue("vaccineName", value, { shouldValidate: Boolean(value), shouldDirty: true });
                       if (value !== field.value) {
                         setValue("manufacturer", "", { shouldValidate: false, shouldDirty: true });
@@ -379,6 +406,8 @@ export const RecordFormModal = ({
                     ]}
                   />
                 )} />
+                {!isEditMode && <button type="button" onClick={() => setIsAddVaccineOpen(true)} disabled={isSubmitting || !pet?.data?.species} className="mt-2 text-sm font-semibold text-accent hover:underline">+Submit vaccine request</button>}
+                {draftVaccine && vaccineName === draftVaccine.vaccineName && <p className="mt-1 text-sm text-zinc-500">This vaccine will only be used in this record until verified by an admin.</p>}
                 {(vaccinesError || petError) && <p role="alert" className="mt-1 text-sm text-red-error">Unable to load vaccines. {vaccinesError && <button type="button" className="underline" onClick={() => retryVaccines()}>Retry</button>}</p>}
                 {catalog && vaccines.length === 0 && <p className="mt-1 text-sm text-zinc-500">No active vaccines are available for this species.</p>}
 
@@ -869,6 +898,8 @@ export const RecordFormModal = ({
             </div>
           )}
 
+          {errors.root && <p role="alert" className="text-sm text-red-error">{errors.root.message}</p>}
+
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-2">
             <button
@@ -886,6 +917,7 @@ export const RecordFormModal = ({
           </div>
         </form>
       </div>
+      {isAddVaccineOpen && (pet?.data?.species === "Dog" || pet?.data?.species === "Cat") && <VaccineRequestModal onClose={() => setIsAddVaccineOpen(false)} species={pet.data.species} onSubmit={addVaccine} />}
     </div>
   );
 };

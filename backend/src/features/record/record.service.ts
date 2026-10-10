@@ -93,22 +93,35 @@ export class RecordService {
   async create(payload: CreateRecordDto, user: RequestUser) {
     await this.assertPetAccess(payload.petId, user);
 
+    let requestedVaccine;
     if (payload.type === "Vaccination") {
       const pet = await PetModel.findById(payload.petId)
         .select("species")
         .lean();
       if (!pet) throw httpError(404, "Pet not found");
-      await this.vaccineService.assertSelection(
-        pet.species,
-        String(payload.vaccineName),
-        String(payload.manufacturer),
-      );
+      if (payload.newVaccine) {
+        requestedVaccine = await this.vaccineService.prepareRequest(
+          payload.newVaccine, pet.species, String(payload.vaccineName), String(payload.manufacturer), user,
+        );
+      } else {
+        await this.vaccineService.assertSelection(pet.species, String(payload.vaccineName), String(payload.manufacturer));
+      }
     }
 
-    const record = await RecordModel.create({
-      ...payload,
-      userId: new Types.ObjectId(user.userId),
-    });
+    const recordPayload = { ...payload };
+    delete recordPayload.newVaccine;
+    const record = await RecordModel.create({ ...recordPayload, userId: new Types.ObjectId(user.userId) });
+    if (requestedVaccine) {
+      try {
+        requestedVaccine.requestRecordId = record._id as Types.ObjectId;
+        await requestedVaccine.save();
+      } catch (error) {
+        await requestedVaccine.deleteOne();
+        await RecordModel.deleteOne({ _id: record._id });
+        throw error;
+      }
+    }
+
     await writeAuditLog(
       this.auditLogService,
       user,

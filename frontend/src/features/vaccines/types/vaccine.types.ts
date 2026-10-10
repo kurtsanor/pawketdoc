@@ -40,3 +40,17 @@ export type VaccinePayload = {
   isActive: boolean;
   isVerified: boolean;
 };
+
+export type VaccineDraft = Pick<VaccinePayload, "vaccineName" | "species" | "manufacturerIds">;
+
+export type VaccineRequest = Omit<ManagedVaccine, "recordCount"> & {
+  requestedAt: string;
+  requestedBy: { firstName: string; lastName: string } | null;
+};
+
+export type ProcessedVaccineRequest = Omit<VaccineRequest, "manufacturerIds" | "requestedBy"> & {
+  manufacturerIds: string[];
+  requestedBy?: string;
+  requestRecordId?: string;
+  approvalStatus: "APPROVED";
+};

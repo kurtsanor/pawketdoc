@@ -5,6 +5,7 @@ import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validateRequest } from "../../middleware/validate.middleware.js";
 import { VaccineController } from "./vaccine.controller.js";
 import {
+  requestVaccineSchema,
   createVaccineSchema,
   updateVaccineSchema,
   vaccineParamsSchema,
@@ -37,7 +38,7 @@ router.get(
 router.get(
   "/manufacturers",
   authenticate,
-  authorizeRoles("ADMIN"),
+  authorizeRoles("ADMIN", "OWNER", "VETERINARIAN"),
   controller.findManufacturers,
 );
 
@@ -65,6 +66,31 @@ router.patch(
   validateRequest(vaccineParamsSchema, "params"),
   validateRequest(updateVaccineSchema),
   controller.update,
+);
+
+/**
+ * Retrieves pending vaccine requests for the admin.
+ * @route GET api/vaccines/requests
+ */
+router.get(
+  "/requests", 
+  authenticate, 
+  authorizeRoles("ADMIN"), 
+  controller.findRequests
+);
+
+/**
+ * Adds a reviewed vaccine request to the catalog.
+ * @route POST api/vaccines/requests/:vaccineId/process
+ * @param vaccineId the ID of the request to process
+ */
+router.post(
+  "/requests/:vaccineId/process",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  validateRequest(vaccineParamsSchema, "params"),
+  validateRequest(requestVaccineSchema),
+  controller.processRequest,
 );
 
 export default router;
