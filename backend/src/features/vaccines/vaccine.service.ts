@@ -1,7 +1,7 @@
 import { inject, injectable } from "tsyringe";
 import { Types } from "mongoose";
 import { VaccineModel } from "./vaccine.model.js";
-import { requestVaccineSchema } from "./vaccine.schema.js";
+import { requestVaccineSchema, processVaccineRequestSchema } from "./vaccine.schema.js";
 import { ManufacturerModel } from "./manufacturer/manufacturer.model.js";
 import { RecordModel } from "../record/record.model.js";
 import { PetModel } from "../pet/pet.model.js";
@@ -320,15 +320,15 @@ export class VaccineService {
    * @param vaccineId the requested vaccine ID
    * @param input the reviewed vaccine details
    * @param actor the admin processing the request
-   * @returns the approved vaccine
+   * @returns the processed vaccine
    */
   async processRequest(vaccineId: string, input: unknown, actor: AuditActor) {
-    const data = requestVaccineSchema.parse(input);
+    const { decision, ...data } = processVaccineRequestSchema.parse(input);
     await this.assertActiveManufacturers(data.manufacturerIds);
     await this.assertUniqueVaccine(data.vaccineName, data.species, new Types.ObjectId(vaccineId));
     const vaccine = await VaccineModel.findOneAndUpdate(
       { _id: vaccineId, approvalStatus: "PENDING" },
-      { $set: { ...data, approvalStatus: "APPROVED", isActive: true, isVerified: true } },
+      { $set: { ...data, approvalStatus: "APPROVED", isActive: decision === "APPROVE", isVerified: decision === "APPROVE" } },
       { new: true, runValidators: true },
     );
     if (!vaccine) throw httpError(409, "This request is no longer pending");

@@ -43,6 +43,8 @@ export type VaccinePayload = {
 
 export type VaccineDraft = Pick<VaccinePayload, "vaccineName" | "species" | "manufacturerIds">;
 
+export type VaccineRequestDecision = "APPROVE" | "REJECT";
+
 export type VaccineRequest = Omit<ManagedVaccine, "recordCount"> & {
   requestedAt: string;
   requestedBy: { firstName: string; lastName: string } | null;

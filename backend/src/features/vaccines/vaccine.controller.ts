@@ -102,7 +102,7 @@ export class VaccineController {
   processRequest = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = await this.vaccineService.processRequest(String(req.params.vaccineId), req.body, req.user!);
-      res.json({ message: "Vaccine added to catalog", data });
+      res.json({ message: data.isActive ? "Vaccine request approved" : "Vaccine request rejected and added to catalog as inactive", data });
     } catch (error) { next(error); }
   };
 }

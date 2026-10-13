@@ -5,7 +5,7 @@ import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validateRequest } from "../../middleware/validate.middleware.js";
 import { VaccineController } from "./vaccine.controller.js";
 import {
-  requestVaccineSchema,
+  processVaccineRequestSchema,
   createVaccineSchema,
   updateVaccineSchema,
   vaccineParamsSchema,
@@ -89,7 +89,7 @@ router.post(
   authenticate,
   authorizeRoles("ADMIN"),
   validateRequest(vaccineParamsSchema, "params"),
-  validateRequest(requestVaccineSchema),
+  validateRequest(processVaccineRequestSchema),
   controller.processRequest,
 );
 

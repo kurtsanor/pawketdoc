@@ -39,7 +39,7 @@ export const VaccineRequestTable = () => {
         species={request.species}
         initialValues={{ vaccineName: request.vaccineName, species: request.species, manufacturerIds: request.manufacturerIds.filter((item) => item.isActive).map((item) => item._id) }}
         onClose={() => setRequest(undefined)}
-        onSubmit={async (payload) => { await processRequest({ vaccineId: request._id, payload }); }}
+        onSubmit={async (payload, _manufacturers, decision = "APPROVE") => { await processRequest({ vaccineId: request._id, payload: { ...payload, decision } }); }}
       />}
     </div>
   );
