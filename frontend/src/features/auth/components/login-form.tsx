@@ -76,7 +76,7 @@ export const LoginForm = () => {
         className="font-medium hover:cursor-pointer"
         isLoading={isPending}
       >
-        Log in
+        Log In
       </Button>
       <p className="text-zinc-500 mt-5 text-center text-sm">
         Dont have an account?{" "}
