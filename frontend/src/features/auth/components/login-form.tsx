@@ -72,7 +72,10 @@ export const LoginForm = () => {
         <span className="ml-2 text-sm text-zinc-600">Remember me</span>
       </label>
 
-      <Button className="font-medium" isLoading={isPending}>
+      <Button
+        className="font-medium hover:cursor-pointer"
+        isLoading={isPending}
+      >
         Log in
       </Button>
       <p className="text-zinc-500 mt-5 text-center text-sm">

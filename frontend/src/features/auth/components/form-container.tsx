@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 /**
  * The container for the authentication form.
  * @param param0 The children to render inside the form container.
@@ -17,14 +19,14 @@ export const FormContainer = ({ children }: { children: React.ReactNode }) => {
           {/* Terms and Privacy */}
           <p className="mt-6 text-sm text-zinc-500 text-center">
             By continuing, you agree to our{" "}
-            <a className="underline" href="/terms">
+            <Link className="underline" to="/terms">
               Terms of Service
-            </a>{" "}
+            </Link>{" "}
             <br />
             and{" "}
-            <a className="underline" href="/privacy">
+            <Link className="underline" to="/privacy">
               Privacy Policy.
-            </a>
+            </Link>
           </p>
         </div>
       </div>
