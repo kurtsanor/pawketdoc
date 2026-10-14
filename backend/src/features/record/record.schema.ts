@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requestVaccineSchema } from "../vaccines/vaccine.schema.js";
 import { RECORD_TYPES } from "./record.types.js";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid ObjectId");
@@ -14,6 +15,7 @@ const baseRecordSchema = z.object({
 export const createRecordSchema = z.discriminatedUnion("type", [
   baseRecordSchema.extend({
     type: z.literal("Vaccination"),
+    newVaccine: requestVaccineSchema.optional(),
     vaccineName: nonEmptyString,
     manufacturer: nonEmptyString,
     batchNumber: nonEmptyString,

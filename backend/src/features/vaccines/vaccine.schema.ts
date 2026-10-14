@@ -21,6 +21,12 @@ const vaccineFields = z.object({
   isVerified: z.boolean(),
 });
 
+export const requestVaccineSchema = vaccineFields.pick({ vaccineName: true, manufacturerIds: true, species: true }).strict();
+
+export const processVaccineRequestSchema = requestVaccineSchema.extend({
+  decision: z.enum(["APPROVE", "REJECT"]).default("APPROVE"),
+});
+
 export const createVaccineSchema = vaccineFields.extend({
   isActive: z.boolean().default(true),
   isVerified: z.boolean().default(false),

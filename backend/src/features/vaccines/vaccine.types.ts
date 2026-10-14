@@ -11,6 +11,10 @@ export type Vaccine = Document<Types.ObjectId> & {
   species: VaccineSpecies;
   isActive: boolean;
   isVerified: boolean;
+  approvalStatus: "APPROVED" | "PENDING";
+  requestedAt?: Date;
+  requestedBy?: Types.ObjectId;
+  requestRecordId?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 };
