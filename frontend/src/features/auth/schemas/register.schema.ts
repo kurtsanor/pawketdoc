@@ -26,6 +26,9 @@ const baseRegisterSchema = z.object({
     .string()
     .min(1, "Password is required")
     .min(8, "Password must be at least 8 characters"),
+
+    // Confirm Password Validation
+    confirmPassword: z.string().min(1, "Please re-type your password"),
 });
 
 // File validation helper for LGU/Vet uploads (Max 5MB, specific formats)
@@ -65,6 +68,16 @@ export const registerSchema = z.discriminatedUnion("role", [
     role: z.literal("LGU"),
     proofOfAuthorization: fileSchema,
   }),
-]);
+])
+
+.superRefine((data, ctx) => {
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Passwords do not match",
+      });
+    }
+ });
 
 export type RegisterPayload = z.infer<typeof registerSchema>;
