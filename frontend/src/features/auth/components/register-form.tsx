@@ -7,6 +7,7 @@ import { registerSchema } from "../schemas/register.schema";
 import { useRegister } from "../hooks/useRegister";
 import { Button } from "@/shared/components/button";
 import { Link } from "react-router-dom";
+import { PasswordInput } from "@/shared/components/password-input";
 
 const ROLE_OPTIONS = [
   { value: "OWNER", label: "Pet Owner" },
@@ -59,6 +60,7 @@ export const RegisterForm = () => {
       location: "",
       email: "",
       password: "",
+      confirmPassword: "",
     },
   });
 
@@ -312,17 +314,32 @@ export const RegisterForm = () => {
         <div className="flex flex-col mb-4">
           <label className="block font-medium mb-1">Password</label>
 
-          <input
-            type="password"
-            className="border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+          <PasswordInput
             placeholder="••••••••"
-            {...register("password")}
+            autoComplete="new-password"
+            {...register("password", { deps: ["confirmPassword"] })}
             disabled={isSubmitting || isPending}
           />
 
           {errors.password && (
+            <p className="text-red-error text-sm mt-1">{errors.password.message}</p>
+          )}
+        </div>
+
+        {/* Re-type Password */}
+        <div className="flex flex-col mb-4">
+          <label className="block font-medium mb-1">Re-type Password</label>
+
+          <PasswordInput
+            placeholder="••••••••"
+            autoComplete="new-password"
+            {...register("confirmPassword")}
+            disabled={isSubmitting || isPending}
+          />
+
+          {errors.confirmPassword && (
             <p className="text-red-error text-sm mt-1">
-              {errors.password.message}
+              {errors.confirmPassword.message}
             </p>
           )}
         </div>

@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "../schemas/login.schema";
 import { Button } from "@/shared/components/button";
 import { Link } from "react-router-dom";
+import { PasswordInput } from "@/shared/components/password-input";
 
 /**
  * The login form component that allows users to enter their email and password to log in.
@@ -50,10 +51,9 @@ export const LoginForm = () => {
 
       <div className="mb-4 flex flex-col">
         <h1 className="mb-1">Password</h1>
-        <input
-          type="password"
-          className="border border-neutral-300 rounded-md py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+        <PasswordInput
           placeholder="••••••••"
+          autoComplete="current-password"
           {...register("password")}
           disabled={isSubmitting || isPending}
         />
