@@ -1,9 +1,6 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useRevalidator } from "react-router-dom";
 import {
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
   IconArrowLeft,
   IconGenderMale,
   IconGenderFemale,
@@ -23,6 +20,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useCreatePet } from "../../hooks/useCreatePet";
 import { Button } from "@/shared/components/button";
+import { DatePicker } from "@/shared/components/date-picker";
 import type { Pet } from "../../types/pet.types";
 import { useUpdatePet } from "../../hooks/useUpdatePet";
 
@@ -34,34 +32,6 @@ interface PetFormModalProps {
 
 type Species = "Dog" | "Cat" | "";
 type Gender = "Male" | "Female";
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const getDaysInMonth = (year: number, month: number) =>
-  new Date(year, month + 1, 0).getDate();
-
-const getFirstDayOfMonth = (year: number, month: number) =>
-  new Date(year, month, 1).getDay();
-
-const formatDisplayDate = (date: Date) =>
-  date.toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 
 export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
   const { mutateAsync: createPet, isPending } = useCreatePet();
@@ -93,39 +63,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
   const birthdate = watch("birthdate");
 
   const [photo, setPhoto] = useState<string | null>(pet?.photoUrl || null);
-  const [showCalendar, setShowCalendar] = useState(false);
-
-  const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
-  const [calendarYear, setCalendarYear] = useState(new Date().getFullYear());
-
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const calendarRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setShowCalendar(false);
-      return;
-    }
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        calendarRef.current &&
-        !calendarRef.current.contains(e.target as Node) &&
-        inputRef.current &&
-        !inputRef.current.contains(e.target as Node)
-      ) {
-        setShowCalendar(false);
-      }
-    };
-
-    if (showCalendar) {
-      document.addEventListener("mousedown", handleClickOutside);
-
-      return () =>
-        document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [isOpen, showCalendar]);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -166,81 +104,6 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
       console.error("Error creating/updating pet:", error);
     } finally {
       onClose();
-    }
-  };
-
-  const handleSelectDate = (day: number) => {
-    const newDate = new Date(calendarYear, calendarMonth, day);
-
-    setValue("birthdate", newDate, {
-      shouldValidate: true,
-      shouldDirty: true,
-      shouldTouch: true,
-    });
-
-    setShowCalendar(false);
-  };
-
-  const daysInMonth = getDaysInMonth(calendarYear, calendarMonth);
-  const firstDay = getFirstDayOfMonth(calendarYear, calendarMonth);
-
-  const renderCalendarDays = () => {
-    const blanks = Array.from({ length: firstDay }, (_, i) => (
-      <div key={`blank-${i}`} className="h-9 w-9" />
-    ));
-
-    const days = Array.from({ length: daysInMonth }, (_, i) => {
-      const day = i + 1;
-      const today = new Date();
-
-      const isToday =
-        day === today.getDate() &&
-        calendarMonth === today.getMonth() &&
-        calendarYear === today.getFullYear();
-
-      const isSelected =
-        birthdate &&
-        birthdate instanceof Date &&
-        birthdate.getDate() === day &&
-        birthdate.getMonth() === calendarMonth &&
-        birthdate.getFullYear() === calendarYear;
-
-      return (
-        <button
-          key={day}
-          type="button"
-          onClick={() => handleSelectDate(day)}
-          className={`relative h-9 w-9 rounded-md text-xs font-medium transition-colors ${
-            isSelected
-              ? "bg-accent text-white"
-              : isToday
-                ? "bg-accent/10 text-accent ring-1 ring-inset ring-accent/20"
-                : "text-zinc-700 hover:bg-zinc-100"
-          }`}
-        >
-          {day}
-        </button>
-      );
-    });
-
-    return [...blanks, ...days];
-  };
-
-  const goPrevMonth = () => {
-    if (calendarMonth === 0) {
-      setCalendarMonth(11);
-      setCalendarYear((y) => y - 1);
-    } else {
-      setCalendarMonth((m) => m - 1);
-    }
-  };
-
-  const goNextMonth = () => {
-    if (calendarMonth === 11) {
-      setCalendarMonth(0);
-      setCalendarYear((y) => y + 1);
-    } else {
-      setCalendarMonth((m) => m + 1);
     }
   };
 
@@ -440,74 +303,21 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
             )}
           </div>
           {/* Date of Birth */}
-          <div className="relative mb-4">
-            <label className="mb-1 block text-sm font-semibold">
-              Date of Birth <span className="text-red-400">*</span>
-            </label>
-
-            <button
-              type="button"
-              ref={inputRef}
-              onClick={() => setShowCalendar((prev) => !prev)}
+          <div className="mb-4">
+            <DatePicker
+              label="Date of Birth"
+              required
+              selectedDate={birthdate}
+              onSelectDate={(date) =>
+                setValue("birthdate", date, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true,
+                })
+              }
               disabled={isSubmitting || isPending || isUpdating}
-              className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 py-2 text-left hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <span className={birthdate ? "text-zinc-900" : "text-zinc-400"}>
-                {birthdate ? formatDisplayDate(birthdate) : "Select date"}
-              </span>
-
-              <IconChevronDown size={16} className="text-zinc-400" />
-            </button>
-
-            {showCalendar && (
-              <div
-                ref={calendarRef}
-                className="absolute z-20 mt-2 w-72 overflow-hidden rounded-md border border-neutral-300 bg-white p-3 shadow-lg"
-              >
-                <div className="mb-2 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={goPrevMonth}
-                    className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-                  >
-                    <IconChevronLeft size={18} />
-                  </button>
-
-                  <div className="text-sm font-semibold text-zinc-800">
-                    {MONTHS[calendarMonth]} {calendarYear}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={goNextMonth}
-                    className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-                  >
-                    <IconChevronRight size={18} />
-                  </button>
-                </div>
-
-                <div className="mb-1 grid grid-cols-7 gap-1">
-                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                    <div
-                      key={d}
-                      className="flex h-9 w-9 items-center justify-center text-xs font-medium text-zinc-400"
-                    >
-                      {d}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-7 gap-1">
-                  {renderCalendarDays()}
-                </div>
-              </div>
-            )}
-
-            {errors.birthdate && (
-              <p className="text-red-error text-sm mt-1">
-                {errors.birthdate.message}
-              </p>
-            )}
+              error={errors.birthdate?.message}
+            />
           </div>
           {/* Gender */}
           {/* Gender */}
