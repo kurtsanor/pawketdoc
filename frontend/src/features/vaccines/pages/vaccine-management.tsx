@@ -52,7 +52,9 @@ export const VaccineManagementPage = () => {
 
   const vaccines = (vaccineResponse?.data ?? []).filter(
     (vaccine) =>
-      vaccine.vaccineName.toLowerCase().includes(searchQuery.trim().toLowerCase()) &&
+      vaccine.vaccineName
+        .toLowerCase()
+        .includes(searchQuery.trim().toLowerCase()) &&
       (speciesFilter === "ALL" || vaccine.species === speciesFilter) &&
       (statusFilter === "ALL" ||
         (statusFilter === "Active" ? vaccine.isActive : !vaccine.isActive)),
@@ -74,7 +76,11 @@ export const VaccineManagementPage = () => {
           subtitle="Manage the vaccines available in vaccination records."
         />
 
-        <div className="mt-5 flex gap-2 border-b border-neutral-200" role="group" aria-label="Vaccine views">
+        <div
+          className="mt-5 flex gap-2 border-b border-neutral-200"
+          role="group"
+          aria-label="Vaccine views"
+        >
           {(["catalog", "requests"] as const).map((tab) => (
             <button
               key={tab}
@@ -135,20 +141,22 @@ export const VaccineManagementPage = () => {
                       <p className="px-2 py-1 text-xs font-semibold text-zinc-400">
                         Species
                       </p>
-                      {(["ALL", "Dog", "Cat"] as SpeciesFilter[]).map((species) => (
-                        <button
-                          key={species}
-                          onClick={() => setSpeciesFilter(species)}
-                          className={`w-full rounded-md p-1.5 text-left font-medium tracking-tight ${
-                            speciesFilter === species
-                              ? "bg-accent text-white"
-                              : "text-zinc-700 hover:bg-zinc-100"
-                          } hover:cursor-pointer`}
-                          role="menuitem"
-                        >
-                          {species === "ALL" ? "All species" : species}
-                        </button>
-                      ))}
+                      {(["ALL", "Dog", "Cat"] as SpeciesFilter[]).map(
+                        (species) => (
+                          <button
+                            key={species}
+                            onClick={() => setSpeciesFilter(species)}
+                            className={`w-full rounded-md p-1.5 text-left font-medium tracking-tight ${
+                              speciesFilter === species
+                                ? "bg-accent text-white"
+                                : "text-zinc-700 hover:bg-zinc-100"
+                            } hover:cursor-pointer`}
+                            role="menuitem"
+                          >
+                            {species === "ALL" ? "All species" : species}
+                          </button>
+                        ),
+                      )}
                       <p className="mt-1 px-2 py-1 text-xs font-semibold text-zinc-400">
                         Status
                       </p>
@@ -186,10 +194,16 @@ export const VaccineManagementPage = () => {
             </div>
 
             {/* Table */}
-            {isLoading && !vaccineResponse ? <p className="mt-5">Loading vaccines...</p> : isError ? (
+            {isLoading && !vaccineResponse ? (
+              <p className="mt-5">Loading vaccines...</p>
+            ) : isError ? (
               <p role="alert" className="mt-5 text-sm text-red-error">
                 Unable to load vaccines.{" "}
-                <button type="button" className="underline" onClick={() => refetch()}>
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => refetch()}
+                >
                   Retry
                 </button>
               </p>

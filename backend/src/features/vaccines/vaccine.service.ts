@@ -1,7 +1,10 @@
 import { inject, injectable } from "tsyringe";
 import { Types } from "mongoose";
 import { VaccineModel } from "./vaccine.model.js";
-import { requestVaccineSchema, processVaccineRequestSchema } from "./vaccine.schema.js";
+import {
+  requestVaccineSchema,
+  processVaccineRequestSchema,
+} from "./vaccine.schema.js";
 import { ManufacturerModel } from "./manufacturer/manufacturer.model.js";
 import { RecordModel } from "../record/record.model.js";
 import { PetModel } from "../pet/pet.model.js";
@@ -27,7 +30,11 @@ export class VaccineService {
   ) {}
 
   async findAvailable(species: VaccineSpecies) {
-    return VaccineModel.find({ species, isActive: true, approvalStatus: { $ne: "PENDING" } })
+    return VaccineModel.find({
+      species,
+      isActive: true,
+      approvalStatus: { $ne: "PENDING" },
+    })
       .select("vaccineName species manufacturerIds isVerified")
       .populate({
         path: "manufacturerIds",
@@ -44,7 +51,9 @@ export class VaccineService {
    * @returns the vaccines with their manufacturers and record counts
    */
   async findAll() {
-    const vaccines = await VaccineModel.find({ approvalStatus: { $ne: "PENDING" } })
+    const vaccines = await VaccineModel.find({
+      approvalStatus: { $ne: "PENDING" },
+    })
       .populate({
         path: "manufacturerIds",
         select: "manufacturerName isActive isVerified",
@@ -130,10 +139,15 @@ export class VaccineService {
    * @param actor the admin updating the vaccine
    * @returns the updated vaccine
    */
-  async update(vaccineId: string, payload: UpdateVaccineDto, actor: AuditActor) {
+  async update(
+    vaccineId: string,
+    payload: UpdateVaccineDto,
+    actor: AuditActor,
+  ) {
     const vaccine = await VaccineModel.findById(vaccineId);
     if (!vaccine) throw httpError(404, "Vaccine not found");
-    if (vaccine.approvalStatus === "PENDING") throw httpError(409, "Process the pending request first");
+    if (vaccine.approvalStatus === "PENDING")
+      throw httpError(409, "Process the pending request first");
 
     const previous = vaccine.toObject() as unknown as Record<string, unknown>;
     const changedKeys = (Object.keys(payload) as (keyof UpdateVaccineDto)[])
@@ -183,7 +197,11 @@ export class VaccineService {
       this.auditLogService,
       actor,
       auditAction(
-        isStatusChange ? (updatedVaccine.isActive ? "ENABLE" : "DISABLE") : "UPDATE",
+        isStatusChange
+          ? updatedVaccine.isActive
+            ? "ENABLE"
+            : "DISABLE"
+          : "UPDATE",
       ),
       "Vaccine",
       vaccineId,
@@ -215,7 +233,10 @@ export class VaccineService {
       ...(excludeId ? { _id: { $ne: excludeId } } : {}),
     }).collation({ locale: "en", strength: 2 });
     if (duplicate) {
-      throw httpError(409, "A vaccine with this name already exists for this species");
+      throw httpError(
+        409,
+        "A vaccine with this name already exists for this species",
+      );
     }
   }
 
@@ -262,22 +283,28 @@ export class VaccineService {
     manufacturerName: string,
   ) {
     if (species !== "Dog" && species !== "Cat") {
-      throw Object.assign(new Error("Species must be Dog or Cat"), { status: 400 });
+      throw Object.assign(new Error("Species must be Dog or Cat"), {
+        status: 400,
+      });
     }
     const manufacturer = await ManufacturerModel.findOne({
       manufacturerName,
       isActive: true,
     });
-    const vaccine = manufacturer && await VaccineModel.exists({
-      vaccineName,
-      species,
-      approvalStatus: { $ne: "PENDING" },
-      isActive: true,
-      manufacturerIds: manufacturer._id,
-    });
+    const vaccine =
+      manufacturer &&
+      (await VaccineModel.exists({
+        vaccineName,
+        species,
+        approvalStatus: { $ne: "PENDING" },
+        isActive: true,
+        manufacturerIds: manufacturer._id,
+      }));
     if (!vaccine) {
       throw Object.assign(
-        new Error("Select an active vaccine and one of its active manufacturers for this pet's species"),
+        new Error(
+          "Select an active vaccine and one of its active manufacturers for this pet's species",
+        ),
         { status: 400 },
       );
     }
@@ -292,15 +319,38 @@ export class VaccineService {
    * @param actor the user submitting the request
    * @returns the pending vaccine document
    */
-  async prepareRequest(input: unknown, species: string, vaccineName: string, manufacturer: string, actor: AuditActor) {
-    if (actor.role !== "OWNER" && actor.role !== "VETERINARIAN") throw httpError(403, "Only owners and vets can request vaccines");
+  async prepareRequest(
+    input: unknown,
+    species: string,
+    vaccineName: string,
+    manufacturer: string,
+    actor: AuditActor,
+  ) {
+    if (actor.role !== "OWNER" && actor.role !== "VETERINARIAN")
+      throw httpError(403, "Only owners and vets can request vaccines");
     const data = requestVaccineSchema.parse(input);
-    if (data.species !== species || data.vaccineName !== vaccineName) throw httpError(400, "Vaccine details must match this record");
+    if (data.species !== species || data.vaccineName !== vaccineName)
+      throw httpError(400, "Vaccine details must match this record");
     await this.assertActiveManufacturers(data.manufacturerIds);
     await this.assertUniqueVaccine(data.vaccineName, data.species);
-    const selected = await ManufacturerModel.exists({ _id: { $in: data.manufacturerIds }, manufacturerName: manufacturer, isActive: true });
-    if (!selected) throw httpError(400, "Select one of the requested vaccine's manufacturers");
-    return new VaccineModel({ ...data, isActive: false, isVerified: false, approvalStatus: "PENDING", requestedAt: new Date(), requestedBy: actor.userId });
+    const selected = await ManufacturerModel.exists({
+      _id: { $in: data.manufacturerIds },
+      manufacturerName: manufacturer,
+      isActive: true,
+    });
+    if (!selected)
+      throw httpError(
+        400,
+        "Select one of the requested vaccine's manufacturers",
+      );
+    return new VaccineModel({
+      ...data,
+      isActive: false,
+      isVerified: false,
+      approvalStatus: "PENDING",
+      requestedAt: new Date(),
+      requestedBy: actor.userId,
+    });
   }
 
   /**
@@ -309,7 +359,10 @@ export class VaccineService {
    */
   async findRequests() {
     return VaccineModel.find({ approvalStatus: "PENDING" })
-      .populate({ path: "manufacturerIds", select: "manufacturerName isActive isVerified" })
+      .populate({
+        path: "manufacturerIds",
+        select: "manufacturerName isActive isVerified",
+      })
       .populate({ path: "requestedBy", select: "firstName lastName" })
       .sort({ requestedAt: 1 })
       .lean();
@@ -325,14 +378,32 @@ export class VaccineService {
   async processRequest(vaccineId: string, input: unknown, actor: AuditActor) {
     const { decision, ...data } = processVaccineRequestSchema.parse(input);
     await this.assertActiveManufacturers(data.manufacturerIds);
-    await this.assertUniqueVaccine(data.vaccineName, data.species, new Types.ObjectId(vaccineId));
+    await this.assertUniqueVaccine(
+      data.vaccineName,
+      data.species,
+      new Types.ObjectId(vaccineId),
+    );
     const vaccine = await VaccineModel.findOneAndUpdate(
       { _id: vaccineId, approvalStatus: "PENDING" },
-      { $set: { ...data, approvalStatus: "APPROVED", isActive: decision === "APPROVE", isVerified: decision === "APPROVE" } },
+      {
+        $set: {
+          ...data,
+          approvalStatus: "APPROVED",
+          isActive: decision === "APPROVE",
+          isVerified: decision === "APPROVE",
+        },
+      },
       { new: true, runValidators: true },
     );
     if (!vaccine) throw httpError(409, "This request is no longer pending");
-    await writeAuditLog(this.auditLogService, actor, auditAction("UPDATE"), "Vaccine", vaccineId, { newValues: vaccine.toObject() });
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("UPDATE"),
+      "Vaccine",
+      vaccineId,
+      { newValues: vaccine.toObject() },
+    );
     return vaccine;
   }
 }

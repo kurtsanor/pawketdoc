@@ -16,6 +16,10 @@ import accessRoutes from "./features/access/access.routes.js";
 import auditLogRoutes from "./features/audit-log/audit-log.routes.js";
 import exportRoutes from "./features/export/export.routes.js";
 import vaccineRoutes from "./features/vaccines/vaccine.routes.js";
+import {
+  apiRateLimiter,
+  authRateLimiter,
+} from "./middleware/rate-limit.middleware.js";
 
 const app: Application = express();
 
@@ -36,7 +40,8 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-app.use("/api/auth", authRoutes);
+app.use("/api", apiRateLimiter);
+app.use("/api/auth", authRateLimiter, authRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/records", recordRoutes);

@@ -28,7 +28,9 @@ export class VaccineController {
   findAll = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = await this.vaccineService.findAll();
-      res.status(200).json({ message: "Vaccines retrieved successfully", data });
+      res
+        .status(200)
+        .json({ message: "Vaccines retrieved successfully", data });
     } catch (error) {
       next(error);
     }
@@ -83,7 +85,7 @@ export class VaccineController {
       next(error);
     }
   };
-  
+
   /**
    * Retrieves pending vaccine requests for the admin.
    * @returns the pending requests
@@ -92,7 +94,9 @@ export class VaccineController {
     try {
       const data = await this.vaccineService.findRequests();
       res.json({ message: "Vaccine requests retrieved successfully", data });
-    } catch (error) { next(error); }
+    } catch (error) {
+      next(error);
+    }
   };
 
   /**
@@ -101,8 +105,19 @@ export class VaccineController {
    */
   processRequest = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await this.vaccineService.processRequest(String(req.params.vaccineId), req.body, req.user!);
-      res.json({ message: data.isActive ? "Vaccine request approved" : "Vaccine request rejected and added to catalog as inactive", data });
-    } catch (error) { next(error); }
+      const data = await this.vaccineService.processRequest(
+        String(req.params.vaccineId),
+        req.body,
+        req.user!,
+      );
+      res.json({
+        message: data.isActive
+          ? "Vaccine request approved"
+          : "Vaccine request rejected and added to catalog as inactive",
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 }

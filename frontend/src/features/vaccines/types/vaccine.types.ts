@@ -3,7 +3,11 @@ export type VaccineOption = {
   vaccineName: string;
   species: "Dog" | "Cat";
   isVerified: boolean;
-  manufacturerIds: { _id: string; manufacturerName: string; isVerified: boolean }[];
+  manufacturerIds: {
+    _id: string;
+    manufacturerName: string;
+    isVerified: boolean;
+  }[];
 };
 
 /**
@@ -41,7 +45,10 @@ export type VaccinePayload = {
   isVerified: boolean;
 };
 
-export type VaccineDraft = Pick<VaccinePayload, "vaccineName" | "species" | "manufacturerIds">;
+export type VaccineDraft = Pick<
+  VaccinePayload,
+  "vaccineName" | "species" | "manufacturerIds"
+>;
 
 export type VaccineRequestDecision = "APPROVE" | "REJECT";
 
@@ -50,7 +57,10 @@ export type VaccineRequest = Omit<ManagedVaccine, "recordCount"> & {
   requestedBy: { firstName: string; lastName: string } | null;
 };
 
-export type ProcessedVaccineRequest = Omit<VaccineRequest, "manufacturerIds" | "requestedBy"> & {
+export type ProcessedVaccineRequest = Omit<
+  VaccineRequest,
+  "manufacturerIds" | "requestedBy"
+> & {
   manufacturerIds: string[];
   requestedBy?: string;
   requestRecordId?: string;

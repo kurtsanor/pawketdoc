@@ -129,6 +129,9 @@ Optional variables (not in the template):
 | `FRONTEND_URL` | `http://localhost:5173` | Allowed CORS origin |
 | `APPOINTMENT_REMINDER_TIMEZONE` | `Asia/Manila` | Time zone for the 8:00 AM reminders |
 | `NODE_ENV` | | Set to `production` when deployed so login cookies are sent securely |
+| `RATE_LIMIT_WINDOW_MS` | `900000` | Rate-limit window in milliseconds for API and authentication requests |
+| `RATE_LIMIT_MAX_REQUESTS` | `100` | Maximum requests per window for `/api` |
+| `AUTH_RATE_LIMIT_MAX_REQUESTS` | `10` | Maximum requests per window for `/api/auth` |
 
 If `INIT_ADMIN_EMAIL` and `INIT_ADMIN_PASSWORD` are not set, the admin login uses the defaults in `backend/src/seed/seed-admin.ts`. Change them for any shared or deployed environment.
 

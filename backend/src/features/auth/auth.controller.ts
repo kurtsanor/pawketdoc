@@ -52,7 +52,7 @@ export class AuthController {
       res.cookie("accessToken", response.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "lax" : "lax",
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
       });
 
@@ -91,11 +91,10 @@ export class AuthController {
 
   setupAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await this.authService.setupAccount(
-        req.body.token,
-        req.body.password,
-      );
-      res.json({ message: "Account setup completed successfully. You can now log in." });
+      await this.authService.setupAccount(req.body.token, req.body.password);
+      res.json({
+        message: "Account setup completed successfully. You can now log in.",
+      });
     } catch (error) {
       next(error);
     }

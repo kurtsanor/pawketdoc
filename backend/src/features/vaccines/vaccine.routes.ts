@@ -73,10 +73,10 @@ router.patch(
  * @route GET api/vaccines/requests
  */
 router.get(
-  "/requests", 
-  authenticate, 
-  authorizeRoles("ADMIN"), 
-  controller.findRequests
+  "/requests",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  controller.findRequests,
 );
 
 /**
