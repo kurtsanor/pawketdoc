@@ -9,6 +9,7 @@ interface PetNavButtonProps {
       IconProps & React.RefAttributes<SVGSVGElement>
     >;
   };
+  onNavigate?: () => void;
 }
 
 /**
@@ -16,11 +17,12 @@ interface PetNavButtonProps {
  * @param param0 the props for the PetNavButton component, including the link object with name and path.
  * @returns the rendered PetNavButton component.
  */
-export const PetNavButton = ({ link }: PetNavButtonProps) => {
+export const PetNavButton = ({ link, onNavigate }: PetNavButtonProps) => {
   return (
     <li key={link.name}>
       <NavLink
         to={link.path}
+        onClick={onNavigate}
         end={link.path === "."}
         className={({ isActive }) =>
           `group mb-1 flex h-10 items-center p-2 transition-colors hover:bg-neutral-100 ${
