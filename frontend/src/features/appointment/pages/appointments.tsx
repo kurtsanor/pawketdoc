@@ -13,6 +13,8 @@ import { Header } from "@/shared/components/header";
 import CalendarToolbar from "@/shared/components/calendar-toolbar";
 import { useAppointments } from "../hooks/useAppointments";
 import { useParams } from "react-router-dom";
+import type { Appointment } from "../types/appointment.types";
+import { AppointmentDetailsModal } from "../components/modals/appointment-details-modal";
 
 interface AppointmentFormState {
   title: string;
@@ -67,6 +69,8 @@ export const PetAppointmentsPage = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<View>(Views.MONTH);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] =
+    useState<Appointment | null>(null);
   const [formState, setFormState] = useState<AppointmentFormState>(() =>
     getFormDefaults(new Date()),
   );
@@ -120,6 +124,9 @@ export const PetAppointmentsPage = () => {
           onSelectSlot={(slotInfo) => {
             openNewAppointmentModal(slotInfo.start);
           }}
+          onSelectEvent={(event) =>
+            setSelectedAppointment(event.resource as Appointment)
+          }
           startAccessor="start"
           endAccessor="end"
           components={{
@@ -135,6 +142,12 @@ export const PetAppointmentsPage = () => {
           onClose={() => setIsFormOpen(false)}
           toISODate={toISODate}
           parseTimeValue={parseTimeValue}
+        />
+      )}
+      {selectedAppointment && (
+        <AppointmentDetailsModal
+          appointment={selectedAppointment}
+          onClose={() => setSelectedAppointment(null)}
         />
       )}
     </div>
