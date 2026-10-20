@@ -87,7 +87,7 @@ export const OverviewHeader = ({
       <header className="relative flex flex-col items-center gap-6 xl:flex-row xl:items-start xl:justify-between xl:gap-0">
         <div className="flex min-w-0 max-w-full flex-1 flex-col items-center gap-3 text-center sm:flex-row sm:gap-4 sm:text-left xl:pr-8">
           <img
-            src={pet.photoUrl || "/src/assets/cat.jpg"}
+            src={pet.photoUrl || "/pet-placeholder.svg"}
             alt="Pet"
             className="aspect-[4/3] h-auto w-24 rounded-md object-cover sm:h-16 sm:w-25"
           />
@@ -111,7 +111,10 @@ export const OverviewHeader = ({
               <span>Edit</span>
             </button>
             {/* Share Record Dropdown */}
-            <div className="relative order-1 flex-1 max-h-full xl:order-2 xl:flex-none" ref={dropdownRef}>
+            <div
+              className="relative order-1 flex-1 max-h-full xl:order-2 xl:flex-none"
+              ref={dropdownRef}
+            >
               <button
                 onClick={() => setIsShareDropdownOpen((prev) => !prev)}
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 font-medium text-white transition-colors hover:cursor-pointer hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 xl:w-auto"
@@ -159,7 +162,10 @@ export const OverviewHeader = ({
                 </div>
               )}
             </div>
-            <div className="absolute right-0 top-0 shrink-0 xl:static xl:order-3" ref={actionsDropdownRef}>
+            <div
+              className="absolute right-0 top-0 shrink-0 xl:static xl:order-3"
+              ref={actionsDropdownRef}
+            >
               <button
                 onClick={() => {
                   setIsActionsDropdownOpen((prev) => !prev);
