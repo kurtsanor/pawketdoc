@@ -23,7 +23,7 @@ export const PetNavButton = ({ link }: PetNavButtonProps) => {
         to={link.path}
         end={link.path === "."}
         className={({ isActive }) =>
-          `group mb-1 flex h-10 items-center border-l-3 p-2 transition-colors hover:bg-neutral-100 ${
+          `group mb-1 flex h-10 items-center p-2 transition-colors hover:bg-neutral-100 ${
             isActive ? "border-accent bg-neutral-100" : "border-transparent"
           }`
         }

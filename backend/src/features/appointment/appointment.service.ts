@@ -27,7 +27,9 @@ export class AppointmentService {
     actor: AuditActor,
   ): Promise<Appointment> {
     const { petId, date, time, ...rest } = payload;
-    const dateTime = new Date(`${date}T${time}`);
+    // Appointment dates and times are entered in the application's Philippine
+    // timezone. Include the offset so parsing does not depend on the server timezone.
+    const dateTime = new Date(`${date}T${time}:00+08:00`);
 
     const appointment = new AppointmentModel({
       petId,
