@@ -194,9 +194,9 @@ export const ShareRecordDetailPage = () => {
       <div className="w-full max-w-6xl min-w-0 p-0">
         <Link
           to=".."
-          className="mb-4 inline-flex max-w-full items-center gap-2 font-medium text-accent hover:text-green-700"
+          className="mb-5 inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 sm:px-4"
         >
-          <IconArrowLeft size={18} />
+          <IconArrowLeft size={20} />
           <span className="truncate">Back to records</span>
         </Link>
 
