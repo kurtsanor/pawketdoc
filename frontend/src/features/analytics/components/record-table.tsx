@@ -18,8 +18,8 @@ interface RecordTableProps {
  */
 export const RecordTable = ({ records }: RecordTableProps) => {
   return (
-    <div className="mt-1 overflow-hidden rounded-md border border-neutral-200">
-      <table className="min-w-full">
+    <div className="mt-1 overflow-x-auto rounded-md border border-neutral-200">
+      <table className="min-w-full sm:min-w-[30rem]">
         <thead className="bg-off-white">
           <tr>
             <th className="border-r border-neutral-100 p-3 text-left font-semibold tracking-tight">

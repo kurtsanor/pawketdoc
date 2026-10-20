@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Topbar } from "./topbar";
 import { MainSidebar } from "../components/main-sidebar";
+import { BottomBar } from "../components/bottom-bar";
 import { IconChevronDown, IconLogout } from "@tabler/icons-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
@@ -88,11 +89,12 @@ const MainLayout = () => {
         {/* Right Side Main Content */}
         <div className="flex min-w-0 flex-col flex-1 shadow-md m-0 ml-0 bg-white">
           <Topbar />
-          <main className={`flex flex-1`}>
+          <main className="flex flex-1 pb-16 md:pb-0">
             <Outlet />
           </main>
         </div>
       </div>
+      <BottomBar />
     </div>
   );
 };

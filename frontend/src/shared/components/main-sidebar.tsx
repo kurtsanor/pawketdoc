@@ -33,7 +33,7 @@ export const MainSidebar = () => {
 
   return (
     <aside
-      className={`flex max-h-[calc(100vh-56px)] sticky top-[56px] flex-col p-3 transition-all duration-300 ${isCollapsed ? "w-16" : "w-56"}`}
+      className={`hidden max-h-[calc(100vh-56px)] sticky top-[56px] flex-col p-3 transition-all duration-300 md:flex ${isCollapsed ? "w-16" : "w-56"}`}
     >
       <div
         className={`mt-0.5 ${isCollapsed ? "items-center" : "-ml-2"} flex flex-col gap-1`}

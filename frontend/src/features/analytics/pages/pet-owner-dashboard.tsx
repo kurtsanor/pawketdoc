@@ -40,7 +40,7 @@ export const PetOwnerDashboardPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-6xl m-6">
+      <div className="m-4 w-full max-w-6xl sm:m-6">
         {/* Header */}
         <div className="mb-6">
           <Header
@@ -57,7 +57,7 @@ export const PetOwnerDashboardPage = () => {
             <MetricGrid stats={stats} />
 
             {/* Recent Health Records */}
-            <section className="overflow-hidden rounded-md bg-white">
+            <section className="min-w-0 overflow-hidden rounded-md bg-white">
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">
