@@ -40,7 +40,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
           <img
             src={userImage}
-            alt={pet.petId.userId?.firstName || "Unknown User"}
+            alt={pet.petId.userId?.firstName || "Anonymous User"}
             className="h-full w-full object-cover"
           />
         </div>
