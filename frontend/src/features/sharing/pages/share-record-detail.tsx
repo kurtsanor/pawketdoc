@@ -194,17 +194,17 @@ export const ShareRecordDetailPage = () => {
       <div className="w-full max-w-6xl min-w-0 p-0">
         <Link
           to=".."
-          className="mb-4 inline-flex items-center gap-2 font-medium text-accent hover:text-green-700"
+          className="mb-4 inline-flex max-w-full items-center gap-2 font-medium text-accent hover:text-green-700"
         >
           <IconArrowLeft size={18} />
-          Back to records
+          <span className="truncate">Back to records</span>
         </Link>
 
         <div className="rounded-md border-neutral-200 p-0">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="min-w-0 wrap-break-word text-2xl font-semibold tracking-tight sm:text-3xl">
+            <div className="min-w-0 flex flex-col gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+                <h1 className="min-w-0 max-w-full break-words text-2xl font-semibold tracking-tight sm:text-3xl">
                   {record?.data?.title}
                 </h1>
                 <span className="w-fit rounded-full bg-neutral-200 px-2.5 py-0.5 text-sm font-semibold first-letter:uppercase">
@@ -220,7 +220,7 @@ export const ShareRecordDetailPage = () => {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <span className="font-medium text-zinc-600">
+                <span className="min-w-0 truncate font-medium text-zinc-600">
                   {record?.data?.userId?.firstName}{" "}
                   {record?.data?.userId?.lastName}
                 </span>
@@ -347,7 +347,7 @@ export const ShareRecordDetailPage = () => {
                             toast("Failed to fetch attachment.");
                           }
                         }}
-                        className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
+                        className="inline-flex max-w-full cursor-pointer break-all text-left font-medium text-accent hover:underline"
                       >
                         {attachment.fileName}
                       </button>

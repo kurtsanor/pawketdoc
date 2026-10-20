@@ -43,30 +43,30 @@ export const PetToolbar = ({
       <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
         <ListGrid mode={layoutMode} onChange={setLayoutMode} />
         <div className="flex items-center gap-2">
-        <button
-          onClick={() => exportPetData.mutate()}
-          disabled={exportPetData.isPending}
-          className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-3 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
-        >
-          {exportPetData.isPending ? (
-            <>
-              <Spinner />
-              <span className="hidden lg:inline">Exporting...</span>
-            </>
-          ) : (
-            <>
-              <IconDownload size={24} />
-              <span className="hidden lg:inline">Export data</span>
-            </>
-          )}
-        </button>
-        <button
-          onClick={() => setIsPetModalOpen(true)}
-          className="inline-flex h-10 items-center rounded-md border bg-accent px-3 font-medium text-white transition-colors hover:bg-accent-hover sm:px-4"
-        >
-          <span className="hidden min-[950px]:inline">New Pet</span>
-          <IconPlus className="hidden max-[950px]:inline" />
-        </button>
+          <button
+            onClick={() => exportPetData.mutate()}
+            disabled={exportPetData.isPending}
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-3 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+          >
+            {exportPetData.isPending ? (
+              <>
+                <Spinner />
+                <span className="hidden lg:inline">Exporting...</span>
+              </>
+            ) : (
+              <>
+                <IconDownload size={24} />
+                <span className="hidden lg:inline">Export data</span>
+              </>
+            )}
+          </button>
+          <button
+            onClick={() => setIsPetModalOpen(true)}
+            className="inline-flex h-10 items-center rounded-md border bg-accent px-3 font-medium text-white transition-colors hover:bg-accent-hover sm:px-4"
+          >
+            <span className="hidden min-[950px]:inline">New Pet</span>
+            <IconPlus className="hidden max-[950px]:inline" />
+          </button>
         </div>
       </div>
     </div>

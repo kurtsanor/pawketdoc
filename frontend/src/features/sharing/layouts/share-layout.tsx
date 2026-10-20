@@ -62,13 +62,13 @@ export const ShareLayout = () => {
 
       <div className="flex w-full justify-center">
         <div className="flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
-          <div className="flex flex-col gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="flex flex-col gap-5 text-center sm:flex-row sm:justify-between sm:text-left">
             <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-4">
               {pet.data?.pet.photoUrl ? (
                 <img
                   src={pet.data?.pet.photoUrl}
                   alt={pet.data?.pet.name}
-                  className="h-16 w-25 shrink-0 rounded-md border border-neutral-200 object-cover sm:h-16 sm:w-25"
+                  className="aspect-[4/3] h-auto w-24 shrink-0 rounded-md border border-neutral-200 object-cover sm:h-16 sm:w-25"
                 />
               ) : (
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 text-lg font-bold text-zinc-600 sm:h-20 sm:w-20 sm:text-xl">
@@ -76,19 +76,19 @@ export const ShareLayout = () => {
                 </div>
               )}
               <div className="flex flex-col justify-center">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl leading-none">
+                <h1 className="text-3xl font-bold leading-none tracking-tight">
                   {pet.data?.pet.name}
                 </h1>
-                <p className="text-xs text-zinc-500 sm:mt-1 sm:text-lg leading-none tracking-tight">
+                <p className="mt-1 text-lg leading-none tracking-tight text-zinc-500">
                   {pet.data?.pet.breed}
                 </p>
               </div>
             </div>
-            <div className="flex gap-1">
+            <div className="flex w-full gap-2 sm:w-auto">
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex h-fit items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:text-base"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:flex-none sm:px-4 sm:text-base"
                 aria-label="Copy shared pet link"
               >
                 {isLinkCopied ? (
@@ -101,7 +101,7 @@ export const ShareLayout = () => {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex h-fit items-center gap-1.5 rounded-md border border-neutral-300 bg-off-white px-4 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:text-base"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-300 bg-off-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:flex-none sm:px-4 sm:text-base"
                 aria-label="Refresh shared pet record"
               >
                 <IconRefresh size={20} />
@@ -111,7 +111,7 @@ export const ShareLayout = () => {
           </div>
 
           <div className="overflow-hidden rounded-md bg-white">
-            <div className="no-scrollbar flex gap-2 overflow-x-auto border-neutral-200 sm:gap-6">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto border-neutral-200 pb-1 sm:gap-6">
               {tabs.map((tab) => (
                 <NavLink
                   key={tab.key}
@@ -130,7 +130,7 @@ export const ShareLayout = () => {
                 </NavLink>
               ))}
             </div>
-            <div className="py-3 sm:py-5">
+            <div className="min-w-0 py-3 sm:py-5">
               <Outlet />
             </div>
           </div>

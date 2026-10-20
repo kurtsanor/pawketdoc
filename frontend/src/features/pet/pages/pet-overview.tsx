@@ -30,7 +30,7 @@ export const PetOverviewPage = ({ isShared }: PetOverviewPageProps) => {
   };
 
   return (
-    <div className="flex w-full flex-col p-6 gap-4">
+    <div className="flex w-full max-w-6xl flex-col p-6 gap-4">
       <div className="flex w-full flex-col gap-8 rounded-md">
         {/* Header */}
         <OverviewHeader

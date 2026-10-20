@@ -95,18 +95,20 @@ export const PetAppointmentsPage = () => {
 
   if (isPending) {
     return (
-      <div className="flex w-full max-w-6xl flex-col gap-5 p-6">Loading...</div>
+      <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+        Loading...
+      </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
+    <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       <Header
         title="Calendar"
         subtitle="Heres an overview of your upcoming events."
       />
 
-      <div className="h-[600px] w-full bg-white">
+      <div className="h-[min(600px,calc(100vh-220px))] min-h-[480px] w-full min-w-0 overflow-hidden bg-white sm:h-[600px]">
         <Calendar
           localizer={localizer}
           events={calendarEvents}

@@ -292,12 +292,59 @@
     flex-wrap: wrap;
   }
 
-  .toolbar-label {
+  .toolbar-right {
+    margin-left: auto;
+  }
+
+  .custom-toolbar {
+    margin-bottom: 8px;
+  }
+
+  .toolbar-left {
+    min-width: 0;
     width: 100%;
-    order: 3;
+    gap: 4px;
+  }
+
+  .toolbar-left .today-button {
+    padding: 6px 10px;
+  }
+
+  .toolbar-left .toolbar-icon-button {
+    padding: 5px;
+  }
+
+  .toolbar-label {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95rem;
   }
 
   .toolbar-right {
-    margin-left: auto;
+    width: 100%;
+    margin-left: 0;
+    margin-bottom: 8px;
+  }
+
+  .calendar-view-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rbc-toolbar {
+    gap: 8px;
+  }
+
+  .rbc-month-view {
+    min-width: 0;
+  }
+
+  .rbc-header {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

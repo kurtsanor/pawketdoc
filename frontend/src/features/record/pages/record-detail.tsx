@@ -16,7 +16,12 @@ import {
   IconCalendarWeek,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { Link, useNavigate, useParams, useRouteLoaderData } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useRouteLoaderData,
+} from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import type { ApiResponse } from "@/shared/types/api-response";
@@ -221,19 +226,16 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
       )}
       <div className="w-full max-w-6xl p-4 sm:p-6">
         {/* Record navigation and actions */}
-        <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             to=".."
-            className="inline-flex min-w-0 items-center gap-2 font-medium text-accent hover:cursor-pointer hover:text-green-700"
+            className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 sm:px-4"
           >
             <IconArrowLeft size={20} />
             <span className="truncate">Back to records</span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1">
-            {!canEdit && !canDelete && (
-              <span className="text-sm font-medium text-zinc-500">View only</span>
-            )}
             {canEdit && (
               <button
                 type="button"

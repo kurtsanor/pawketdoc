@@ -22,7 +22,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
   return (
     <div key={record._id} className="flex gap-0 group">
       {/* Left — Date */}
-      <div className="flex w-14 shrink-0 flex-col items-end gap-1 bg-neutral-100 pr-2 pt-5.5 sm:w-24 sm:pr-4">
+      <div className="flex w-19 shrink-0 flex-col items-end gap-1 bg-neutral-100 pr-2 pt-5.5 sm:w-24 sm:pr-4">
         <span className="text-right font-medium leading-tight">
           {formatMonthDay(record.recordDate)}
         </span>

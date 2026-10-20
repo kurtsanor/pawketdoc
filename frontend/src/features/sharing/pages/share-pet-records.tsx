@@ -26,7 +26,7 @@ export const SharedPetRecordsPage = () => {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="min-w-0 flex flex-col gap-3">
       {recordsList.length === 0 ? (
         <EmptyPlaceholder
           title="No health records yet"

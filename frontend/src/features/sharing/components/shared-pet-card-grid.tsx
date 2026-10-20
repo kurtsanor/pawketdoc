@@ -18,7 +18,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
 
   return (
     <Link
-      className="group flex flex-col border-neutral-200 rounded-md"
+      className="group flex min-w-0 flex-col rounded-md border-neutral-200"
       to={`${pet.petId._id}`}
     >
       <div className="relative h-40 bg-accent rounded-md rounded-b-none">
@@ -36,7 +36,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
         />
       </div>
 
-      <article className="py-2 flex gap-2">
+      <article className="flex min-w-0 gap-2 py-2">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
           <img
             src={userImage}
@@ -44,19 +44,19 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="flex flex-col">
-          <h2 className="text-lg font-semibold leading-none mb-1 mt-0.5">
+        <div className="min-w-0 flex flex-col">
+          <h2 className="mb-1 mt-0.5 truncate text-lg font-semibold leading-none">
             {pet.petId.name}
           </h2>
 
-          <div className="flex items-center text-zinc-500">
-            <span>
+          <div className="flex min-w-0 items-center text-zinc-500">
+            <span className="truncate">
               {pet.petId.userId?.firstName || "Unknown"}{" "}
               {pet.petId.userId?.lastName || "User"}
             </span>
           </div>
 
-          <p className="text-zinc-500 leading-tight mb-0.5">
+          <p className="truncate text-zinc-500 leading-tight mb-0.5">
             {pet.petId.breed}
           </p>
 
