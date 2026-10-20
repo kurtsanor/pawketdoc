@@ -16,8 +16,11 @@ interface QuickShareModalProps {
 
 const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
   const { petId } = useParams<{ petId: string }>();
-  const { mutateAsync: generateShareableLink, isPending, isError } =
-    useGenerateShareable();
+  const {
+    mutateAsync: generateShareableLink,
+    isPending,
+    isError,
+  } = useGenerateShareable();
   const [copied, setCopied] = useState(false);
   const [shareableUrl, setShareableUrl] = useState<string | null>(null);
 
@@ -129,6 +132,12 @@ const QuickShareModal = ({ isOpen, onClose }: QuickShareModalProps) => {
               <IconCopy size={18} />
             )}
           </button>
+        </div>
+
+        <div className="text-center text-zinc-500">
+          <p className="mt-0.5 text-sm font-medium">
+            This link is only valid for 15 minutes.
+          </p>
         </div>
       </div>
     </div>
