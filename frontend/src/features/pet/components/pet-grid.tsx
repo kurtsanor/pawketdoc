@@ -19,5 +19,5 @@ export const PetGrid = ({ queryPending, queryResults }: PetGridProps) => {
     <PetCard key={pet._id} pet={pet} /> // Render a PetCard for each pet in the list
   ));
 
-  return <div className="grid grid-cols-3 gap-4 mt-5">{petCards}</div>;
+  return <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{petCards}</div>;
 };

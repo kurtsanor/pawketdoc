@@ -55,7 +55,7 @@ export const PetsPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-6xl p-6">
+      <div className="w-full max-w-6xl p-4 sm:p-6">
         <Header
           title="Pets"
           subtitle="All your furry family members, all in one place."

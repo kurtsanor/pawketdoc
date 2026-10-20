@@ -24,8 +24,8 @@ export const PetToolbar = ({
   const exportPetData = useExportPetData();
 
   return (
-    <div className="flex gap-2 justify-between items-center mt-5">
-      <div className="relative max-w-xs w-full">
+    <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative w-full sm:max-w-xs">
         {/* Search Icon Container */}
         <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
           <IconSearch className="h-5 w-5 text-gray-400" />
@@ -40,12 +40,13 @@ export const PetToolbar = ({
           }
         />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
         <ListGrid mode={layoutMode} onChange={setLayoutMode} />
+        <div className="flex items-center gap-2">
         <button
           onClick={() => exportPetData.mutate()}
           disabled={exportPetData.isPending}
-          className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-3 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
         >
           {exportPetData.isPending ? (
             <>
@@ -61,11 +62,12 @@ export const PetToolbar = ({
         </button>
         <button
           onClick={() => setIsPetModalOpen(true)}
-          className="bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded-md font-medium transition-colors border"
+          className="inline-flex h-10 items-center rounded-md border bg-accent px-3 font-medium text-white transition-colors hover:bg-accent-hover sm:px-4"
         >
           <span className="hidden min-[950px]:inline">New Pet</span>
           <IconPlus className="hidden max-[950px]:inline" />
         </button>
+        </div>
       </div>
     </div>
   );
