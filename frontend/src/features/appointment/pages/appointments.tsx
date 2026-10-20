@@ -77,7 +77,8 @@ export const PetAppointmentsPage = () => {
   };
 
   const calendarEvents = appointments?.data?.map((appointment) => {
-    const time = new Date(appointment.dateTime).toLocaleTimeString("en-GB", {
+    const start = new Date(appointment.dateTime);
+    const time = start.toLocaleTimeString("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
@@ -85,8 +86,8 @@ export const PetAppointmentsPage = () => {
     return {
       id: appointment._id,
       title: `${time} - ${appointment.title}`,
-      start: appointment.dateTime,
-      end: appointment.dateTime,
+      start,
+      end: start,
       allDay: true,
       resource: appointment,
     };
@@ -105,7 +106,7 @@ export const PetAppointmentsPage = () => {
         subtitle="Heres an overview of your upcoming events."
       />
 
-      <div className="min-h-150 w-full bg-white">
+      <div className="h-[600px] w-full bg-white">
         <Calendar
           localizer={localizer}
           events={calendarEvents}

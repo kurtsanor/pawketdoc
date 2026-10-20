@@ -15,8 +15,8 @@ export const Breadcrumbs = ({
   homeHref?: string;
 }) => {
   return (
-    <nav aria-label="Breadcrumb" className="w-full">
-      <ol className="flex items-center gap-2 text-gray-500">
+    <nav aria-label="Breadcrumb" className="min-w-0 w-full overflow-x-auto">
+      <ol className="flex min-w-max items-center gap-2 pb-1 text-gray-500">
         {/* Always present Home Icon Button */}
         <li className="flex items-center">
           {items.length === 0 ? (
@@ -46,7 +46,7 @@ export const Breadcrumbs = ({
           const isLast = index === items.length - 1;
 
           return (
-            <li key={item.href} className="flex items-center gap-2">
+            <li key={item.href} className="flex shrink-0 items-center gap-2">
               {/* Chevron Separator before every item */}
               <IconChevronRight
                 className="h-4 w-4 shrink-0 text-gray-400"
@@ -57,7 +57,7 @@ export const Breadcrumbs = ({
                 /* Current Page */
                 <span
                   aria-current="page"
-                  className="font-semibold text-gray-900"
+                  className="block max-w-[60vw] truncate font-semibold text-gray-900 sm:max-w-[28rem]"
                 >
                   {item.label}
                 </span>

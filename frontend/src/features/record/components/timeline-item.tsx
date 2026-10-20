@@ -22,7 +22,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
   return (
     <div key={record._id} className="flex gap-0 group">
       {/* Left — Date */}
-      <div className="flex w-16 shrink-0 flex-col items-end gap-1 bg-neutral-100 pr-2 pt-5.5 sm:w-24 sm:pr-4">
+      <div className="flex w-14 shrink-0 flex-col items-end gap-1 bg-neutral-100 pr-2 pt-5.5 sm:w-24 sm:pr-4">
         <span className="text-right font-medium leading-tight">
           {formatMonthDay(record.recordDate)}
         </span>
@@ -57,7 +57,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
         /> */}
         <IconChevronsRight
           className="relative z-10 mt-3.5 left-0.5 bg-white text-neutral-300 group-hover:text-accent transition-colors"
-          size={35}
+          size={30}
           strokeWidth={2}
         />
       </div>
@@ -66,7 +66,7 @@ export const TimelineItem = ({ record }: TimelineItemProps) => {
       <div className="flex min-w-0 flex-1 pl-0 pb-1">
         <Link
           to={`${record._id}`}
-          className="relative z-10 flex w-full flex-col gap-2 rounded-md border-neutral-200 bg-white p-4 transition-shadow group"
+          className="relative z-10 flex w-full min-w-0 flex-col gap-2 rounded-md border-neutral-200 bg-white p-3 transition-shadow group sm:p-4"
         >
           {/* Record Type — plain bold header */}
           <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
