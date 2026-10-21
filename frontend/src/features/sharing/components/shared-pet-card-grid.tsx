@@ -18,10 +18,10 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
 
   return (
     <Link
-      className="group flex flex-col border-neutral-200 rounded-md"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border-2 border-neutral-300 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       to={`${pet.petId._id}`}
     >
-      <div className="relative h-40 bg-accent rounded-md rounded-b-none">
+      <div className="relative h-40 bg-accent">
         <img
           src={pet.petId.photoUrl || "/src/assets/cat.jpg"}
           alt={pet.petId.name}
@@ -29,34 +29,33 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
             absolute inset-0
             w-full h-full
             object-cover
-            rounded-md rounded-b-none
-            transition-transform duration-150 ease-out
-            group-hover:translate-x-1 group-hover:-translate-y-1
+            transition-transform duration-200 ease-out
+            group-hover:scale-[1.03]
           "
         />
       </div>
 
-      <article className="py-2 flex gap-2">
+      <article className="flex min-w-0 flex-1 gap-3 p-4">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
           <img
             src={userImage}
-            alt={pet.petId.userId?.firstName || "Unknown User"}
+            alt={pet.petId.userId?.firstName || "Anonymous User"}
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="flex flex-col">
-          <h2 className="text-lg font-semibold leading-none mb-1 mt-0.5">
+        <div className="min-w-0 flex flex-col">
+          <h2 className="mb-1 mt-0.5 truncate text-lg font-semibold leading-none">
             {pet.petId.name}
           </h2>
 
-          <div className="flex items-center text-zinc-500">
-            <span>
+          <div className="flex min-w-0 items-center text-zinc-500">
+            <span className="truncate">
               {pet.petId.userId?.firstName || "Unknown"}{" "}
               {pet.petId.userId?.lastName || "User"}
             </span>
           </div>
 
-          <p className="text-zinc-500 leading-tight mb-0.5">
+          <p className="truncate text-zinc-500 leading-tight mb-0.5">
             {pet.petId.breed}
           </p>
 

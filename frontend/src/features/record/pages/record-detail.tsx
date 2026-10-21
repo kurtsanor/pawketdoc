@@ -346,7 +346,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
             <div>
               <h2 className="text-xl font-semibold tracking-tight">{`About ${record.data?.title}`}</h2>
 
-              <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
+              <div className="mt-1 rounded-md border-2 border-neutral-200 bg-white p-4">
                 <div className="space-y-6">
                   {/* Narrative information */}
                   {textDetails.length > 0 && (
@@ -404,7 +404,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
             <div className="mt-2">
               <h2 className="text-xl font-semibold tracking-tight">Notes</h2>
 
-              <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
+              <div className="mt-1 rounded-md border-2 border-neutral-200 bg-white p-4">
                 <p className="whitespace-pre-wrap leading-relaxed text-zinc-900">
                   {recordData.notes || "No notes available."}
                 </p>
@@ -420,7 +420,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
               </h2>
             </div>
 
-            <div className="mt-1 rounded-md border border-neutral-200 bg-white p-4">
+            <div className="mt-1 rounded-md border-2 border-neutral-200 bg-white p-4">
               {recordData.attachments && recordData.attachments.length > 0 ? (
                 <div className="flex flex-col gap-2">
                   {recordData.attachments.map((attachment) => (

@@ -14,7 +14,7 @@ export const MetricCard = ({ stat }: MetricCardProps) => {
   return (
     <div
       key={stat.title}
-      className="flex items-center gap-4 rounded-md border border-neutral-200 bg-white p-3"
+      className="flex items-center gap-4 rounded-md border-2 border-neutral-200 bg-white p-3"
     >
       {/* Left Icon */}
       <div className="shrink-0">

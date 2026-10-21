@@ -13,6 +13,8 @@ import { Header } from "@/shared/components/header";
 import CalendarToolbar from "@/shared/components/calendar-toolbar";
 import { useAppointments } from "../hooks/useAppointments";
 import { useParams } from "react-router-dom";
+import type { Appointment } from "../types/appointment.types";
+import { AppointmentDetailsModal } from "../components/modals/appointment-details-modal";
 
 interface AppointmentFormState {
   title: string;
@@ -67,6 +69,8 @@ export const PetAppointmentsPage = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<View>(Views.MONTH);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] =
+    useState<Appointment | null>(null);
   const [formState, setFormState] = useState<AppointmentFormState>(() =>
     getFormDefaults(new Date()),
   );
@@ -77,7 +81,8 @@ export const PetAppointmentsPage = () => {
   };
 
   const calendarEvents = appointments?.data?.map((appointment) => {
-    const time = new Date(appointment.dateTime).toLocaleTimeString("en-GB", {
+    const start = new Date(appointment.dateTime);
+    const time = start.toLocaleTimeString("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
@@ -85,8 +90,8 @@ export const PetAppointmentsPage = () => {
     return {
       id: appointment._id,
       title: `${time} - ${appointment.title}`,
-      start: appointment.dateTime,
-      end: appointment.dateTime,
+      start,
+      end: start,
       allDay: true,
       resource: appointment,
     };
@@ -94,18 +99,20 @@ export const PetAppointmentsPage = () => {
 
   if (isPending) {
     return (
-      <div className="flex w-full max-w-6xl flex-col gap-5 p-6">Loading...</div>
+      <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+        Loading...
+      </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
+    <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       <Header
         title="Calendar"
         subtitle="Heres an overview of your upcoming events."
       />
 
-      <div className="min-h-150 w-full bg-white">
+      <div className="h-[min(600px,calc(100vh-220px))] min-h-[480px] w-full min-w-0 overflow-hidden bg-white sm:h-[600px]">
         <Calendar
           localizer={localizer}
           events={calendarEvents}
@@ -117,6 +124,21 @@ export const PetAppointmentsPage = () => {
           onSelectSlot={(slotInfo) => {
             openNewAppointmentModal(slotInfo.start);
           }}
+          onSelectEvent={(event) => {
+            const appointment = appointments?.data?.find(
+              (item) => item._id === String(event.id),
+            );
+            const selected = appointment ?? (event.resource as Appointment);
+            if (selected) setSelectedAppointment(selected);
+          }}
+          onDoubleClickEvent={(event) => {
+            const appointment = appointments?.data?.find(
+              (item) => item._id === String(event.id),
+            );
+            const selected = appointment ?? (event.resource as Appointment);
+            if (selected) setSelectedAppointment(selected);
+          }}
+          eventPropGetter={() => ({ style: { cursor: "pointer" } })}
           startAccessor="start"
           endAccessor="end"
           components={{
@@ -132,6 +154,12 @@ export const PetAppointmentsPage = () => {
           onClose={() => setIsFormOpen(false)}
           toISODate={toISODate}
           parseTimeValue={parseTimeValue}
+        />
+      )}
+      {selectedAppointment && (
+        <AppointmentDetailsModal
+          appointment={selectedAppointment}
+          onClose={() => setSelectedAppointment(null)}
         />
       )}
     </div>

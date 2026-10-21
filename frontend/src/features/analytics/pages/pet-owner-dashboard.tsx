@@ -40,7 +40,7 @@ export const PetOwnerDashboardPage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-6xl m-6">
+      <div className="m-4 w-full max-w-6xl sm:m-6">
         {/* Header */}
         <div className="mb-6">
           <Header
@@ -57,8 +57,8 @@ export const PetOwnerDashboardPage = () => {
             <MetricGrid stats={stats} />
 
             {/* Recent Health Records */}
-            <section className="overflow-hidden rounded-md bg-white">
-              <div className="flex items-center justify-between mb-2">
+            <section className="min-w-0 overflow-hidden rounded-xl border-2 border-neutral-200 bg-white p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">
                     Recent Health Records
@@ -70,7 +70,7 @@ export const PetOwnerDashboardPage = () => {
                 <button
                   type="button"
                   aria-label="View all health records"
-                  className="rounded p-1 transition-colors hover:border hover:border-neutral-200"
+                  className="rounded p-1 transition-colors hover:border-2 hover:border-neutral-200"
                 >
                   <IconArrowRight className="h-5 w-5 opacity-70" />
                 </button>

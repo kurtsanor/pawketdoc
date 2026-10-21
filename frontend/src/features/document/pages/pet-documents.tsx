@@ -74,11 +74,11 @@ export const PetDocumentsPage = () => {
                   }
                 }}
                 key={doc._id}
-                className="group flex flex-col border-neutral-200 rounded-md hover:cursor-pointer"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border-2 border-neutral-300 bg-white p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md"
               >
                 {/* Document Preview Canvas with Offset Hover Effect */}
-                <div className="relative h-48 rounded-md rounded-b-none bg-accent">
-                  <div className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden rounded-md rounded-b-none border border-neutral-200 bg-zinc-50 p-3 transition-transform duration-150 ease-out group-hover:translate-x-1 group-hover:-translate-y-1">
+                <div className="relative h-48 overflow-hidden rounded-md bg-accent">
+                  <div className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden rounded-md border border-neutral-300 bg-zinc-50 p-3 transition-transform duration-200 ease-out group-hover:scale-[1.02]">
                     {/* Top Bar */}
                     <div className="absolute left-3 right-3 top-3 z-10 flex items-center justify-between">
                       <button
@@ -103,7 +103,7 @@ export const PetDocumentsPage = () => {
                 </div>
 
                 {/* Info Content Section */}
-                <article className="py-2.5 flex flex-col items-start gap-1">
+                <article className="flex flex-col items-start gap-1 px-1 pb-1 pt-3">
                   <h2
                     className="text-lg font-semibold leading-snug text-zinc-800 truncate w-full"
                     title={doc.fileName}

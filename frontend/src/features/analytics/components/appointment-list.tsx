@@ -17,8 +17,8 @@ interface AppointmentListProps {
 export const AppointmentList = ({ appointments }: AppointmentListProps) => {
   return (
     <aside className="lg:col-span-1">
-      <div className="h-full rounded-md border-neutral-200 bg-white">
-        <div className="mb-2 flex items-center justify-between">
+      <div className="h-full rounded-xl border-2 border-neutral-200 bg-white p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <h2 className="text-xl font-semibold tracking-tight">
               Upcoming events
@@ -35,12 +35,26 @@ export const AppointmentList = ({ appointments }: AppointmentListProps) => {
           </button>
         </div>
 
-        {/* Clean Outline Cards List */}
-        <div className="">
-          {appointments.map((item) => (
-            <AppointmentCard key={item._id} appointment={item} />
-          ))}
-        </div>
+        {appointments.length === 0 ? (
+          <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-neutral-200 px-6 py-8 text-center">
+            <img
+              src="/empty-state-illustration.svg"
+              alt=""
+              aria-hidden="true"
+              className="mb-4 h-24 w-24"
+            />
+            <p className="font-semibold text-zinc-900">No upcoming events</p>
+            <p className="mt-1 max-w-56 text-sm text-zinc-500">
+              Scheduled appointments and reminders will appear here.
+            </p>
+          </div>
+        ) : (
+          <div>
+            {appointments.map((item) => (
+              <AppointmentCard key={item._id} appointment={item} />
+            ))}
+          </div>
+        )}
       </div>
     </aside>
   );

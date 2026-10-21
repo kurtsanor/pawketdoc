@@ -12,27 +12,29 @@ interface PetCardProps {
 export const PetListItem = ({ pet }: PetCardProps) => {
   return (
     <Link
-      className="group w-full border-neutral-200 rounded-md"
+      className="group block w-full rounded-lg border-2 border-neutral-300 bg-white px-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-sm"
       to={pet._id}
     >
-      <article className="flex items-center gap-x-5 py-2">
-        <div className="flex-none w-20 relative h-10 bg-accent rounded-md">
-            <img
-            src={pet.photoUrl || "src/assets/cat.jpg"}
-            alt="Pet"
-            className="
-                absolute inset-0
-                w-full h-full
-                object-cover
-                rounded-md
-                transition-transform duration-150 ease-out
-                group-hover:translate-x-1 group-hover:-translate-y-1
-            "
-            />
+      <article className="flex items-center gap-3 py-3 sm:gap-x-5 sm:py-2">
+        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-md bg-accent sm:h-10 sm:w-20">
+          <img
+            src={pet.photoUrl || "/pet-placeholder.svg"}
+            alt={pet.name}
+            className="absolute inset-0 h-full w-full rounded-md object-cover transition-transform duration-200 ease-out group-hover:scale-[1.04]"
+          />
         </div>
-        <h2 className="flex-1 text-lg font-semibold truncate">{pet.name}</h2>
-        <p className="hidden min-[800px]:block flex-1 text-zinc-500 truncate">{pet.breed}</p>
-        <p className="hidden min-[650px]:block fw-20 rounded-full bg-neutral-200 px-4 py-0.5 font-semibold text-center text-sm">
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-base font-semibold sm:text-lg">
+            {pet.name}
+          </h2>
+          <p className="truncate text-sm text-zinc-500 sm:hidden">
+            {pet.breed}
+          </p>
+        </div>
+        <p className="hidden min-w-0 flex-1 truncate text-zinc-500 sm:block">
+          {pet.breed}
+        </p>
+        <p className="w-fit shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-center text-xs font-semibold sm:px-4 sm:text-sm">
           {pet.species}
         </p>
       </article>
