@@ -28,10 +28,10 @@ export const VerificationCardGrid = ({
     <Link
       to={details._id}
       aria-label={`Review application from ${fullName}`}
-      className="group flex flex-col rounded-md"
+      className="group flex flex-col overflow-hidden rounded-xl border-2 border-neutral-300 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md"
     >
       {/* Visual Header */}
-      <div className="relative h-32 rounded-md bg-accent">
+      <div className="relative h-32 bg-accent">
         <img
           src="/verification_bg.png"
           alt=""
@@ -39,14 +39,13 @@ export const VerificationCardGrid = ({
             absolute inset-0
             h-full w-full
             object-cover
-            rounded-md
-            transition-transform duration-150 ease-out
-            group-hover:translate-x-1 group-hover:-translate-y-1
+            transition-transform duration-200 ease-out
+            group-hover:scale-[1.03]
           "
         />
       </div>
 
-      <article className="py-2">
+      <article className="flex flex-1 flex-col p-4">
         {/* Applicant */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">

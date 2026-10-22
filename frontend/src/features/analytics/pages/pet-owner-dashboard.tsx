@@ -58,7 +58,7 @@ export const PetOwnerDashboardPage = () => {
 
             {/* Recent Health Records */}
             <section className="min-w-0 overflow-hidden rounded-md bg-white">
-              <div className="flex items-center justify-between mb-2">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">
                     Recent Health Records

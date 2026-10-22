@@ -124,9 +124,21 @@ export const PetAppointmentsPage = () => {
           onSelectSlot={(slotInfo) => {
             openNewAppointmentModal(slotInfo.start);
           }}
-          onSelectEvent={(event) =>
-            setSelectedAppointment(event.resource as Appointment)
-          }
+          onSelectEvent={(event) => {
+            const appointment = appointments?.data?.find(
+              (item) => item._id === String(event.id),
+            );
+            const selected = appointment ?? (event.resource as Appointment);
+            if (selected) setSelectedAppointment(selected);
+          }}
+          onDoubleClickEvent={(event) => {
+            const appointment = appointments?.data?.find(
+              (item) => item._id === String(event.id),
+            );
+            const selected = appointment ?? (event.resource as Appointment);
+            if (selected) setSelectedAppointment(selected);
+          }}
+          eventPropGetter={() => ({ style: { cursor: "pointer" } })}
           startAccessor="start"
           endAccessor="end"
           components={{

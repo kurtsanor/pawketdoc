@@ -18,7 +18,7 @@ export const AppointmentList = ({ appointments }: AppointmentListProps) => {
   return (
     <aside className="lg:col-span-1">
       <div className="h-full rounded-md border-neutral-200 bg-white">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <h2 className="text-xl font-semibold tracking-tight">
               Upcoming events

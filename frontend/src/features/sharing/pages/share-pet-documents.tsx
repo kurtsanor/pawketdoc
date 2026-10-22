@@ -40,10 +40,10 @@ export const SharePetDocumentsPage = () => {
                 }
               }}
               key={doc._id}
-              className="group flex flex-col rounded-md border-neutral-200"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border-2 border-neutral-300 bg-white p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md"
             >
               <div className="relative h-48 rounded-md rounded-b-none bg-accent">
-                <div className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden rounded-md rounded-b-none border border-neutral-200 bg-zinc-50 p-3 transition-transform duration-150 ease-out group-hover:translate-x-1 group-hover:-translate-y-1">
+                <div className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden rounded-md border border-neutral-300 bg-zinc-50 p-3 transition-transform duration-200 ease-out group-hover:scale-[1.02]">
                   <div className="absolute left-3 right-3 top-3 z-10 flex items-center justify-between">
                     <button
                       className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-200/50 hover:text-zinc-600"

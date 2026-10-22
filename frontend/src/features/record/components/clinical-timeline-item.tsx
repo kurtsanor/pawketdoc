@@ -62,7 +62,7 @@ export const ClinicalTimelineItem = ({ record }: ClinicalTimelineItemProps) => {
       <div className="flex min-w-0 flex-1 pl-0 pb-1">
         <Link
           to={record._id}
-          className="relative z-10 flex w-full min-w-0 flex-col gap-2 rounded-md border-neutral-200 bg-white p-3 transition-shadow group sm:p-4"
+          className="relative z-10 flex w-full min-w-0 flex-col gap-2 rounded-md border-2 border-neutral-300 bg-white p-3 transition-all duration-200 group hover:border-accent/50 hover:shadow-sm sm:p-4"
         >
           {/* Record Type — plain bold header */}
           <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">

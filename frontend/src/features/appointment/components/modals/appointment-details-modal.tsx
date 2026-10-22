@@ -78,7 +78,7 @@ export const AppointmentDetailsModal = ({
           <h3 className="mb-1 text-lg font-semibold tracking-tight sm:text-xl">
             Additional details
           </h3>
-          <div className="rounded-md border border-zinc-200 bg-white p-4">
+          <div className="rounded-md border-2 border-zinc-200 bg-white p-4">
             <div className="grid gap-4">
               <div className="flex items-start gap-3">
                 <IconMapPin className="mt-0.5 shrink-0 text-accent" size={18} />

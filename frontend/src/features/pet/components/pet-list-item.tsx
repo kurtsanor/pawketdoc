@@ -12,7 +12,7 @@ interface PetCardProps {
 export const PetListItem = ({ pet }: PetCardProps) => {
   return (
     <Link
-      className="group block w-full rounded-md"
+      className="group block w-full rounded-lg border-2 border-neutral-300 bg-white px-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-sm"
       to={pet._id}
     >
       <article className="flex items-center gap-3 border-b border-neutral-100 py-3 sm:gap-x-5 sm:py-2">
