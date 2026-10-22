@@ -20,7 +20,7 @@ export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
       className="group block w-full rounded-lg border-2 border-neutral-300 bg-white px-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-sm"
       to={`${pet.petId._id}`}
     >
-      <article className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:gap-x-5">
+      <article className="flex items-center gap-3 border-b border-neutral-100 py-3 sm:gap-x-5 sm:py-2">
         <div className="relative h-14 w-14 flex-none overflow-hidden rounded-md bg-accent sm:h-10 sm:w-20">
           <img
             src={pet.petId.photoUrl || "/src/assets/cat.jpg"}
@@ -30,8 +30,8 @@ export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
               w-full h-full
               object-cover
               rounded-md
-              transition-transform duration-200 ease-out
-              group-hover:scale-[1.04]
+              transition-transform duration-150 ease-out
+              group-hover:translate-x-1 group-hover:-translate-y-1
             "
           />
         </div>
@@ -63,7 +63,7 @@ export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
           </span>
         </div>
 
-        <p className="w-fit shrink-0 rounded-full bg-neutral-200 px-3 py-0.5 text-center text-xs font-semibold sm:w-20 sm:px-4 sm:text-sm">
+        <p className="w-fit shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-center text-xs font-semibold sm:w-20 sm:px-4 sm:text-sm">
           {pet.petId.species}
         </p>
       </article>

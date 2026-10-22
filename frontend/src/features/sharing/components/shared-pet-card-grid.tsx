@@ -21,7 +21,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
       className="group flex min-w-0 flex-col overflow-hidden rounded-xl border-2 border-neutral-300 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       to={`${pet.petId._id}`}
     >
-      <div className="relative h-40 bg-accent">
+      <div className="relative h-40 bg-accent rounded-md rounded-b-none">
         <img
           src={pet.petId.photoUrl || "/src/assets/cat.jpg"}
           alt={pet.petId.name}
@@ -29,13 +29,14 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
             absolute inset-0
             w-full h-full
             object-cover
-            transition-transform duration-200 ease-out
-            group-hover:scale-[1.03]
+            rounded-md rounded-b-none
+            transition-transform duration-150 ease-out
+            group-hover:translate-x-1 group-hover:-translate-y-1
           "
         />
       </div>
 
-      <article className="flex min-w-0 flex-1 gap-3 p-4">
+      <article className="flex min-w-0 gap-2 py-2">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
           <img
             src={userImage}

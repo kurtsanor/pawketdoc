@@ -57,7 +57,7 @@ export const PetOwnerDashboardPage = () => {
             <MetricGrid stats={stats} />
 
             {/* Recent Health Records */}
-            <section className="min-w-0 overflow-hidden rounded-xl border-2 border-neutral-200 bg-white p-5">
+            <section className="min-w-0 overflow-hidden rounded-md bg-white">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">
@@ -70,7 +70,7 @@ export const PetOwnerDashboardPage = () => {
                 <button
                   type="button"
                   aria-label="View all health records"
-                  className="rounded p-1 transition-colors hover:border-2 hover:border-neutral-200"
+                  className="rounded p-1 transition-colors hover:border hover:border-neutral-200"
                 >
                   <IconArrowRight className="h-5 w-5 opacity-70" />
                 </button>

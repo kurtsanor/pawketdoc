@@ -15,12 +15,12 @@ export const PetListItem = ({ pet }: PetCardProps) => {
       className="group block w-full rounded-lg border-2 border-neutral-300 bg-white px-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-sm"
       to={pet._id}
     >
-      <article className="flex items-center gap-3 py-3 sm:gap-x-5 sm:py-2">
+      <article className="flex items-center gap-3 border-b border-neutral-100 py-3 sm:gap-x-5 sm:py-2">
         <div className="relative h-14 w-14 flex-none overflow-hidden rounded-md bg-accent sm:h-10 sm:w-20">
           <img
             src={pet.photoUrl || "/pet-placeholder.svg"}
             alt={pet.name}
-            className="absolute inset-0 h-full w-full rounded-md object-cover transition-transform duration-200 ease-out group-hover:scale-[1.04]"
+            className="absolute inset-0 h-full w-full rounded-md object-cover transition-transform duration-150 ease-out group-hover:translate-x-1 group-hover:-translate-y-1"
           />
         </div>
         <div className="min-w-0 flex-1">
