@@ -7,7 +7,6 @@ import { IconChevronDown, IconLogout } from "@tabler/icons-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { userImages } from "@/shared/constants/user-images";
-import { BottomBar } from "../components/bottom-bar";
 
 /**
  * The MainLayout component serves as the primary layout for the application, providing a consistent structure with a sidebar and topbar. It uses React Router's Outlet to render nested routes within the main content area.
