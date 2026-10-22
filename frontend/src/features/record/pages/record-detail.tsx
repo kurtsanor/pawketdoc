@@ -16,7 +16,12 @@ import {
   IconCalendarWeek,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { Link, useNavigate, useParams, useRouteLoaderData } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useRouteLoaderData,
+} from "react-router-dom";
 import type { Record } from "../types/record.types";
 import { formatDate } from "@/utils/dateFormatter";
 import type { ApiResponse } from "@/shared/types/api-response";
@@ -219,26 +224,26 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
           record={recordData}
         />
       )}
-      <div className="w-full max-w-6xl p-6">
+      <div className="w-full max-w-6xl p-4 sm:p-6">
         {/* Record navigation and actions */}
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <Link to=".." className="inline-flex items-center gap-2 font-medium text-accent hover:text-green-700 hover:cursor-pointer">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <Link
+            to=".."
+            className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 sm:px-4"
+          >
             <IconArrowLeft size={20} />
-            Back to records
+            <span className="truncate">Back to records</span>
           </Link>
 
-          <div className="flex items-center gap-1">
-            {!canEdit && !canDelete && (
-              <span className="text-sm font-medium text-zinc-500">View only</span>
-            )}
+          <div className="flex shrink-0 items-center gap-1">
             {canEdit && (
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-3 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 sm:px-4"
               >
                 <IconEdit size={20} />
-                Edit
+                <span className="hidden sm:inline">Edit</span>
               </button>
             )}
 
@@ -249,7 +254,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
                   onClick={() =>
                     setIsActionsDropdownOpen((previous) => !previous)
                   }
-                  className="inline-flex h-full items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2.5 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                  className="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-2 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
                   aria-expanded={isActionsDropdownOpen}
                   aria-label="More record actions"
                 >
@@ -280,10 +285,10 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
 
         {/* Header */}
         <div className="rounded-md border-neutral-200 p-0">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+                <h1 className="min-w-0 max-w-full break-words text-2xl font-semibold tracking-tight sm:text-3xl">
                   {recordData.title}
                 </h1>
 
@@ -302,7 +307,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
                   />
                 </div>
 
-                <span className="font-medium text-zinc-600">
+                <span className="min-w-0 truncate font-medium text-zinc-600">
                   {recordData.userId
                     ? `${recordData.userId.firstName} ${recordData.userId.lastName}`
                     : "Dr. Juan Reyes"}
@@ -330,7 +335,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
 
             {/* Verification */}
             {isVerified && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sky-600">
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sky-600 sm:self-start">
                 <IconRosetteDiscountCheckFilled size={16} />
                 Verified
               </span>
@@ -447,7 +452,7 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
                           toast("Failed to fetch attachment.");
                         }
                       }}
-                      className="inline-flex w-fit cursor-pointer font-medium text-accent hover:underline"
+                      className="inline-flex max-w-full cursor-pointer break-all text-left font-medium text-accent hover:underline"
                     >
                       {attachment.fileName}
                     </button>

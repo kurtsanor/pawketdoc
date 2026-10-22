@@ -6,7 +6,6 @@ interface RecordRowProps {
   record: {
     _id: string;
     title: string;
-    type: string;
     recordDate: string;
     pet: Pick<Pet, "_id" | "name" | "photoUrl">;
   };

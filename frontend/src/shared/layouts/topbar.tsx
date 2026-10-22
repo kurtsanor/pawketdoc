@@ -26,7 +26,7 @@ export const Topbar = () => {
     });
 
   return (
-    <div className="px-4 min-h-13 max-h-13 py-3.5 border-b border-neutral-200 sticky top-[56px] z-15 bg-white">
+    <div className="min-w-0 max-w-full overflow-hidden border-b border-neutral-200 bg-white px-4 py-3.5 sm:min-h-13 sm:max-h-13 sm:overflow-visible sticky top-[56px] z-15">
       {
         // TODO: This literally leads and defaults to the log-in screen. This does not seem
         // to be convenient UX behaviour. I set this to the owner dashboard link for now, but it must

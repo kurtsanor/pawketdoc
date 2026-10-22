@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Topbar } from "./topbar";
 import { MainSidebar } from "../components/main-sidebar";
+import { BottomBar } from "../components/bottom-bar";
 import { IconChevronDown, IconLogout } from "@tabler/icons-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";

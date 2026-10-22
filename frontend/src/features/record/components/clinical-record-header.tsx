@@ -1,9 +1,5 @@
 import { Header } from "@/shared/components/header";
-import {
-  IconPlus,
-  IconSearch,
-  IconSelector,
-} from "@tabler/icons-react";
+import { IconPlus, IconSearch, IconSelector } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import type { RecordType } from "../types/record.types";
 
@@ -56,8 +52,8 @@ export const ClinicalRecordHeader = ({
         title="Clinical Records"
         subtitle="A comprehensive timeline of health history of all pets under your care."
       />
-      <div className="flex items-center justify-between">
-        <div className="relative max-w-xs w-full">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
           {/* Search Icon Container */}
           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
             <IconSearch className="h-5 w-5 text-gray-400" />
@@ -70,12 +66,17 @@ export const ClinicalRecordHeader = ({
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <label className="mr-1 font-semibold">Filter by</label>
-          <div className="relative" ref={filterDropdownRef}>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <label className="mr-1 hidden font-semibold sm:inline">
+            Filter by
+          </label>
+          <div
+            className="relative min-w-0 flex-1 sm:flex-none"
+            ref={filterDropdownRef}
+          >
             <button
               onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-off-white px-4 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+              className="inline-flex h-10 w-full items-center justify-between gap-2 rounded-md border border-neutral-300 bg-off-white px-3 py-2 font-medium text-zinc-700 transition-colors hover:cursor-pointer hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:w-auto sm:px-4"
               aria-expanded={isFilterDropdownOpen}
               aria-haspopup="menu"
             >
@@ -113,9 +114,7 @@ export const ClinicalRecordHeader = ({
                     } hover:cursor-pointer`}
                     role="menuitem"
                   >
-                    <span className="font-medium text-zinc-900 tracking-tight">
-                      {option}
-                    </span>
+                    <span className="font-medium tracking-tight">{option}</span>
                   </button>
                 ))}
               </div>
@@ -123,7 +122,7 @@ export const ClinicalRecordHeader = ({
           </div>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="bg-accent hover:bg-accent-hover hover:cursor-pointer inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-accent px-3 py-2 font-medium text-white transition-colors hover:cursor-pointer hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 sm:px-4"
           >
             <IconPlus size={20} />
             Add Record

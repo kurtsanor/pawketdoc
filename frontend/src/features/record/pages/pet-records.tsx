@@ -34,7 +34,7 @@ export const PetRecordsPage = () => {
   }
 
   return (
-    <div className="flex flex-col w-full max-w-6xl gap-5 p-6">
+    <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       {isModalOpen && (
         <RecordFormModal
           isOpen={isModalOpen}
@@ -56,9 +56,9 @@ export const PetRecordsPage = () => {
         />
       ) : (
         <div className="flex flex-col">
-          {recordsList.map((record, index) => {
-            return <TimelineItem key={record._id} record={record} />;
-          })}
+          {recordsList.map((record) => (
+            <TimelineItem key={record._id} record={record} />
+          ))}
         </div>
       )}
       {hasNextPage && (

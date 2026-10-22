@@ -57,9 +57,7 @@ export const AppointmentModal = ({
 
   const watchedDate = watch("date");
   const watchedTime = watch("time");
-  const selectedDate = watchedDate
-    ? new Date(`${watchedDate}T00:00:00`)
-    : null;
+  const selectedDate = watchedDate ? new Date(`${watchedDate}T00:00:00`) : null;
 
   const handleDateChange = (date: Date | null) => {
     if (!date) return;
@@ -70,7 +68,6 @@ export const AppointmentModal = ({
     // });
 
     setValue("date", toISODate(date));
-
   };
 
   const handleTimeChange = (date: Date | null) => {
@@ -228,7 +225,7 @@ export const AppointmentModal = ({
             <textarea
               disabled={isPending}
               {...register("notes")}
-              placeholder="e.g. Send reminder email 3 days before the appointment"
+              placeholder="e.g. Bring vaccination records and previous medical history."
               rows={3}
               className="w-full resize-none rounded-md border border-neutral-200 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3"
             />

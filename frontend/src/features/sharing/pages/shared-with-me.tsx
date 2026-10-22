@@ -27,14 +27,14 @@ export const SharedWithMePage = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="w-full max-w-6xl p-6">
+      <div className="w-full max-w-6xl p-4 sm:p-6">
         <Header
           title="Shared with me"
           subtitle="Here are the pets that have been shared with you for review."
         />
 
         <div className="mt-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="relative max-w-xs w-full">
+          <div className="relative w-full sm:max-w-xs">
             <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
               <IconSearch className="h-5 w-5 text-gray-400" />
             </div>
@@ -44,7 +44,7 @@ export const SharedWithMePage = () => {
               placeholder="Search pets"
             />
           </div>
-          <div className="flex items-center justify-end gap-2 sm:justify-start">
+          <div className="flex items-center justify-between gap-2 sm:justify-start">
             <ListGrid mode={layoutMode} onChange={setLayoutMode} />
           </div>
         </div>

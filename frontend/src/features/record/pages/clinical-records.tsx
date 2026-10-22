@@ -19,7 +19,7 @@ export const ClinicalRecords = () => {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="flex w-full max-w-6xl flex-col gap-5 p-6">
+      <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
         <ClinicalRecordHeader
           setIsModalOpen={() => undefined}
           recordType={recordType}
