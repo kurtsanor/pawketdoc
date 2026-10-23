@@ -98,7 +98,16 @@ export const RecordFormModal = ({
   const {
     data: sharedPetsData,
     isLoading: petsLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
   } = useSharedPets();
+
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const availablePets =
     sharedPetsData?.pages.flatMap(

@@ -1,9 +1,10 @@
 import ListGrid, { type LayoutMode } from "@/shared/components/list-grid";
 import { IconChevronDown, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ToggleableDisplay } from "../components/toggleable-display";
 import { Header } from "@/shared/components/header";
 import { useSharedPets } from "../hooks/useSharedPets";
+
 
 /**
  * The SharedWithMePage component renders a page displaying pets whose health records have been shared with the vet.
@@ -22,6 +23,17 @@ export const SharedWithMePage = () => {
   const [search, setSearch] = useState("");
 
   const pets = results?.pages.flatMap((page) => page.data?.results ?? []) ?? [];
+
+  useEffect(() => {
+      if (search.trim() && hasNextPage && !isFetchingNextPage) {
+        fetchNextPage();
+      }
+    }, [
+      search,
+      hasNextPage,
+      isFetchingNextPage,
+      fetchNextPage,
+    ]);
 
   const filteredPets = pets.filter((item) => {
     const query = search.trim().toLowerCase();
