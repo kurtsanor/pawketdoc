@@ -15,6 +15,13 @@ const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
  * @returns The rendered SharedPetCardList component.
  */
 export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
+  const owner = pet.petId.userId;
+  const ownerName = owner
+    ? `${owner.firstName} ${owner.lastName}`
+    : "Unknown User";
+  const backgroundColor =
+    backgroundColors[Math.floor(Math.random() * backgroundColors.length)];
+
   return (
     <Link
       className="group block w-full rounded-lg border-2 border-neutral-300 bg-white px-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-sm"
@@ -52,15 +59,13 @@ export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
         <div className="hidden min-w-0 flex-1 items-center gap-1.5 text-sm text-zinc-500 sm:flex">
           <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-neutral-200">
             <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(pet.petId.userId.firstName + " " + pet.petId.userId.lastName)}&background=${backgroundColors[Math.floor(Math.random() * backgroundColors.length)]}&color=fff&size=32`}
-              alt={pet.petId.userId.firstName}
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(ownerName)}&background=${backgroundColor}&color=fff&size=32`}
+              alt={ownerName}
               className="h-full w-full object-cover"
             />
           </div>
 
-          <span className="truncate">
-            {pet.petId.userId.firstName} {pet.petId.userId.lastName}
-          </span>
+          <span className="truncate">{ownerName}</span>
         </div>
 
         <p className="w-fit shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-center text-xs font-semibold sm:w-20 sm:px-4 sm:text-sm">

@@ -26,6 +26,7 @@ import { usePet } from "@/features/pet/hooks/usePet";
 import { VaccineRequestModal } from "@/features/vaccines/components/modals/vaccine-request-modal";
 import type { VaccineOption, VaccineDraft, ManufacturerOption } from "@/features/vaccines/types/vaccine.types";
 import { useVaccines } from "@/features/vaccines/hooks/useVaccines";
+import { usePets } from "@/features/pet/hooks/usePets";
 
 interface RecordFormModalProps {
   isOpen: boolean;
@@ -92,6 +93,24 @@ export const RecordFormModal = ({
   const { revalidate } = useRevalidator();
   const isEditMode = Boolean(record);
 
+  const [selectedPetId, setSelectedPetId] = useState("");
+  const [petSearch, setPetSearch] = useState("");
+
+  const { data: petsData, isLoading: petsLoading } = usePets({
+    name: petSearch.trim() || undefined,
+  });
+
+  const availablePets =
+    petsData?.pages.flatMap((page) => page.data?.pets ?? []) ?? [];
+
+    // Reset pet selection when the modal closes
+    useEffect(() => {
+    if (!isOpen) {
+      setSelectedPetId("");
+      setPetSearch("");
+    }
+  }, [isOpen]);
+
   const {
     control,
     register,
@@ -125,8 +144,16 @@ export const RecordFormModal = ({
   }, [isOpen, record, reset]);
 
   const recordType = watch("type");
-  const currentPetId = petId || (typeof record?.petId === "string" ? record.petId : record?.petId?._id);
-  const { data: pet, isError: petError } = usePet({ petId: currentPetId || "" });
+  const currentPetId =
+    petId ||
+    (typeof record?.petId === "string"
+      ? record.petId
+      : record?.petId?._id) ||
+    selectedPetId;
+
+  const { data: pet, isError: petError } = usePet({
+    petId: currentPetId || "",
+  });
   const { data: catalog, isLoading: vaccinesLoading, isError: vaccinesError, refetch: retryVaccines } = useVaccines(pet?.data?.species, isOpen && recordType === "Vaccination");
   const [isAddVaccineOpen, setIsAddVaccineOpen] = useState(false);
   const [draftVaccine, setDraftVaccine] = useState<VaccineOption>();
@@ -244,9 +271,16 @@ export const RecordFormModal = ({
                 await updateRecord({ recordId: record._id, payload });
                 await revalidate();
               } else {
+                if (!currentPetId) {
+                  setError("root", {
+                    message: "Please select a pet before adding a record.",
+                  });
+                  return;
+                }
+
                 const response = await createRecord({
                   ...data,
-                  petId: petId!,
+                  petId: currentPetId,
                 });
 
                 if (response && attachment) {
@@ -266,6 +300,43 @@ export const RecordFormModal = ({
           })}
           className="flex flex-col"
         >
+          {/* Pet Selection — only needed for global record creation */}
+          {!isEditMode && !petId && (
+            <div className="mb-4">
+              <label className="mb-1 block text-sm font-semibold">
+                Pet <span className="text-red-400">*</span>
+              </label>
+
+              <input
+                type="text"
+                value={petSearch}
+                onChange={(event) => setPetSearch(event.target.value)}
+                placeholder="Search pets by name"
+                className="mb-2 w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                disabled={isSubmitting}
+              />
+
+              <SearchableSelect
+                label="Select pet"
+                value={selectedPetId}
+                onChange={setSelectedPetId}
+                placeholder={
+                  petsLoading ? "Loading pets..." : "Choose a pet"
+                }
+                disabled={isSubmitting || petsLoading}
+                options={availablePets.map((item) => ({
+                  value: item._id,
+                  label: `${item.name} (${item.species})`,
+                }))}
+              />
+
+              {!petsLoading && availablePets.length === 0 && (
+                <p className="mt-1 text-sm text-zinc-500">
+                  No pets found. Try another search.
+                </p>
+              )}
+            </div>
+          )}
           {/* Record Type */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">
