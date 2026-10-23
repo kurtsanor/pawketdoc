@@ -26,7 +26,7 @@ import { usePet } from "@/features/pet/hooks/usePet";
 import { VaccineRequestModal } from "@/features/vaccines/components/modals/vaccine-request-modal";
 import type { VaccineOption, VaccineDraft, ManufacturerOption } from "@/features/vaccines/types/vaccine.types";
 import { useVaccines } from "@/features/vaccines/hooks/useVaccines";
-import { usePets } from "@/features/pet/hooks/usePets";
+import { useSharedPets } from "@/features/sharing/hooks/useSharedPets";
 
 interface RecordFormModalProps {
   isOpen: boolean;
@@ -96,20 +96,29 @@ export const RecordFormModal = ({
   const [selectedPetId, setSelectedPetId] = useState("");
   const [petSearch, setPetSearch] = useState("");
 
-  const { data: petsData, isLoading: petsLoading } = usePets({
-    name: petSearch.trim() || undefined,
-  });
+  const {
+    data: sharedPetsData,
+    isLoading: petsLoading,
+  } = useSharedPets();
 
   const availablePets =
-    petsData?.pages.flatMap((page) => page.data?.pets ?? []) ?? [];
+    sharedPetsData?.pages.flatMap(
+      (page) => page.data?.results ?? [],
+    ) ?? [];
 
-    // Reset pet selection when the modal closes
-    useEffect(() => {
-    if (!isOpen) {
-      setSelectedPetId("");
-      setPetSearch("");
-    }
-  }, [isOpen]);
+  const filteredPets = availablePets.filter((item) => {
+    const query = petSearch.trim().toLowerCase();
+
+    if (!query) return true;
+
+    return [
+      item.petId.name,
+      item.petId.species,
+      item.petId.breed,
+      item.petId.userId?.firstName,
+      item.petId.userId?.lastName,
+    ].some((value) => value?.toLowerCase().includes(query));
+  });
 
   const {
     control,
@@ -324,9 +333,9 @@ export const RecordFormModal = ({
                   petsLoading ? "Loading pets..." : "Choose a pet"
                 }
                 disabled={isSubmitting || petsLoading}
-                options={availablePets.map((item) => ({
-                  value: item._id,
-                  label: `${item.name} (${item.species})`,
+                options={filteredPets.map((item) => ({
+                  value: item.petId._id,
+                  label: `${item.petId.name} (${item.petId.species})`,
                 }))}
               />
 

@@ -25,14 +25,6 @@ export const ClinicalRecords = () => {
 
   const records = data?.pages.flatMap((page) => page.data?.records ?? []) ?? [];
 
-  if (isLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        Loading...
-      </div>
-    );
-  }
-
   return (
     <div className="flex w-full justify-center">
       <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
@@ -51,7 +43,11 @@ export const ClinicalRecords = () => {
           setSearch={setSearch}
         />
 
-        {records.length === 0 ? (
+        {isLoading ? (
+          <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-500">
+            Loading clinical records...
+          </div>
+        ) : records.length === 0 ? (
           <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-400">
             No clinical records found.
           </div>
