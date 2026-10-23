@@ -10,9 +10,12 @@ import { queryClient } from "@/lib/query-client";
 export const useCreateRecord = () => {
   return useMutation({
     mutationFn: createRecord,
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["records"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["all-records"],
       });
       toast("Record created successfully!");
     },

@@ -7,6 +7,8 @@ interface ClinicalRecordHeaderProps {
   setIsModalOpen: (isOpen: boolean) => void;
   recordType: RecordType | undefined;
   setRecordType: (recordType: RecordType | undefined) => void;
+  search: string;
+  setSearch: (search: string) => void;  
 }
 
 const recordTypeOptions: RecordType[] = [
@@ -28,6 +30,8 @@ export const ClinicalRecordHeader = ({
   setIsModalOpen,
   recordType,
   setRecordType,
+  search,
+  setSearch,
 }: ClinicalRecordHeaderProps) => {
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -61,8 +65,10 @@ export const ClinicalRecordHeader = ({
           {/* Input Field */}
           <input
             type="text"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
             className="border border-neutral-300 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3 w-full"
-            placeholder="Title, Description"
+            placeholder="Title, Notes"
           />
         </div>
 

@@ -4,27 +4,53 @@ import { ClinicalRecordHeader } from "../components/clinical-record-header";
 import { ClinicalTimelineItem } from "../components/clinical-timeline-item";
 import { useAllRecords } from "../hooks/useAllRecords";
 import type { RecordType } from "../types/record.types";
+import { RecordFormModal } from "../components/modals/record-form-modal";
 
 export const ClinicalRecords = () => {
   const [recordType, setRecordType] = useState<RecordType | undefined>();
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useAllRecords({ limit: 3, type: recordType });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const {
+    data,
+    isLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useAllRecords({
+    limit: 3,
+    type: recordType,
+    search: search.trim() || undefined,
+  });
+
   const records = data?.pages.flatMap((page) => page.data?.records ?? []) ?? [];
 
   if (isLoading) {
     return (
-      <div className="flex h-full items-center justify-center">Loading...</div>
+      <div className="flex h-full items-center justify-center">
+        Loading...
+      </div>
     );
   }
 
   return (
     <div className="flex w-full justify-center">
       <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+        {isModalOpen && (
+          <RecordFormModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+          />
+        )}
+
         <ClinicalRecordHeader
-          setIsModalOpen={() => undefined}
+          setIsModalOpen={setIsModalOpen}
           recordType={recordType}
           setRecordType={setRecordType}
+          search={search}
+          setSearch={setSearch}
         />
+
         {records.length === 0 ? (
           <div className="rounded-md border border-neutral-200 p-10 text-center text-sm text-zinc-400">
             No clinical records found.
@@ -36,6 +62,7 @@ export const ClinicalRecords = () => {
             ))}
           </div>
         )}
+
         {hasNextPage && (
           <div className="flex items-center">
             <div className="h-px flex-1 border-t border-neutral-200" />
