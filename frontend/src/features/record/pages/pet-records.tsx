@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RecordFormModal } from "../components/modals/record-form-modal";
 import { RecordHeader } from "../components/record-header";
 import { TimelineItem } from "../components/timeline-item";
@@ -15,23 +15,34 @@ import EmptyPlaceholder from "@/shared/components/empty-placeholder";
 export const PetRecordsPage = () => {
   const { petId } = useParams() as { petId: string };
   const [recordType, setRecordType] = useState<RecordType | undefined>();
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [search]);
+
   const {
     data: records,
     isLoading,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useRecords({ petId, limit: 3, type: recordType });
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  } = useRecords({
+    petId,
+    limit: 3,
+    type: recordType,
+    search: debouncedSearch || undefined,
+  });
 
   const recordsList =
     records?.pages.flatMap((page) => page.data?.records ?? []) ?? [];
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-full">Loading...</div>
-    );
-  }
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
@@ -46,13 +57,23 @@ export const PetRecordsPage = () => {
         setIsModalOpen={setIsModalOpen}
         recordType={recordType}
         setRecordType={setRecordType}
+        search={search}
+        setSearch={setSearch}
       />
 
       {/* Timeline */}
-      {recordsList.length === 0 ? (
+      {isLoading ? (
+        <div className="flex items-center justify-center py-8">
+          Loading records...
+        </div>
+      ) : recordsList.length === 0 ? (
         <EmptyPlaceholder
-          title="No health records yet"
-          description="There are no health records to display right now."
+          title={search.trim() ? "No matching records found" : "No health records yet"}
+          description={
+            search.trim()
+              ? "Try another search term or change the record type filter."
+              : "There are no health records to display right now."
+          }
         />
       ) : (
         <div className="flex flex-col">

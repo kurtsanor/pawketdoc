@@ -101,6 +101,7 @@ export type GetRecordsParams = {
   page?: number;
   limit?: number;
   type?: RecordType;
+  search?: string;
 };
 
 export type GetAllRecordsParams = Omit<GetRecordsParams, "petId"> & {
