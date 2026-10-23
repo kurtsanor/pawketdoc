@@ -19,7 +19,23 @@ export const SharedWithMePage = () => {
   } = useSharedPets();
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
 
+  const [search, setSearch] = useState("");
+
   const pets = results?.pages.flatMap((page) => page.data?.results ?? []) ?? [];
+
+  const filteredPets = pets.filter((item) => {
+    const query = search.trim().toLowerCase();
+
+    if (!query) return true;
+
+    return [
+      item.petId.name,
+      item.petId.species,
+      item.petId.breed,
+      item.petId.userId?.firstName,
+      item.petId.userId?.lastName,
+    ].some((value) => value?.toLowerCase().includes(query));
+  });
 
   if (isLoading) {
     return <div className="flex w-full justify-center">Loading...</div>;
@@ -40,6 +56,8 @@ export const SharedWithMePage = () => {
             </div>
             <input
               type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
               className="border border-neutral-200 rounded-md pl-10 py-2 px-4 focus:outline-none focus:ring-1 focus:ring-accent focus:ring-offset-3 w-full"
               placeholder="Search pets"
             />
@@ -49,12 +67,12 @@ export const SharedWithMePage = () => {
           </div>
         </div>
 
-        {pets.length === 0 ? (
+        {filteredPets.length === 0 ? (
           <div className="mt-8 rounded-md border border-neutral-200 p-8 text-center text-zinc-500">
             No shared pets found. Adjust your search query.
           </div>
         ) : (
-          <ToggleableDisplay layoutMode={layoutMode} filteredPets={pets} />
+          <ToggleableDisplay layoutMode={layoutMode} filteredPets={filteredPets} />
         )}
 
         {/* Divider with pagination */}
