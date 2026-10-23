@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type RefCallback } from "react";
 import { IconCheck, IconChevronDown, IconRosetteDiscountCheckFilled } from "@tabler/icons-react";
 
-type Option = { value: string; label: string; isVerified?: boolean };
+type Option = { value: string; label: string; isVerified?: boolean; searchText?: string };
 
 type SearchableSelectProps = {
   label: string;
@@ -30,11 +30,33 @@ export function SearchableSelect({
   const search = query.trim().toLocaleLowerCase();
   const matches = options
     .map((option) => {
-      const text = option.label.toLocaleLowerCase();
-      const score = text === search ? 0 : text.startsWith(search) ? 1 : text.includes(search) ? 2 : 3;
-      return { option, score };
+      const searchableText = [
+        option.label,
+        option.searchText,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase();
+
+      const score =
+        searchableText === search
+          ? 0
+          : searchableText.startsWith(search)
+            ? 1
+            : searchableText.includes(search)
+              ? 2
+              : 3;
+
+      return { option, score, searchableText };
     })
-    .filter(({ option, score }) => !search || score < 3 || search.split(/\s+/).every((word) => option.label.toLocaleLowerCase().includes(word)))
+    .filter(
+      ({ score, searchableText }) =>
+        !search ||
+        score < 3 ||
+        search
+          .split(/\s+/)
+          .every((word) => searchableText.includes(word)),
+    )
     .sort((a, b) => a.score - b.score)
     .map(({ option }) => option);
   const activeIndex = Math.min(active, Math.max(0, matches.length - 1));
