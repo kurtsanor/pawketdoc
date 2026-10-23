@@ -94,7 +94,6 @@ export const RecordFormModal = ({
   const isEditMode = Boolean(record);
 
   const [selectedPetId, setSelectedPetId] = useState("");
-  const [petSearch, setPetSearch] = useState("");
 
   const {
     data: sharedPetsData,
@@ -105,20 +104,6 @@ export const RecordFormModal = ({
     sharedPetsData?.pages.flatMap(
       (page) => page.data?.results ?? [],
     ) ?? [];
-
-  const filteredPets = availablePets.filter((item) => {
-    const query = petSearch.trim().toLowerCase();
-
-    if (!query) return true;
-
-    return [
-      item.petId.name,
-      item.petId.species,
-      item.petId.breed,
-      item.petId.userId?.firstName,
-      item.petId.userId?.lastName,
-    ].some((value) => value?.toLowerCase().includes(query));
-  });
 
   const {
     control,
@@ -316,32 +301,36 @@ export const RecordFormModal = ({
                 Pet <span className="text-red-400">*</span>
               </label>
 
-              <input
-                type="text"
-                value={petSearch}
-                onChange={(event) => setPetSearch(event.target.value)}
-                placeholder="Search pets by name"
-                className="mb-2 w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
-                disabled={isSubmitting}
-              />
-
               <SearchableSelect
                 label="Select pet"
                 value={selectedPetId}
                 onChange={setSelectedPetId}
                 placeholder={
-                  petsLoading ? "Loading pets..." : "Choose a pet"
+                  petsLoading
+                    ? "Loading pets..."
+                    : "Search pets by name, breed, or owner"
                 }
                 disabled={isSubmitting || petsLoading}
-                options={filteredPets.map((item) => ({
-                  value: item.petId._id,
-                  label: `${item.petId.name} (${item.petId.species})`,
-                }))}
+                options={availablePets.map((item) => {
+                  const owner = item.petId.userId;
+
+                  return {
+                    value: item.petId._id,
+                    label: `${item.petId.name} (${item.petId.species})`,
+                    searchText: [
+                      item.petId.breed,
+                      owner?.firstName,
+                      owner?.lastName,
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+                  };
+                })}
               />
 
               {!petsLoading && availablePets.length === 0 && (
                 <p className="mt-1 text-sm text-zinc-500">
-                  No pets found. Try another search.
+                  No shared pets available.
                 </p>
               )}
             </div>

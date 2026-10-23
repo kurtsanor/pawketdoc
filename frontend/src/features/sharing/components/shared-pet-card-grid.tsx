@@ -30,8 +30,8 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
             w-full h-full
             object-cover
             rounded-md rounded-b-none
-            transition-transform duration-150 ease-out
-            group-hover:translate-x-1 group-hover:-translate-y-1
+            transition-transform duration-200 ease-out
+            group-hover:scale-[1.03]
           "
         />
       </div>
