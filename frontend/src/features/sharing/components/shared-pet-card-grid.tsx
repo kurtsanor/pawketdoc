@@ -36,8 +36,8 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
         />
       </div>
 
-      <article className="flex min-w-0 gap-2 py-2">
-        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
+      <article className="flex min-w-0 items-start gap-3 p-3">
+        <div className="relative mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
           <img
             src={userImage}
             alt={pet.petId.userId?.firstName || "Anonymous User"}
