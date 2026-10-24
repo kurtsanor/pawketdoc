@@ -111,6 +111,7 @@ export class RecordService {
     const recordPayload = { ...payload };
     delete recordPayload.newVaccine;
     const record = await RecordModel.create({ ...recordPayload, userId: new Types.ObjectId(user.userId) });
+    await this.syncPetWeight(record.petId);
     if (requestedVaccine) {
       try {
         requestedVaccine.requestRecordId = record._id as Types.ObjectId;
@@ -449,6 +450,7 @@ export class RecordService {
     }
     record.set(update);
     const updatedRecord = await record.save();
+    await this.syncPetWeight(updatedRecord.petId);
     if (changedKeys.length > 0) {
       await writeAuditLog(
         this.auditLogService,
@@ -734,5 +736,25 @@ export class RecordService {
       },
     ]);
     return result[0]?.dueSoonCount ?? 0;
+  }
+
+  private async syncPetWeight(petId: Types.ObjectId): Promise<void> {
+    const latestRecord = await RecordModel.findOne({ petId })
+      .sort({ recordDate: -1, createdAt: -1 });
+
+    // Keep the current pet weight if no records remain.
+    if (!latestRecord) {
+      return;
+    }
+
+    await PetModel.updateOne(
+      { _id: petId },
+      {
+        $set: {
+          weight: latestRecord.weight,
+          weightUpdatedAt: latestRecord.recordDate,
+        },
+      }
+    );
   }
 }

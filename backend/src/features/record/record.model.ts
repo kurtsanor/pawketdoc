@@ -12,8 +12,8 @@ import {
 
 /**
  * The base schema for the Record model.
- * It includes common fields that are shared across different types of records, such as petId, userId, title, recordDate, and notes.
- * This schema is intended to be extended by more specific record schemas if needed.
+ * It includes common fields shared across different types of records,
+ * such as petId, userId, title, recordDate, weight, and notes.
  */
 const baseRecordSchema = new Schema<BaseRecord>(
   {
@@ -21,6 +21,11 @@ const baseRecordSchema = new Schema<BaseRecord>(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     title: { type: String, required: true, trim: true },
     recordDate: { type: Date, required: true },
+    weight: {
+      type: Number,
+      required: true,
+      min: [0.01, "Weight must be greater than zero."],
+    },
     notes: { type: String, required: true, trim: true },
     attachments: {
       type: [
@@ -48,9 +53,7 @@ baseRecordSchema.index({ userId: 1 });
 export const RecordModel = mongoose.model("Record", baseRecordSchema);
 
 /**
- * A schema for the VaccinationRecord model, which extends the base Record model.
- * It includes additional fields specific to vaccination records, such as vaccineName, vaccineType, manufacturer, batchNumber, and nextDueDate.
- * This schema is used to store vaccination records for pets in the database.
+ * Vaccination records.
  */
 export const VaccinationRecordModel =
   RecordModel.discriminator<VaccinationRecord>(
@@ -64,9 +67,7 @@ export const VaccinationRecordModel =
   );
 
 /**
- * A schema for the MedicalExaminationRecord model, which extends the base Record model.
- * It includes additional fields specific to medical examination records, such as findings and diagnosis.
- * This schema is used to store medical examination records for pets in the database.
+ * Medical examination records.
  */
 export const MedicalExaminationRecordModel =
   RecordModel.discriminator<MedicalExaminationRecord>(
@@ -78,9 +79,7 @@ export const MedicalExaminationRecordModel =
   );
 
 /**
- * A schema for the TreatmentRecord model, which extends the base Record model.
- * It includes additional fields specific to treatment records, such as treatmentName, and description.
- * This schema is used to store treatment records for pets in the database.
+ * Treatment records.
  */
 export const TreatmentRecordModel = RecordModel.discriminator<TreatmentRecord>(
   "Treatment",
@@ -91,9 +90,7 @@ export const TreatmentRecordModel = RecordModel.discriminator<TreatmentRecord>(
 );
 
 /**
- * A schema for the MedicationRecord model, which extends the base Record model.
- * It includes additional fields specific to medication records, such as medicationName, dosage, frequency, and duration.
- * This schema is used to store medication records for pets in the database.
+ * Medication records.
  */
 export const MedicationRecordModel =
   RecordModel.discriminator<MedicationRecord>(
@@ -107,9 +104,7 @@ export const MedicationRecordModel =
   );
 
 /**
- * A schema for the LaboratoryTestRecord model, which extends the base Record model.
- * It includes additional fields specific to laboratory test records, such as testName and results.
- * This schema is used to store laboratory test records for pets in the database.
+ * Laboratory test records.
  */
 export const LaboratoryTestRecordModel =
   RecordModel.discriminator<LaboratoryTestRecord>(
@@ -121,9 +116,7 @@ export const LaboratoryTestRecordModel =
   );
 
 /**
- * A schema for the ProcedureRecord model, which extends the base Record model.
- * It includes additional fields specific to procedure records, such as procedureName and description.
- * This schema is used to store procedure records for pets in the database.
+ * Procedure records.
  */
 export const ProcedureRecordModel = RecordModel.discriminator<ProcedureRecord>(
   "Procedure",
@@ -140,9 +133,7 @@ export const ProcedureRecordModel = RecordModel.discriminator<ProcedureRecord>(
 );
 
 /**
- * A schema for the ObservationRecord model, which extends the base Record model.
- * It includes additional fields specific to observation records, such as symptoms and category.
- * This schema is used to store observation records for pets in the database.
+ * Observation records.
  */
 export const ObservationRecordModel =
   RecordModel.discriminator<ObservationRecord>(
