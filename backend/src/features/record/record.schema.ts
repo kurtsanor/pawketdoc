@@ -9,6 +9,9 @@ const baseRecordSchema = z.object({
   petId: objectId,
   title: nonEmptyString,
   recordDate: z.coerce.date(),
+  weight: z.coerce
+    .number()
+    .positive("Weight must be greater than zero."),
   notes: nonEmptyString,
 });
 
@@ -73,6 +76,10 @@ export const updateRecordSchema = z
   .object({
     title: nonEmptyString.optional(),
     recordDate: z.coerce.date().optional(),
+    weight: z.coerce
+    .number()
+    .positive("Weight must be greater than zero.")
+    .optional(),
     notes: nonEmptyString.optional(),
     vaccineName: nonEmptyString.optional(),
     manufacturer: nonEmptyString.optional(),

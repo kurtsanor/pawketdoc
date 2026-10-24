@@ -59,6 +59,8 @@ export class PetService {
       breed: payload.breed,
       photoUrl: url?.secure_url,
       isNeutered: payload.isNeutered,
+      weight: payload.weight,
+      weightUpdatedAt: payload.weight !== undefined ? new Date() : undefined,
       biography: payload.biography,
     });
     await writeAuditLog(

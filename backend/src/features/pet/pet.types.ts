@@ -8,6 +8,8 @@ export type BasePet = {
   species: "Dog" | "Cat";
   breed: string;
   isNeutered: boolean;
+  weight?: number | undefined;
+  weightUpdatedAt?: Date | undefined;
   biography?: string | undefined; // Optional field for the pet's biography
   photoUrl?: string | undefined; // Optional field for the pet's photo URL
 };

@@ -14,6 +14,13 @@ export const PetSchema = z.object({
     if (value === "false") return false;
     return value;
   }, z.boolean()),
+  weight: z.preprocess(
+    (value) => value === "" || value === null ? undefined : value,
+    z.coerce
+      .number()
+      .positive("Weight must be greater than zero.")
+      .optional()
+  ),
 });
 
 export const NewPetDtoSchema = PetSchema; // Contextual alias
