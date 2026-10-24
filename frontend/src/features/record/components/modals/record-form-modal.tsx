@@ -294,6 +294,7 @@ export const RecordFormModal = ({
                     files: formData,
                   });
                 }
+                await revalidate();
               }
               onClose();
             } catch (error) {
