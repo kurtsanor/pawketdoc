@@ -30,6 +30,16 @@ export const createPetSchema = z.object({
     ),
   biography: z.string().max(1024).optional(),
   isNeutered: z.boolean(),
+  weight: z
+    .string()
+    .optional()
+    .refine(
+      (value) =>
+        value === undefined ||
+        value.trim() === "" ||
+        (Number.isFinite(Number(value)) && Number(value) > 0),
+      "Weight must be greater than zero.",
+    ),
   photo: petphotoSchema.optional(),
 });
 

@@ -16,6 +16,8 @@ const petSchema = new Schema<Pet>(
     birthdate: { type: Date, required: true },
     gender: { type: String, enum: ["Male", "Female"], required: true },
     isNeutered: { type: Boolean, required: true },
+    weight: { type: Number, min: 0.01, required: false },
+    weightUpdatedAt: { type: Date, required: false },
     biography: { type: String, required: false }, // Optional field for the pet's biography
     photoUrl: { type: String, required: false }, // Optional field for the pet's photo URL
   },

@@ -4,6 +4,11 @@ import { requestVaccineSchema } from "@/features/vaccines/schemas/vaccine.schema
 const baseRecordSchema = z.object({
   title: z.string().trim().min(1),
   recordDate: z.date(),
+  weight: z
+    .number({
+      error: "Weight is required.",
+    })
+    .positive("Weight must be greater than zero."),
   notes: z.string().trim().min(1),
 });
 

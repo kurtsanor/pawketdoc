@@ -52,6 +52,7 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
       species: pet?.species || "",
       breed: pet?.breed || "",
       birthdate: pet?.birthdate ? new Date(pet.birthdate) : new Date(),
+      weight: pet?.weight != null ? String(pet.weight) : "",
       biography: pet?.biography || "",
       isNeutered: pet?.isNeutered || false,
     },
@@ -85,6 +86,9 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
     formData.append("breed", data.breed);
     formData.append("birthdate", data.birthdate.toISOString());
     formData.append("isNeutered", String(data.isNeutered));
+    if (data.weight?.trim()) {
+      formData.append("weight", data.weight.trim());
+    }
 
     if (data.biography) {
       formData.append("biography", data.biography);
@@ -302,24 +306,50 @@ export const PetFormModal = ({ isOpen, onClose, pet }: PetFormModalProps) => {
               </p>
             )}
           </div>
-          {/* Date of Birth */}
-          <div className="mb-4">
-            <DatePicker
-              label="Date of Birth"
-              required
-              selectedDate={birthdate}
-              onSelectDate={(date) =>
-                setValue("birthdate", date, {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                  shouldTouch: true,
-                })
-              }
-              disabled={isSubmitting || isPending || isUpdating}
-              error={errors.birthdate?.message}
-            />
+
+          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Date of Birth */}
+            <div className="mb-4">
+              <DatePicker
+                label="Date of Birth"
+                required
+                selectedDate={birthdate}
+                onSelectDate={(date) =>
+                  setValue("birthdate", date, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                    shouldTouch: true,
+                  })
+                }
+                disabled={isSubmitting || isPending || isUpdating}
+                error={errors.birthdate?.message}
+              />
+            </div>
+
+            {/* Weight */}
+            <div className="mb-4">
+              <label className="mb-1 block text-sm font-semibold">
+                Weight <span className="text-xs font-normal text-zinc-500">(optional, kg)</span>
+              </label>
+
+              <input
+                type="number"
+                min="0.01"
+                step="any"
+                placeholder="e.g. 8.5"
+                className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                {...register("weight")}
+                disabled={isSubmitting || isPending || isUpdating}
+              />
+
+              {errors.weight && (
+                <p className="mt-1 text-sm text-red-error">
+                  {errors.weight.message}
+                </p>
+              )}
+            </div>
           </div>
-          {/* Gender */}
+
           {/* Gender */}
           <div className="mb-4">
             <label className="mb-1 block text-sm font-semibold">

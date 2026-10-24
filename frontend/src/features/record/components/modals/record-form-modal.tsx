@@ -294,6 +294,7 @@ export const RecordFormModal = ({
                     files: formData,
                   });
                 }
+                await revalidate();
               }
               onClose();
             } catch (error) {
@@ -435,23 +436,49 @@ export const RecordFormModal = ({
             )}
           </div>
 
-          {/* Record Date */}
-          <div className="mb-4">
-            <DatePicker
-              label="Record Date"
-              required
-              selectedDate={watch("recordDate") || null}
-              onSelectDate={(value) =>
-                setValue("recordDate", value, {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                  shouldTouch: true,
-                })
-              }
-              placeholder="Select record date"
-              error={errors.recordDate?.message}
-            />
+          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/*Record Date*/}
+            <div>
+              <DatePicker
+                label="Record Date"
+                required
+                selectedDate={watch("recordDate") || null}
+                onSelectDate={(value) =>
+                  setValue("recordDate", value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                    shouldTouch: true,
+                  })
+                }
+                placeholder="Select record date"
+                error={errors.recordDate?.message}
+              />
+            </div>
+
+            {/*Weight*/}
+            <div>
+              <label className="mb-1 block text-sm font-semibold">
+                Weight (kg) <span className="text-red-400">*</span>
+              </label>
+
+              <input
+                type="number"
+                min="0.01"
+                step="any"
+                {...register("weight", { valueAsNumber: true })}
+                placeholder="e.g. 8.5"
+                className="w-full rounded-md border border-neutral-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-3"
+                disabled={isSubmitting}
+              />
+
+              {errors.weight && (
+                <p className="mt-1 text-sm text-red-error">
+                  {errors.weight.message}
+                </p>
+              )}
+            </div>
           </div>
+
 
           {/* Vaccination */}
           {recordType === "Vaccination" && (

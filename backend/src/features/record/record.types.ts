@@ -32,6 +32,7 @@ export type BaseRecord = Document & {
   type: RecordType;
   title: string;
   recordDate: Date;
+  weight: number;
   notes: string;
   attachments: RecordAttachment[];
 };
