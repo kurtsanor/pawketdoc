@@ -20,8 +20,6 @@ PawketDoc keeps a pet's health records in one place so they can follow the pet f
 12. [API Documentation](#api-documentation)
 13. [Testing and Validation](#testing-and-validation)
 14. [Deployment](#deployment)
-15. [Known Limitations](#known-limitations)
-16. [Troubleshooting](#troubleshooting)
 
 ## Project Overview
 
