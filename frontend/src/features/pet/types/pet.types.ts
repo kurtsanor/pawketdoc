@@ -6,6 +6,8 @@ export type Pet = {
   breed: string;
   birthdate: Date;
   isNeutered: boolean;
+  weight?: number;
+  weightUpdatedAt?: string;
   biography?: string; // Optional field for the pet's biography
   photoUrl?: string; // Optional field for the pet's photo URL
   userId: string; // ID of the user who owns the pet

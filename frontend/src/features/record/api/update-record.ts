@@ -7,6 +7,7 @@ export type UpdateRecordPayload = Partial<
     Record,
     | "title"
     | "recordDate"
+    | "weight"
     | "notes"
     | "vaccineName"
     | "manufacturer"

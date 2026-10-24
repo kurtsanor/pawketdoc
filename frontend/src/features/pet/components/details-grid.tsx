@@ -5,6 +5,7 @@ import {
   IconMars,
   IconVenus,
   IconCheck,
+  IconScale,
 } from "@tabler/icons-react";
 import type { Pet } from "../types/pet.types";
 import { formatDate } from "@/utils/dateFormatter";
@@ -30,6 +31,19 @@ export const DetailsGrid = ({ pet }: DetailsGridProps) => {
           <dt className="text-base font-medium text-zinc-900">Birthdate</dt>
           <dd className="text-sm text-zinc-500">
             {pet?.birthdate && formatDate(pet.birthdate)}
+          </dd>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-saturated-accent text-accent">
+          <IconScale size={24} />
+        </div>
+
+        <div className="flex flex-col">
+          <dt className="text-base font-medium text-zinc-900">Weight</dt>
+          <dd className="text-sm text-zinc-500">
+            {pet.weight != null ? `${pet.weight} kg` : "Not provided"}
           </dd>
         </div>
       </div>

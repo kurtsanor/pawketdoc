@@ -31,6 +31,7 @@ export type Record = {
   title: string;
   notes: string;
   recordDate: Date;
+  weight: number;
   vaccineName?: string;
   manufacturer?: string;
   batchNumber?: string;
