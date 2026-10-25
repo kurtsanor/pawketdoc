@@ -35,16 +35,97 @@ const formatDate = (date: string) =>
     timeStyle: "short",
   }).format(new Date(date));
 
-const metadataLabel = (key: string) =>
-  key
+const metadataLabel = (key: string) => {
+  const specialLabels: Record<string, string> = {
+    petId: "Pet Name",
+    userId: "Owner Name",
+    weight: "Weight",
+    vaccineName: "Vaccine Name",
+    batchNumber: "Batch Number",
+    recordDate: "Record Date",
+  };
+
+  if (specialLabels[key]) return specialLabels[key];
+
+  return key
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/[_-]/g, " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
+};
 
-const formatMetadataValue = (value: unknown): string => {
+const formatMetadataValue = (
+  value: unknown,
+  key?: string,
+): React.ReactNode => {
   if (value === null || value === undefined) return "-";
+
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "object") return JSON.stringify(value, null, 2);
+
+  if (key?.toLowerCase() === "weight" && typeof value === "number") {
+    return `${value} kg`;
+  }
+
+  if (
+    typeof value === "string" &&
+    key &&
+    /date|time|at$/i.test(key)
+  ) {
+    const date = new Date(value);
+
+    if (!Number.isNaN(date.getTime())) {
+      return new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
+    }
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "None";
+
+    return (
+      <ul className="list-disc space-y-1 pl-5">
+        {value.map((item, index) => (
+          <li key={index}>
+            {formatMetadataValue(item, key)}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (typeof value === "object") {
+    const internalFields = new Set([
+      "_id",
+      "__v",
+      "createdAt",
+      "updatedAt",
+    ]);
+
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([field]) => !internalFields.has(field));
+
+    if (entries.length === 0) return "-";
+
+    return (
+      <dl className="space-y-2">
+        {entries.map(([field, fieldValue]) => (
+          <div
+            key={field}
+            className="grid gap-1 sm:grid-cols-[minmax(120px,0.35fr)_1fr]"
+          >
+            <dt className="font-medium text-zinc-600">
+              {metadataLabel(field)}
+            </dt>
+            <dd className="min-w-0 break-words text-zinc-800">
+              {formatMetadataValue(fieldValue, field)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
   return String(value);
 };
 
@@ -318,21 +399,24 @@ export const AuditLogsPage = () => {
                                 {log.metadata &&
                                 Object.keys(log.metadata).length > 0 ? (
                                   <dl className="mt-1 rounded-md border border-neutral-200 bg-white">
-                                    {Object.entries(log.metadata).map(
-                                      ([key, value]) => (
+                                    {Object.entries(log.metadata)
+                                      .filter(
+                                        ([key]) =>
+                                          !["_id", "__v", "createdAt", "updatedAt"].includes(key),
+                                      )
+                                      .map(([key, value]) => (
                                         <div
                                           key={key}
-                                          className="grid gap-2 p-3 sm:grid-cols-[ minmax(120px,0.35fr)_1fr]"
+                                          className="grid gap-2 p-3 sm:grid-cols-[minmax(120px,0.35fr)_1fr]"
                                         >
                                           <dt className="text-sm font-medium">
                                             {metadataLabel(key)}
                                           </dt>
-                                          <dd className="min-w-0 whitespace-pre-wrap wrap-break-word text-sm text-zinc-800">
-                                            {formatMetadataValue(value)}
+                                          <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-zinc-800">
+                                            {formatMetadataValue(value, key)}
                                           </dd>
                                         </div>
-                                      ),
-                                    )}
+                                      ))}
                                   </dl>
                                 ) : (
                                   <p className="mt-1 text-sm text-zinc-500">
