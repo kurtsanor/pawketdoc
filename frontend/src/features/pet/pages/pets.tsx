@@ -78,7 +78,7 @@ export const PetsPage = () => {
         )}
         {/* Divider with pagination */}
         {hasNextPage && (
-          <div className="flex items-center">
+          <div className="flex items-center mt-4">
             <div className="border-t h-px border-neutral-200 flex-1" />
             <button
               onClick={() => fetchNextPage()}

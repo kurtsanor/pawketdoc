@@ -12,7 +12,7 @@ interface PetCardProps {
 export const PetCard = ({ pet }: PetCardProps) => {
   return (
     <Link
-      className="group flex flex-col overflow-hidden rounded-xl border-2 border-neutral-300 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+      className="group flex flex-col overflow-hidden rounded-md border border-neutral-300 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       to={pet._id}
     >
       <div className="relative h-40 bg-accent">

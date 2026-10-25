@@ -5,7 +5,6 @@ import { ToggleableDisplay } from "../components/toggleable-display";
 import { Header } from "@/shared/components/header";
 import { useSharedPets } from "../hooks/useSharedPets";
 
-
 /**
  * The SharedWithMePage component renders a page displaying pets whose health records have been shared with the vet.
  * @returns The rendered component.
@@ -25,15 +24,10 @@ export const SharedWithMePage = () => {
   const pets = results?.pages.flatMap((page) => page.data?.results ?? []) ?? [];
 
   useEffect(() => {
-      if (search.trim() && hasNextPage && !isFetchingNextPage) {
-        fetchNextPage();
-      }
-    }, [
-      search,
-      hasNextPage,
-      isFetchingNextPage,
-      fetchNextPage,
-    ]);
+    if (search.trim() && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [search, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const filteredPets = pets.filter((item) => {
     const query = search.trim().toLowerCase();
@@ -84,12 +78,15 @@ export const SharedWithMePage = () => {
             No shared pets found. Adjust your search query.
           </div>
         ) : (
-          <ToggleableDisplay layoutMode={layoutMode} filteredPets={filteredPets} />
+          <ToggleableDisplay
+            layoutMode={layoutMode}
+            filteredPets={filteredPets}
+          />
         )}
 
         {/* Divider with pagination */}
         {hasNextPage && (
-          <div className="flex items-center">
+          <div className="flex items-center mt-4">
             <div className="border-t h-px border-neutral-200 flex-1" />
             <button
               onClick={() => fetchNextPage()}
