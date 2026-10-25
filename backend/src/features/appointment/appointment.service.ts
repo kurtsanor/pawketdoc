@@ -31,6 +31,17 @@ export class AppointmentService {
     // timezone. Include the offset so parsing does not depend on the server timezone.
     const dateTime = new Date(`${date}T${time}:00+08:00`);
 
+    // Check pet ownership
+    const pet = await this.petService.findById(petId);
+    if (!pet) {
+      throw new Error("Pet not found");
+    }
+    if (pet.userId.toString() !== actor.userId) {
+      throw new Error(
+        "Forbidden: You do not have permission to create an appointment for this pet",
+      );
+    }
+
     const appointment = new AppointmentModel({
       petId,
       dateTime,
