@@ -1,8 +1,8 @@
 import { rateLimit } from "express-rate-limit";
 
 const DEFAULT_WINDOW_MS = 15 * 60 * 1000;
-const DEFAULT_API_LIMIT = 800;
-const DEFAULT_AUTH_LIMIT = 10;
+const DEFAULT_API_LIMIT = 1200;
+const DEFAULT_AUTH_LIMIT = 20;
 
 const getPositiveInteger = (value: string | undefined, fallback: number) => {
   const parsed = Number(value);

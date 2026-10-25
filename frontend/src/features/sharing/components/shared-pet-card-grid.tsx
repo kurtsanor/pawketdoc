@@ -40,7 +40,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
         <div className="relative mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
           <img
             src={userImage}
-            alt={pet.petId.userId?.firstName || "Anonymous User"}
+            alt={pet.petId.userId?.firstName || "Anonymous Pet"}
             className="h-full w-full object-cover"
           />
         </div>
@@ -51,7 +51,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
 
           <div className="flex min-w-0 items-center text-zinc-500">
             <span className="truncate">
-              {pet.petId.userId?.firstName || "Unknown"}{" "}
+              {pet.petId.userId?.firstName || "Anonymous"}{" "}
               {pet.petId.userId?.lastName || "User"}
             </span>
           </div>
