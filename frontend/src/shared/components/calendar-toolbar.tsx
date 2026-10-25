@@ -1,6 +1,6 @@
-// CalendarToolbar.tsx
 import type { ToolbarProps, View } from "react-big-calendar";
 import {
+  IconCalendarWeek,
   IconChevronLeft,
   IconChevronRight,
 } from "@tabler/icons-react";
@@ -14,7 +14,6 @@ type CalendarToolbarProps = ToolbarProps<any, object>;
  */
 export default function CalendarToolbar({
   label,
-  date,
   onNavigate,
   onView,
   view,
@@ -57,20 +56,10 @@ export default function CalendarToolbar({
             <IconChevronRight size={22} stroke={2.2} />
           </button>
         </div>
-        <label className="calendar-date-control" title="Choose a specific date">
-          <span className="toolbar-label text-lg">{label}</span>
-          <input
-            type="date"
-            aria-label="Go to specific date"
-            value={`${date.getFullYear()}-${`${date.getMonth() + 1}`.padStart(2, "0")}-${`${date.getDate()}`.padStart(2, "0")}`}
-            onChange={(event) => {
-              if (!event.target.value) return;
-              const [year, month, day] = event.target.value.split("-").map(Number);
-              onNavigate("DATE", new Date(year, month - 1, day));
-            }}
-            className="calendar-date-input"
-          />
-        </label>
+        <button type="button" className="toolbar-icon-button">
+          <IconCalendarWeek size={22} stroke={2.2} />
+        </button>
+        <span className="toolbar-label text-lg">{label}</span>
       </div>
 
       {/* Right side: View dropdown */}
