@@ -47,7 +47,7 @@ Pet health information in the Philippines is often scattered across paper bookle
 | Document Management | Implemented | Upload, list, download and delete per pet |
 | Record Sharing | Implemented | Vet access grants, and 15-minute public links with a QR code |
 | Vaccination Management and Records | Implemented | Admin-managed catalog and a vaccine request queue. Manufacturers are seed-only |
-| Automated Reminders and Notifications | Partial | Appointment reminder emails only. There are no vaccine due-date reminders and no in-app notifications |
+| Automated Reminders and Notifications | Partial | Appointment and vaccine due-date reminder emails; there are no in-app notifications |
 | Veterinarian Features | Implemented | Work happens through shared pets. The older `/api/vets` endpoints are not used (see [Known Limitations](#known-limitations)) |
 | LGU Dashboard | Implemented | Aggregate statistics only |
 | Data Export | Partial | Pet owner export only. There is **no LGU export** |
@@ -124,7 +124,7 @@ flowchart LR
 - **Frontend** (`frontend/`): a single-page app. Each feature has its own folder with `api` calls (Axios), `hooks` (TanStack Query), `components`, `pages`, `schemas` (Zod) and `types`. Routes live in `src/router.tsx`. `ProtectedRoute` requires a logged-in user, and sidebar links are filtered by role. Role permissions themselves are enforced by the backend.
 - **Backend** (`backend/`): each request goes through route → middleware → controller → service → Mongoose model. The middleware handles authentication (JWT in the `accessToken` cookie), role checks (`authorizeRoles` / `requireRole`), Zod validation and rate limiting. Services are injected with tsyringe. Errors are returned as `{ "message": "..." }`.
 - **Files** are uploaded to Cloudinary as `authenticated` assets, and the API returns short-lived signed download URLs.
-- **Background job**: `lib/appointment-reminder.service.ts` runs daily at 08:00 (`APPOINTMENT_REMINDER_TIMEZONE`) and emails owners about the next day's appointments.
+- **Background job**: `lib/appointment-reminder.service.ts` runs daily at 08:00 (`APPOINTMENT_REMINDER_TIMEZONE`) and emails owners about the next day's appointments and vaccination records with a next due date tomorrow.
 
 ## Project Structure
 

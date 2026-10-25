@@ -1,5 +1,6 @@
 import cron from "node-cron";
 import { AppointmentModel } from "../features/appointment/appointment.model.js";
+import { RecordModel } from "../features/record/record.model.js";
 import { EmailService } from "./email.service.js";
 import { container } from "tsyringe";
 
@@ -10,6 +11,14 @@ type AppointmentReminder = {
   title: string;
   dateTime: Date;
   clinic: string;
+  pet: { name: string };
+  user: { email: string; firstName: string };
+};
+
+type VaccinationReminder = {
+  title: string;
+  vaccineName: string;
+  nextDueDate: Date;
   pet: { name: string };
   user: { email: string; firstName: string };
 };
@@ -126,12 +135,96 @@ export const sendAppointmentReminders = async (): Promise<void> => {
   }
 };
 
+export const sendVaccinationReminders = async (): Promise<void> => {
+  const tomorrow = getTomorrowDate();
+  const reminders = await RecordModel.aggregate<VaccinationReminder>([
+    {
+      $match: {
+        type: "Vaccination",
+        nextDueDate: { $type: "date" },
+      },
+    },
+    {
+      $addFields: {
+        dueDate: {
+          $dateToString: {
+            format: "%Y-%m-%d",
+            date: "$nextDueDate",
+            timezone: reminderTimezone,
+          },
+        },
+      },
+    },
+    {
+      $match: {
+        dueDate: tomorrow,
+      },
+    },
+    {
+      $lookup: {
+        from: "pets",
+        localField: "petId",
+        foreignField: "_id",
+        as: "pet",
+      },
+    },
+    { $unwind: "$pet" },
+    {
+      $lookup: {
+        from: "users",
+        localField: "pet.userId",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    { $unwind: "$user" },
+    { $match: { "user.enabled": true } },
+    {
+      $project: {
+        title: 1,
+        vaccineName: 1,
+        nextDueDate: 1,
+        pet: { name: 1 },
+        user: { email: 1, firstName: 1 },
+      },
+    },
+  ]);
+
+  for (const reminder of reminders) {
+    try {
+      const title = escapeHtml(reminder.title);
+      const vaccineName = escapeHtml(reminder.vaccineName);
+      const petName = escapeHtml(reminder.pet.name);
+      const firstName = escapeHtml(reminder.user.firstName);
+      const dueDate = new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeZone: reminderTimezone,
+      }).format(reminder.nextDueDate);
+
+      await emailService.send({
+        to: reminder.user.email,
+        subject: `Vaccination reminder: ${reminder.vaccineName}`,
+        text: `Hi ${reminder.user.firstName}, ${reminder.pet.name}'s ${reminder.vaccineName} vaccination is due tomorrow (${dueDate}).`,
+        html: `<p>Hi ${firstName},</p><p>This is a reminder that <strong>${petName}</strong>'s vaccination is due tomorrow.</p><p><strong>${title}</strong><br />${vaccineName}<br />Due ${dueDate}</p><p>Please contact your veterinarian if you need to schedule or reschedule.</p>`,
+      });
+    } catch (error) {
+      console.error(
+        `Failed to send vaccination reminder to ${reminder.user.email}`,
+        error,
+      );
+    }
+  }
+};
+
 export const startAppointmentReminderJob = (): void => {
   cron.schedule(
     "0 8 * * *",
     () => {
       void sendAppointmentReminders().catch((error) => {
         console.error("Appointment reminder job failed", error);
+      });
+      void sendVaccinationReminders().catch((error) => {
+        console.error("Vaccination reminder job failed", error);
       });
     },
     { timezone: reminderTimezone },
