@@ -2,6 +2,7 @@ import { injectable } from "tsyringe";
 import { Types } from "mongoose";
 import { AuditLogModel } from "./audit-log.model.js";
 import { UserModel } from "../user/user.model.js";
+import { PetModel } from "../pet/pet.model.js";
 import {
   AuditLog,
   AuditLogFilters,
@@ -76,8 +77,154 @@ export class AuditLogService {
       AuditLogModel.countDocuments(query),
     ]);
 
+    // Collect Pet IDs and User IDs from audit metadata.
+    const petIds = new Set<string>();
+    const userIds = new Set<string>();
+
+    const collectReferences = (value: unknown, key?: string): void => {
+      if (value === null || value === undefined) return;
+
+      // Handle MongoDB ObjectIds before checking plain objects.
+      if (value instanceof Types.ObjectId) {
+        const id = value.toString();
+
+        if (key === "petId") petIds.add(id);
+        if (key === "userId") userIds.add(id);
+
+        return;
+      }
+
+      if (typeof value === "string") {
+        if (Types.ObjectId.isValid(value) && value.length === 24) {
+          if (key === "petId") petIds.add(value);
+          if (key === "userId") userIds.add(value);
+        }
+        return;
+      }
+
+      if (Array.isArray(value)) {
+        value.forEach((item) => collectReferences(item));
+        return;
+      }
+
+      if (typeof value !== "object") return;
+
+      if (value instanceof Date) return;
+
+      const prototype = Object.getPrototypeOf(value);
+
+      // Avoid traversing non-plain objects.
+      if (prototype !== Object.prototype && prototype !== null) return;
+
+      for (const [nestedKey, nestedValue] of Object.entries(
+        value as Record<string, unknown>,
+      )) {
+        collectReferences(nestedValue, nestedKey);
+      }
+    };
+
+    data.forEach((log) => collectReferences(log.metadata));
+
+    // Resolve pet IDs to names and collect their owner IDs.
+    const pets = await PetModel.find({
+      _id: { $in: [...petIds].map((id) => new Types.ObjectId(id)) },
+    })
+      .select("_id name userId")
+      .lean();
+
+    const petNames = new Map<string, string>();
+    const ownerIds = new Set<string>(userIds);
+
+    for (const pet of pets) {
+      petNames.set(String(pet._id), pet.name);
+
+      if (pet.userId) {
+        ownerIds.add(String(pet.userId));
+      }
+    }
+
+    // Resolve user IDs to full names.
+    const owners = await UserModel.find({
+      _id: { $in: [...ownerIds].map((id) => new Types.ObjectId(id)) },
+    })
+      .select("_id firstName lastName")
+      .lean();
+
+    const ownerNames = new Map<string, string>();
+
+    for (const owner of owners) {
+      ownerNames.set(
+        String(owner._id),
+        `${owner.firstName} ${owner.lastName}`.trim(),
+      );
+    }
+
+    // Format metadata without modifying the saved audit entries.
+    const resolveMetadata = (value: unknown, key?: string): unknown => {
+      if (value === null || value === undefined) return value;
+
+      // Convert ObjectIds to readable names when the field identifies a pet or user.
+      if (value instanceof Types.ObjectId) {
+        const id = value.toString();
+
+        if (key === "petId" && petNames.has(id)) {
+          return petNames.get(id);
+        }
+
+        if (key === "userId" && ownerNames.has(id)) {
+          return ownerNames.get(id);
+        }
+
+        return id;
+      }
+
+      if (typeof value === "string") {
+        if (key === "petId" && petNames.has(value)) {
+          return petNames.get(value);
+        }
+
+        if (key === "userId" && ownerNames.has(value)) {
+          return ownerNames.get(value);
+        }
+
+        return value;
+      }
+
+      if (typeof value !== "object") return value;
+
+      if (value instanceof Date) {
+        return value.toISOString();
+      }
+
+      if (Array.isArray(value)) {
+        return value.map((item) => resolveMetadata(item));
+      }
+
+      const prototype = Object.getPrototypeOf(value);
+
+      if (prototype !== Object.prototype && prototype !== null) {
+        return String(value);
+      }
+
+      return Object.fromEntries(
+        Object.entries(value as Record<string, unknown>).map(
+          ([nestedKey, nestedValue]) => [
+            nestedKey,
+            resolveMetadata(nestedValue, nestedKey),
+          ],
+        ),
+      );
+    };
+
+    const formattedData = data.map((log) => ({
+      ...log,
+      ...(log.metadata
+        ? { metadata: resolveMetadata(log.metadata) }
+        : {}),
+    }));
+
     return {
-      data,
+      data: formattedData,
       pagination: {
         page: filters.page,
         limit: filters.limit,

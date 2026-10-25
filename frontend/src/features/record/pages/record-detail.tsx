@@ -401,6 +401,23 @@ export const RecordDetailPage = ({ dataId }: RecordDetailPageProps) => {
                       </div>
                     </div>
                   )}
+                    {recordData.weight !== undefined &&
+                      recordData.weight !== null && (
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-zinc-700">
+                            <IconActivityHeartbeat size={18} />
+                          </div>
+
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-zinc-400">
+                              Weight
+                            </p>
+                            <p className="mt-0 text-zinc-900">
+                              {recordData.weight} kg
+                            </p>
+                          </div>
+                        </div>
+                      )}
                 </div>
               </div>
             </div>
