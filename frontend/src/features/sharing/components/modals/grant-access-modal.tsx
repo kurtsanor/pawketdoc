@@ -22,10 +22,10 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
 
-  const { data: results, isLoading } = useSearchVets(debouncedSearchQuery);
+  const { data: results } = useSearchVets(debouncedSearchQuery);
   const { data: accessList } = useUsersWithAccess(petId!); // Replace "petId" with the actual pet ID when available
-  const { mutateAsync: grant, isPending: isGrantPending } = useGrantAccess();
-  const { mutateAsync: revoke, isPending: isRevokePending } = useRevokeAccess();
+  const { mutateAsync: grant } = useGrantAccess();
+  const { mutateAsync: revoke } = useRevokeAccess();
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);

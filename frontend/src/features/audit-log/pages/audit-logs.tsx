@@ -4,7 +4,6 @@ import { userImages } from "@/shared/constants/user-images";
 import {
   IconChevronDown,
   IconChevronRight,
-  IconFilter,
   IconSearch,
   IconSelector,
 } from "@tabler/icons-react";

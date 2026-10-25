@@ -1,5 +1,5 @@
 import { Header } from "@/shared/components/header";
-import { IconPlus, IconFilter, IconDotsVertical } from "@tabler/icons-react";
+import { IconPlus, IconDotsVertical } from "@tabler/icons-react";
 import { useState } from "react";
 import { DocumentFormModal } from "../components/document-form-modal";
 import { useDocuments } from "../hooks/useDocuments";

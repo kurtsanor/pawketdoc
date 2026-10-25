@@ -1,5 +1,3 @@
-import { IconX, IconCheck } from "@tabler/icons-react";
-
 interface VerificationActionsProps {
   onApprove?: () => void;
   onReject?: () => void;
@@ -14,7 +12,6 @@ interface VerificationActionsProps {
 export const VerificationActions = ({
   onApprove,
   onReject,
-  onCancel,
 }: VerificationActionsProps) => {
   return (
     <div className="flex justify-end gap-2 border-t border-neutral-200 p-4">

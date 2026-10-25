@@ -1,6 +1,5 @@
 import {
   IconArrowLeft,
-  IconCalendar,
   IconMail,
   IconMapPin,
   IconNotes,

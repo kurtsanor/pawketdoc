@@ -128,7 +128,7 @@ const injectCallbacksToFixedChoices = (
   whenAccepted?: () => void,
   whenDenied?: () => void,
 ) => {
-  var choiceBag = [...COMMON_CHOICES[fixedChoices]];
+  const choiceBag = [...COMMON_CHOICES[fixedChoices]];
 
   choiceBag[0].callback = whenAccepted;
   choiceBag[1].callback = whenDenied;

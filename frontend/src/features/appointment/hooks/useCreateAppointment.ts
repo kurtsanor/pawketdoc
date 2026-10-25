@@ -10,7 +10,7 @@ import { queryClient } from "@/lib/query-client";
 export const useCreateAppointment = () => {
   return useMutation({
     mutationFn: createAppointment,
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       toast("Appointment created successfully");
     },

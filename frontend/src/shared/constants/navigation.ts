@@ -4,7 +4,6 @@ import {
   IconFolder,
   IconLayoutDashboard,
   IconPaw,
-  IconRosetteDiscount,
   IconRosetteDiscountCheck,
   IconShare2,
   IconUser,

@@ -1,7 +1,6 @@
 import { Header } from "@/shared/components/header";
 import { Pagination } from "@/shared/components/pagination";
 import {
-  IconFilter,
   IconPlus,
   IconSelector,
   IconSearch,
@@ -44,7 +43,6 @@ export const UserManagementPage = () => {
   const page = Number(searchParams.get("page")) || 1;
   const limit = Number(searchParams.get("limit")) || 3;
   const activeRole = searchParams.get("role") as Role | null;
-  const activeStatus = searchParams.get("status") as Status | null;
 
   const { data: users, isLoading } = useUsers({
     page,

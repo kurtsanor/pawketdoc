@@ -1,4 +1,4 @@
-import type { AccessList, User } from "@/features/user/types/user.types";
+import type { AccessList } from "@/features/user/types/user.types";
 import axiosInstance from "@/lib/axios";
 import type { ApiResponse } from "@/shared/types/api-response";
 

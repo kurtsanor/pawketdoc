@@ -7,11 +7,11 @@ export const useDeletePet = () => {
 
     return useMutation({
         mutationFn: removePet,
-        onSuccess: (_) => {
+        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["pets"] }); // Invalidate the "pets" query to refetch the list of pets
             toast("Pet deleted successfully!");
         },
-        onError: (_) => {
+        onError: () => {
             toast("Failed to deleted pet. Please try again.");
         },
     });

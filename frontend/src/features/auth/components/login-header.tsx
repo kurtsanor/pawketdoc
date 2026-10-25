@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 /**
  * The header for the login page.
  * @returns The login header component.

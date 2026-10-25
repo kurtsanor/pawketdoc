@@ -11,11 +11,11 @@ export const useCreatePet = () => {
 
   return useMutation({
     mutationFn: createPet,
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["pets"] }); // Invalidate the "pets" query to refetch the list of pets
       toast("Pet created successfully!");
     },
-    onError: (error) => {
+    onError: () => {
       toast("Failed to create pet. Please try again.");
       //   console.log(error.response);
     },

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const createUserSchema = z.discriminatedUnion("role", [
+export const createUserSchema = z.discriminatedUnion("role", [
   z.object({
     role: z.literal("OWNER"),
     email: z.string().email(),

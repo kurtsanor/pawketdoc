@@ -9,7 +9,7 @@ import { toast } from "react-hot-toast";
 export const useAddAttachment = () => {
   return useMutation({
     mutationFn: addRecordAttachment,
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast("Attachment added successfully");
     },
     onError: (error: any) => {

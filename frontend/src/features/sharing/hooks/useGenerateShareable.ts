@@ -8,7 +8,7 @@ import { generateShareable } from "../api/generate-shareable";
 export const useGenerateShareable = () => {
   return useMutation({
     mutationFn: generateShareable,
-    onSuccess: (data) => {},
+    onSuccess: () => {},
     onError: (error: any) => {
       console.log(error.response);
     },

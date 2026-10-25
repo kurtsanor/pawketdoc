@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { getRecordsByPetId } from "../api/get-records";
 import type { GetRecordsParams } from "../types/record.types";
 
