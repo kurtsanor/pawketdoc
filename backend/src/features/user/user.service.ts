@@ -35,6 +35,8 @@ import { AccessModel } from "../access/access.model.js";
 import { ShareModel } from "../sharing/sharing.model.js";
 import { PetModel } from "../pet/pet.model.js";
 
+export const CONSENT_VERSION = "2026-10";
+
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserService {
   constructor(
@@ -76,6 +78,8 @@ export class UserService {
           ...vetData,
           password: hashedPassword,
           enabled: false,
+          consentAcceptedAt: new Date(),
+          consentVersion: CONSENT_VERSION,
         });
         break;
 
@@ -85,6 +89,8 @@ export class UserService {
           ...lguData,
           password: hashedPassword,
           enabled: false,
+          consentAcceptedAt: new Date(),
+          consentVersion: CONSENT_VERSION,
         });
         break;
 
@@ -97,6 +103,8 @@ export class UserService {
           role: payload.role,
           enabled: false,
           password: hashedPassword,
+          consentAcceptedAt: new Date(),
+          consentVersion: CONSENT_VERSION,
         });
         break;
 
@@ -478,7 +486,7 @@ The PawketDoc Team`,
  * Anonymizes the authenticated owner's account while preserving
  * pet profiles and associated health records.
  */
-  async deleteMyAccount(userId: string): Promise<void> {
+  async deleteMyAccount(userId: string, actor?: AuditActor): Promise<void> {
     const user = await UserModel.findOne({
       _id: userId,
       role: "OWNER",
@@ -540,6 +548,48 @@ The PawketDoc Team`,
     if (result.matchedCount === 0) {
       throw new Error("User not found");
     }
+
+    // Log the deletion (no personal data in metadata).
+    await writeAuditLog(
+      this.auditLogService,
+      actor ?? { userId: user._id.toString(), role: "OWNER" },
+      auditAction("DELETE"),
+      "User",
+      user._id.toString(),
+      { type: "ACCOUNT_DELETION", petsAffected: petIds.length },
+    );
+  }
+
+  /**
+   * Updates the owner's own profile (name and location only).
+   */
+  async updateMyProfile(
+    userId: string,
+    data: { firstName: string; lastName: string; location: string },
+    actor: AuditActor,
+  ) {
+    const user = await UserModel.findOneAndUpdate(
+      { _id: userId, role: "OWNER" },
+      {
+        $set: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          location: data.location,
+        },
+      },
+      { new: true },
+    );
+    if (!user) throw new Error("User not found");
+
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("UPDATE"),
+      "User",
+      userId,
+      { type: "PROFILE_UPDATE", fields: ["firstName", "lastName", "location"] },
+    );
+    return user;
   }
 
   /**

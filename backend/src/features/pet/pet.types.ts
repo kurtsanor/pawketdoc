@@ -12,6 +12,8 @@ export type BasePet = {
   weightUpdatedAt?: Date | undefined;
   biography?: string | undefined; // Optional field for the pet's biography
   photoUrl?: string | undefined; // Optional field for the pet's photo URL
+  photoPublicId?: string | undefined; // Cloud storage ID, kept so the file can be deleted
+  photoResourceType?: string | undefined;
 };
 
 export type Pet = Document & BasePet;

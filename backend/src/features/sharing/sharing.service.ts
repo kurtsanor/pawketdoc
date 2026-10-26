@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { ShareModel } from "./sharing.model.js";
 import { assertOwner, httpError } from "./sharing.policy.js";
+import { AccessModel } from "../access/access.model.js";
 import { PetModel } from "../pet/pet.model.js";
 import {
   UploadService,
@@ -41,6 +42,35 @@ export class SharingService {
     @inject(DocumentService) private documentService: DocumentService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
   ) {}
+
+  /**
+   * "Stop sharing": removes every share link for the pet and revokes all active
+   * user access to it. Owner only.
+   */
+  async stopSharing(petId: string, requesterId: string, actor: AuditActor) {
+    await assertOwner(petId, requesterId);
+    const links = await ShareModel.deleteMany({ petId, ownerId: requesterId });
+    const access = await AccessModel.updateMany(
+      { petId, status: "active" },
+      { $set: { status: "revoked", revokedAt: new Date() } },
+    );
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("REVOKE_ACCESS"),
+      "Pet",
+      petId,
+      {
+        type: "STOP_SHARING",
+        linksRemoved: links.deletedCount,
+        accessRevoked: access.modifiedCount,
+      },
+    );
+    return {
+      linksRemoved: links.deletedCount,
+      accessRevoked: access.modifiedCount,
+    };
+  }
 
   /**
    * Creates a sharing link for a pet after verifying that the requester is its owner.

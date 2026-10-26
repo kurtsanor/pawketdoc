@@ -51,8 +51,7 @@ export const SharedPetCardGrid = ({ pet }: SharedPetCardGridProps) => {
 
           <div className="flex min-w-0 items-center text-zinc-500">
             <span className="truncate">
-              {pet.petId.userId?.firstName || "Anonymous"}{" "}
-              {pet.petId.userId?.lastName || "User"}
+              Pet owner
             </span>
           </div>
 

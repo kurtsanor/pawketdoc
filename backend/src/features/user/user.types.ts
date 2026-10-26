@@ -18,6 +18,10 @@ export type BaseUser = Document & {
   emailVerificationLastSentAt?: Date;
   setupTokenHash?: string;
   setupTokenExpiresAt?: Date;
+  consentAcceptedAt?: Date;
+  consentVersion?: string;
+  createdAt?: Date; // added by mongoose timestamps
+  updatedAt?: Date;
 };
 
 /**

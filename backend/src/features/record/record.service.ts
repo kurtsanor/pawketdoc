@@ -267,6 +267,14 @@ export class RecordService {
       RecordModel.countDocuments(query),
     ]);
 
+    // Privacy: this list is used for shared views, so hide the owner's own name.
+    for (const record of records as any[]) {
+      if (record.userId?.role === "OWNER") {
+        record.userId.firstName = "Pet";
+        record.userId.lastName = "owner";
+      }
+    }
+
     return {
       records,
       pagination: {
@@ -786,6 +794,21 @@ export class RecordService {
   async deleteAllByPetId(petId: string) {
     if (!Types.ObjectId.isValid(petId)) {
       throw httpError(400, "Invalid pet ID");
+    }
+
+    // Delete the stored files first so they are not orphaned in cloud storage.
+    const records = await RecordModel.find({ petId }).select("attachments").lean();
+    for (const record of records) {
+      for (const attachment of record.attachments ?? []) {
+        try {
+          await this.uploadService.deleteFileByPublicId(
+            attachment.publicId,
+            attachment.resourceType as CloudinaryResourceType,
+          );
+        } catch (error) {
+          console.error("Failed to delete record attachment file", error);
+        }
+      }
     }
 
     return RecordModel.deleteMany({ petId });

@@ -58,64 +58,87 @@ const termsSections: LegalSection[] = [
 
 const privacySections: LegalSection[] = [
   {
-    id: "information-we-handle",
-    title: "1. Information we handle",
+    id: "who-we-are",
+    title: "1. Who we are and what this covers",
     paragraphs: [
-      "PawketDoc handles information you provide when you create an account and manage pet records. This may include your name, contact details, account information, pet details, medical records, uploaded documents, appointments, and sharing activity.",
-      "We also receive technical information needed to operate the service, such as authentication details, security logs, cookies, and basic usage information.",
+      "PawketDoc is a pet health record system. This Privacy Policy explains how we collect, use, share, store, and protect personal data in line with the Data Privacy Act of 2012 (Republic Act No. 10173), its Implementing Rules and Regulations, and National Privacy Commission issuances.",
+      "PawketDoc acts as the personal information controller for the account data you give us. Pet records you enter are linked to you as the owner.",
     ],
   },
   {
-    id: "how-we-use-information",
-    title: "2. How we use information",
+    id: "data-we-collect",
+    title: "2. Personal data we collect",
     paragraphs: [
-      "We use information to provide and secure PawketDoc, keep records available to authorized users, process sharing requests, send service-related messages, maintain audit logs, and improve reliability.",
-      "We do not use pet records to provide veterinary diagnosis or treatment. Please seek advice from a qualified veterinarian when your pet needs medical care.",
+      "We collect only what the service needs (data minimization).",
+    ],
+    items: [
+      "Account data: first name, last name, email address, city or municipality, role, and a securely hashed password.",
+      "Pet data you enter: pet profile, health records, appointments, and uploaded documents.",
+      "Veterinarian and LGU accounts: clinic name, PRC license number or authorization document, used only for verification.",
+      "Consent record: the date and version of the policy you accepted.",
+      "Activity logs: security and audit entries such as logins, sharing, exports, and deletions.",
     ],
   },
   {
-    id: "verification-documents",
-    title: "3. Verification documents",
+    id: "why-we-use-it",
+    title: "3. Why we use your data (purpose and legal basis)",
     paragraphs: [
-      "When veterinarians or local government units (LGUs) request verified access, we may collect and review documents they submit to confirm their identity, professional or organizational affiliation, and authority to use PawketDoc.",
-      "These documents are used to assess authenticity, support account approval, maintain verification records, and protect pet owners and their data from unauthorized access. Access to verification documents is limited to people who need it for these purposes.",
+      "We process your data on the basis of your consent and to provide the service you signed up for: keeping and sharing pet records, verifying professional accounts, sending account and appointment emails, and keeping the system secure.",
+      "We do not sell your personal data and do not use it for advertising.",
     ],
   },
   {
     id: "sharing",
-    title: "4. Sharing",
+    title: "4. Who can see your data",
     paragraphs: [
-      "Information is shared with the recipients you authorize through PawketDoc and with service providers that help us operate the application, such as hosting, storage, email, and security providers.",
-      "We may disclose information when required by law, to protect the security of the service, or to prevent fraud and abuse. We do not sell your personal information.",
+      "Only you decide who sees your pet's records. You can share with a veterinarian, create a temporary link that expires after 15 minutes, or stop sharing at any time, which removes your share links and revokes access. Owner names are not shown to people a pet is shared with.",
+      "Administrators can see account details needed to manage the system. Service providers that host files and send email process data for us under our instructions.",
     ],
   },
   {
-    id: "storage-and-security",
-    title: "5. Storage and security",
+    id: "retention",
+    title: "5. How long we keep data",
     paragraphs: [
-      "We use administrative, technical, and organizational safeguards intended to protect information from unauthorized access, alteration, or loss. No online service can guarantee absolute security, so protect your credentials and tell your administrator if you notice suspicious activity.",
+      "We keep your data while your account is active. When you delete your account, your personal details are anonymized and your sharing links and access grants are removed. Audit logs are automatically deleted after 12 months.",
     ],
   },
   {
-    id: "cookies",
-    title: "6. Cookies and authentication",
-    paragraphs: [
-      "PawketDoc uses essential cookies and similar browser storage to keep you signed in, maintain your session, protect authenticated requests, and remember security-related settings. These cookies are necessary for the authenticated parts of the service to work.",
-      "We do not use authentication cookies to sell personal information or track you across unrelated websites. You can clear or block cookies in your browser, but doing so may sign you out or prevent PawketDoc from working correctly.",
+    id: "your-rights",
+    title: "6. Your rights under RA 10173",
+    paragraphs: ["You have the right to:"],
+    items: [
+      "Be informed about how your data is processed.",
+      "Access your data: use the data export, which includes a profile file.",
+      "Correct your data: edit your profile in your account.",
+      "Erase or block your data: delete your account.",
+      "Object to processing or withdraw consent, which may mean we can no longer provide the service.",
+      "Data portability: the export is provided as CSV files.",
+      "Be indemnified for damages caused by inaccurate, unlawfully obtained, or unauthorized use of your data.",
+      "File a complaint with the National Privacy Commission (privacy.gov.ph).",
     ],
   },
   {
-    id: "your-choices",
-    title: "7. Your choices",
+    id: "security",
+    title: "7. Security and breaches",
     paragraphs: [
-      "You can review and update information in your account and manage sharing permissions from within PawketDoc. For requests to access, correct, export, or delete information that you cannot manage yourself, contact the PawketDoc administrator or support contact provided by your organization.",
+      "We use organizational, physical, and technical safeguards, including hashed passwords, access controls by role, rate limiting, and audit logging.",
+      "If a breach affects your personal data in a way that risks serious harm, we will notify you and the National Privacy Commission within 72 hours of knowing about it, as required by law.",
     ],
   },
   {
-    id: "privacy-updates-and-contact",
-    title: "8. Updates and contact",
+    id: "privacy-contact",
+    title: "8. Contact our privacy lead",
     paragraphs: [
-      "We may update this policy when the service or applicable requirements change. The latest version will be posted on this page. For privacy questions or requests, contact the PawketDoc administrator or support contact provided by your organization.",
+      "Privacy lead: Shene Andrea Caritativo, PawketDoc team.",
+      "Email: lr.sacaritativo@mmdc.mcl.edu.ph",
+      "Send access, correction, deletion, or complaint requests to this contact. We will respond promptly.",
+    ],
+  },
+  {
+    id: "policy-changes",
+    title: "9. Changes to this policy",
+    paragraphs: [
+      "If we make material changes we will update this page and, where required, ask for your consent again. Version: October 2026.",
     ],
   },
 ];

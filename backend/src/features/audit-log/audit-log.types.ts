@@ -13,6 +13,7 @@ export const AUDIT_ACTIONS = [
   "DISABLE",
   "GRANT_ACCESS",
   "REVOKE_ACCESS",
+  "EXPORT",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

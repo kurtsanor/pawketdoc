@@ -10,6 +10,7 @@ import { useUsersWithAccess } from "../../hooks/useUsersWithAccess";
 import { useParams } from "react-router-dom";
 import { useGrantAccess } from "../../hooks/useGrantAccess";
 import { useRevokeAccess } from "../../hooks/useRevokeAccess";
+import { useStopSharing } from "../../hooks/useStopSharing";
 import { userImages } from "@/shared/constants/user-images";
 
 interface GrantAccessProps {
@@ -26,6 +27,7 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
   const { data: accessList } = useUsersWithAccess(petId!); // Replace "petId" with the actual pet ID when available
   const { mutateAsync: grant } = useGrantAccess();
   const { mutateAsync: revoke } = useRevokeAccess();
+  const { mutate: stopAll, isPending: isStopping } = useStopSharing();
   const userImage = userImages[Math.floor(Math.random() * userImages.length)];
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -226,6 +228,24 @@ const GrantAccess = ({ isOpen, onClose }: GrantAccessProps) => {
             )}
           </div>
         </div>
+
+        {/* Stop all sharing */}
+        <button
+          type="button"
+          disabled={isStopping}
+          onClick={() => {
+            if (
+              window.confirm(
+                "Stop all sharing for this pet? This removes every share link and revokes all veterinarian access.",
+              )
+            ) {
+              stopAll(petId!);
+            }
+          }}
+          className="w-full cursor-pointer rounded-md border border-rose-300 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-60"
+        >
+          {isStopping ? "Stopping..." : "Stop all sharing"}
+        </button>
 
         {/* Done Button */}
         <button

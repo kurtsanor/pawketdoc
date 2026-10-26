@@ -99,7 +99,11 @@ export class AuthController {
 
   setupAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await this.authService.setupAccount(req.body.token, req.body.password);
+      await this.authService.setupAccount(
+        req.body.token,
+        req.body.password,
+        req.body.consent === true || req.body.consent === "true",
+      );
       res.json({
         message: "Account setup completed successfully. You can now log in.",
       });
