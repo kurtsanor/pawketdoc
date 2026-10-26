@@ -194,7 +194,7 @@ jobs:
 
       - name: Run backend tests
         working-directory: ./backend
-        run: npm test -- --watchAll=false
+        run: npm test
 
   build-backend:
     name: Build Backend

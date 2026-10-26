@@ -129,6 +129,7 @@ const createService = () => {
     accessService as never,
     auditLogService as never,
     recordService as never,
+    undefined as never,
   );
 
   return {
