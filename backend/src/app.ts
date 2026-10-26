@@ -63,11 +63,24 @@ app.use(
     res: express.Response,
     next: express.NextFunction,
   ) => {
-    console.error(err.stack); // Logs error details for debugging.
+    console.error(err);
+
     const statusCode =
-      err instanceof multer.MulterError ? 400 : err.status || 500;
-    const message = err.message || "Internal Server Error"; // Sets a generic error message.
-    res.status(statusCode).json({ message: message }); // Sends the error response to the client.
+      err instanceof multer.MulterError
+        ? 400
+        : typeof err.status === "number" &&
+            err.status >= 400 &&
+            err.status < 500
+          ? err.status
+          : 500;
+
+    // Only expose messages for expected client errors.
+    const message =
+      statusCode < 500
+        ? err.message || "Request failed"
+        : "Internal Server Error";
+
+    res.status(statusCode).json({ message });
   },
 );
 

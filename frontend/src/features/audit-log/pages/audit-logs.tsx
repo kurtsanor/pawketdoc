@@ -99,6 +99,8 @@ const formatMetadataValue = (
       "__v",
       "createdAt",
       "updatedAt",
+      "previousValues",
+      "newValues",
     ]);
 
     const entries = Object.entries(value as Record<string, unknown>)
@@ -363,9 +365,6 @@ export const AuditLogsPage = () => {
                               <p className="truncate font-semibold">
                                 {actorName(log)}
                               </p>
-                              <p className="truncate text-sm text-zinc-500">
-                                {log.actorId?.email || "wala"}
-                              </p>
                             </div>
                           </div>
                         </td>
@@ -401,7 +400,14 @@ export const AuditLogsPage = () => {
                                     {Object.entries(log.metadata)
                                       .filter(
                                         ([key]) =>
-                                          !["_id", "__v", "createdAt", "updatedAt"].includes(key),
+                                          ![
+                                            "_id",
+                                            "__v",
+                                            "createdAt",
+                                            "updatedAt",
+                                            "previousValues",
+                                            "newValues",
+                                          ].includes(key),
                                       )
                                       .map(([key, value]) => (
                                         <div

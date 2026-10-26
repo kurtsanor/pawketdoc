@@ -132,7 +132,6 @@ export class RecordService {
       {
         recordType: record.type,
         petId: record.petId.toString(),
-        newValues: record.toObject(),
       },
     );
     return record;
@@ -167,7 +166,6 @@ export class RecordService {
       {
         recordType: record.type,
         petId: record.petId.toString(),
-        previousValues: record.toObject(),
       },
     );
   }
@@ -260,10 +258,11 @@ export class RecordService {
     const skip = (filters.page - 1) * filters.limit;
     const [records, total] = await Promise.all([
       RecordModel.find(query)
+        .select("-attachments.publicId -attachments.resourceType -attachments.format -__v")
         .sort({ recordDate: filters.sortOrder === "asc" ? 1 : -1 })
         .skip(skip)
         .limit(filters.limit)
-        .populate("userId", "firstName lastName role isVerified")
+        .populate("userId", "firstName lastName role")
         .lean(),
       RecordModel.countDocuments(query),
     ]);
@@ -428,9 +427,6 @@ export class RecordService {
     const changedKeys = Object.keys(update).filter(
       (key) => !auditValuesEqual(record.get(key), update[key]),
     );
-    const previousValues = Object.fromEntries(
-      changedKeys.map((key) => [key, record.get(key)]),
-    );
     if (validated.data.type === "Vaccination") {
       const previous = record.toObject() as unknown as Record<string, unknown>;
       if (
@@ -461,11 +457,8 @@ export class RecordService {
         {
           recordType: record.type,
           petId: record.petId.toString(),
-          previousValues,
-          newValues: Object.fromEntries(
-            changedKeys.map((key) => [key, updatedRecord.get(key)]),
-          ),
-        },
+          changedFields: changedKeys,
+        }
       );
     }
     return updatedRecord;
@@ -521,6 +514,20 @@ export class RecordService {
 
       record.attachments.push(...attachments);
       await record.save();
+
+      await writeAuditLog(
+        this.auditLogService,
+        user,
+        auditAction("UPDATE"),
+        "Record",
+        record._id.toString(),
+        {
+          changeType: "ATTACHMENTS_ADDED",
+          petId: record.petId.toString(),
+          attachmentCount: attachments.length,
+        },
+      );
+
       return record;
     } catch (error) {
       await Promise.allSettled(
@@ -609,8 +616,22 @@ export class RecordService {
       attachment.publicId,
       attachment.resourceType as CloudinaryResourceType,
     );
+
     record.attachments.splice(attachmentIndex, 1);
     await record.save();
+
+    await writeAuditLog(
+      this.auditLogService,
+      user,
+      auditAction("UPDATE"),
+      "Record",
+      record._id.toString(),
+      {
+        changeType: "ATTACHMENT_REMOVED",
+        petId: record.petId.toString(),
+        attachmentCount: 1,
+      },
+    );
   }
 
   /**
@@ -645,7 +666,6 @@ export class RecordService {
       {
         recordType: record.type,
         petId: record.petId.toString(),
-        previousValues: record.toObject(),
       },
     );
   }
@@ -756,5 +776,18 @@ export class RecordService {
         },
       }
     );
+  }
+
+  /**
+   * Deletes all records associated with a specific pet.
+   * @param petId the ID of the pet whose records are to be deleted
+   * @returns the result of the delete operation, including the number of records deleted
+   */
+  async deleteAllByPetId(petId: string) {
+    if (!Types.ObjectId.isValid(petId)) {
+      throw httpError(400, "Invalid pet ID");
+    }
+
+    return RecordModel.deleteMany({ petId });
   }
 }

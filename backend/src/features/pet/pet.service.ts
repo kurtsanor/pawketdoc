@@ -20,6 +20,8 @@ import {
   writeAuditLog,
 } from "../audit-log/audit-log.helper.js";
 import { RecordService } from "../record/record.service.js";
+import { ShareModel } from "../sharing/sharing.model.js";
+import { DocumentService } from "../document/document.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
@@ -28,6 +30,7 @@ export class PetService {
     @inject(AccessService) private accessService: AccessService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
     @inject(RecordService) private recordService: RecordService,
+    @inject(DocumentService) private documentService: DocumentService,
   ) {}
 
   /**
@@ -146,10 +149,14 @@ export class PetService {
      * someone's pet.
      */
     const petForRemoval = await this.findPetElsePanic(petId, userId);
+
+    await this.documentService.deleteAllByPetId(petId);
+
     const acknowledgement = await petForRemoval.deleteOne();
 
     await this.accessService.deleteAllByPetId(petId);
-    await this.recordService.deleteAllByUserId(userId);
+    await ShareModel.deleteMany({ petId });
+    await this.recordService.deleteAllByPetId(petId);
 
     if (acknowledgement.acknowledged) {
       if (acknowledgement.deletedCount > 1) {
