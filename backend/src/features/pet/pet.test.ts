@@ -3,9 +3,12 @@ import { Types } from "mongoose";
 
 const {
   mockUploadFile,
+  mockDeleteFileByPublicId,
   mockDeleteAllByPetId,
+  mockDeleteDocumentsByPetId,
+  mockDeleteRecordsByPetId,
+  mockDeleteSharesByPetId,
   mockExistsByUserIdAndPetId,
-  mockDeleteAllByUserId,
   mockPetCreate,
   mockPetFind,
   mockPetFindById,
@@ -17,9 +20,12 @@ const {
   mockAuditAction,
 } = vi.hoisted(() => ({
   mockUploadFile: vi.fn(),
+  mockDeleteFileByPublicId: vi.fn(),
   mockDeleteAllByPetId: vi.fn(),
+  mockDeleteDocumentsByPetId: vi.fn(),
+  mockDeleteRecordsByPetId: vi.fn(),
+  mockDeleteSharesByPetId: vi.fn(),
   mockExistsByUserIdAndPetId: vi.fn(),
-  mockDeleteAllByUserId: vi.fn(),
   mockPetCreate: vi.fn(),
   mockPetFind: vi.fn(),
   mockPetFindById: vi.fn(),
@@ -54,6 +60,12 @@ vi.mock("../access/access.model.js", () => ({
   },
 }));
 
+vi.mock("../sharing/sharing.model.js", () => ({
+  ShareModel: {
+    deleteMany: mockDeleteSharesByPetId,
+  },
+}));
+
 vi.mock("../../lib/upload.service.js", () => ({
   UploadService: class UploadService {},
 }));
@@ -68,6 +80,10 @@ vi.mock("../audit-log/audit-log.service.js", () => ({
 
 vi.mock("../record/record.service.js", () => ({
   RecordService: class RecordService {},
+}));
+
+vi.mock("../document/document.service.js", () => ({
+  DocumentService: class DocumentService {},
 }));
 
 vi.mock("../audit-log/audit-log.helper.js", () => ({
@@ -98,6 +114,8 @@ const createPet = (overrides: Record<string, any> = {}) => ({
   species: "Cat",
   breed: "British Shorthair",
   photoUrl: "https://example.com/pet.jpg",
+  photoPublicId: undefined,
+  photoResourceType: undefined,
   isNeutered: true,
   weight: 4.5,
   biography: "Friendly cat",
@@ -111,6 +129,7 @@ const createPet = (overrides: Record<string, any> = {}) => ({
 const createService = () => {
   const uploadService = {
     uploadFile: mockUploadFile,
+    deleteFileByPublicId: mockDeleteFileByPublicId,
   };
 
   const accessService = {
@@ -121,7 +140,11 @@ const createService = () => {
   const auditLogService = {};
 
   const recordService = {
-    deleteAllByUserId: mockDeleteAllByUserId,
+    deleteAllByPetId: mockDeleteRecordsByPetId,
+  };
+
+  const documentService = {
+    deleteAllByPetId: mockDeleteDocumentsByPetId,
   };
 
   const service = new PetService(
@@ -129,7 +152,7 @@ const createService = () => {
     accessService as never,
     auditLogService as never,
     recordService as never,
-    undefined as never,
+    documentService as never,
   );
 
   return {
@@ -138,6 +161,7 @@ const createService = () => {
     accessService,
     auditLogService,
     recordService,
+    documentService,
   };
 };
 
@@ -159,11 +183,18 @@ describe("PetService", () => {
 
     mockUploadFile.mockResolvedValue({
       secure_url: "https://example.com/uploaded-pet.jpg",
+      public_id: "uploaded-pet",
+      resource_type: "image",
     });
 
     mockDeleteAllByPetId.mockResolvedValue(undefined);
+    mockDeleteDocumentsByPetId.mockResolvedValue(undefined);
+    mockDeleteRecordsByPetId.mockResolvedValue(undefined);
+    mockDeleteSharesByPetId.mockResolvedValue({
+      acknowledged: true,
+      deletedCount: 0,
+    });
     mockExistsByUserIdAndPetId.mockResolvedValue(true);
-    mockDeleteAllByUserId.mockResolvedValue(undefined);
 
     mockPetCreate.mockResolvedValue(createPet());
 
@@ -202,6 +233,8 @@ describe("PetService", () => {
           species: payload.species,
           breed: payload.breed,
           photoUrl: undefined,
+          photoPublicId: undefined,
+          photoResourceType: undefined,
           isNeutered: payload.isNeutered,
           weight: payload.weight,
           weightUpdatedAt: expect.any(Date),
@@ -234,6 +267,8 @@ describe("PetService", () => {
       expect(mockPetCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           photoUrl: "https://example.com/uploaded-pet.jpg",
+          photoPublicId: "uploaded-pet",
+          photoResourceType: "image",
         }),
       );
     });
@@ -376,8 +411,38 @@ describe("PetService", () => {
       expect(mockUploadFile).toHaveBeenCalledWith(
         photo,
         "pawketdoc/pet_profiles",
+        undefined,
       );
       expect(pet.photoUrl).toBe("https://example.com/uploaded-pet.jpg");
+      expect(pet.photoPublicId).toBe("uploaded-pet");
+      expect(pet.photoResourceType).toBe("image");
+    });
+
+    it("should pass existing photo metadata when replacing a photo", async () => {
+      const pet = createPet({
+        photoPublicId: "existing-pet",
+        photoResourceType: "image",
+      });
+      pet.save.mockResolvedValue(pet);
+      mockPetFindOne.mockResolvedValue(pet);
+
+      const photo = Buffer.from("replacement image");
+      const { service } = createService();
+
+      await service.update(
+        petId,
+        { userId: ownerId, photo } as any,
+        owner as any,
+      );
+
+      expect(mockUploadFile).toHaveBeenCalledWith(
+        photo,
+        "pawketdoc/pet_profiles",
+        {
+          publicId: "existing-pet",
+          resourceType: "image",
+        },
+      );
     });
 
     it("should retain the existing photo URL when no new photo is provided", async () => {
@@ -454,7 +519,7 @@ describe("PetService", () => {
   });
 
   describe("remove", () => {
-    it("should remove a pet and its related access entries and records", async () => {
+    it("should remove a pet and its related access entries, documents, shares, and records", async () => {
       const pet = createPet();
       const acknowledgement = { acknowledged: true, deletedCount: 1 };
       pet.deleteOne.mockResolvedValue(acknowledgement);
@@ -464,9 +529,15 @@ describe("PetService", () => {
 
       const result = await service.remove(petId, ownerId, owner as any);
 
+      expect(mockPetFindOne).toHaveBeenCalledWith({
+        _id: petId,
+        userId: ownerId,
+      });
       expect(pet.deleteOne).toHaveBeenCalledOnce();
+      expect(mockDeleteDocumentsByPetId).toHaveBeenCalledWith(petId);
       expect(mockDeleteAllByPetId).toHaveBeenCalledWith(petId);
-      expect(mockDeleteAllByUserId).toHaveBeenCalledWith(ownerId);
+      expect(mockDeleteSharesByPetId).toHaveBeenCalledWith({ petId });
+      expect(mockDeleteRecordsByPetId).toHaveBeenCalledWith(petId);
       expect(mockWriteAuditLog).toHaveBeenCalledWith(
         expect.anything(),
         owner,
@@ -549,8 +620,10 @@ describe("PetService", () => {
         "Pet document either does not exist or is not owned by the requester.",
       );
 
+      expect(mockDeleteDocumentsByPetId).not.toHaveBeenCalled();
       expect(mockDeleteAllByPetId).not.toHaveBeenCalled();
-      expect(mockDeleteAllByUserId).not.toHaveBeenCalled();
+      expect(mockDeleteSharesByPetId).not.toHaveBeenCalled();
+      expect(mockDeleteRecordsByPetId).not.toHaveBeenCalled();
     });
 
     it("should propagate errors from related-data cleanup", async () => {
@@ -570,7 +643,63 @@ describe("PetService", () => {
         service.remove(petId, ownerId, owner as any),
       ).rejects.toThrow("Access cleanup failed");
 
-      expect(mockDeleteAllByUserId).not.toHaveBeenCalled();
+      expect(mockDeleteSharesByPetId).not.toHaveBeenCalled();
+      expect(mockDeleteRecordsByPetId).not.toHaveBeenCalled();
+      expect(mockWriteAuditLog).not.toHaveBeenCalled();
+    });
+
+    it("should attempt to delete the pet photo when photo metadata exists", async () => {
+      const pet = createPet({
+        photoPublicId: "pet-public-id",
+        photoResourceType: "image",
+      });
+      pet.deleteOne.mockResolvedValue({
+        acknowledged: true,
+        deletedCount: 1,
+      });
+      mockPetFindOne.mockResolvedValue(pet);
+
+      const { service, uploadService } = createService();
+      uploadService.deleteFileByPublicId = vi.fn().mockResolvedValue(undefined);
+
+      await service.remove(petId, ownerId, owner as any);
+
+      expect(uploadService.deleteFileByPublicId).toHaveBeenCalledWith(
+        "pet-public-id",
+        "image",
+      );
+    });
+
+    it("should continue removing the pet if photo deletion fails", async () => {
+      const pet = createPet({ photoPublicId: "pet-public-id" });
+      pet.deleteOne.mockResolvedValue({
+        acknowledged: true,
+        deletedCount: 1,
+      });
+      mockPetFindOne.mockResolvedValue(pet);
+
+      const { service, uploadService } = createService();
+      uploadService.deleteFileByPublicId = vi
+        .fn()
+        .mockRejectedValue(new Error("Cloudinary failed"));
+
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        await expect(
+          service.remove(petId, ownerId, owner as any),
+        ).resolves.toMatchObject({
+          acknowledgement: { acknowledged: true, deletedCount: 1 },
+        });
+
+        expect(pet.deleteOne).toHaveBeenCalledOnce();
+        expect(errorSpy).toHaveBeenCalledWith(
+          "Failed to delete pet photo file",
+          expect.any(Error),
+        );
+      } finally {
+        errorSpy.mockRestore();
+      }
     });
   });
 
@@ -802,7 +931,6 @@ describe("PetService", () => {
       const mockLimit = vi.fn().mockReturnValue({ lean: mockLean });
       const mockSkip = vi.fn().mockReturnValue({ limit: mockLimit });
 
-      // Mongoose's populate() returns the query, so skip() follows it directly.
       const mockPopulatePet = vi.fn().mockReturnValue({
         skip: mockSkip,
       });
@@ -849,7 +977,7 @@ describe("PetService", () => {
       });
     });
 
-    it("should populate pet and owner details", async () => {
+    it("should populate only the pet fields required for shared-pet display", async () => {
       const { mockSelect, mockPopulatePet } = setupAccessFind([], 0);
 
       const { service } = createService();
@@ -859,11 +987,7 @@ describe("PetService", () => {
       expect(mockSelect).toHaveBeenCalledWith("petId");
       expect(mockPopulatePet).toHaveBeenCalledWith({
         path: "petId",
-        select: "name species breed photoUrl userId",
-        populate: {
-          path: "userId",
-          select: "firstName lastName",
-        },
+        select: "name species breed photoUrl",
       });
     });
 

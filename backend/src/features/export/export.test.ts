@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockPetFind, mockRecordFind, mockCreateZip } = vi.hoisted(() => ({
-  mockPetFind: vi.fn(),
-  mockRecordFind: vi.fn(),
-  mockCreateZip: vi.fn(),
-}));
+const { mockPetFind, mockRecordFind, mockCreateZip, mockUserFindById } =
+  vi.hoisted(() => ({
+    mockPetFind: vi.fn(),
+    mockRecordFind: vi.fn(),
+    mockCreateZip: vi.fn(),
+    mockUserFindById: vi.fn(),
+  }));
 
 vi.mock("tsyringe", () => ({
   injectable: () => (target: unknown) => target,
@@ -19,6 +21,12 @@ vi.mock("../pet/pet.model.js", () => ({
 vi.mock("../record/record.model.js", () => ({
   RecordModel: {
     find: mockRecordFind,
+  },
+}));
+
+vi.mock("../user/user.model.js", () => ({
+  UserModel: {
+    findById: mockUserFindById,
   },
 }));
 
@@ -105,8 +113,14 @@ describe("ExportService", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+
     service = new ExportService();
+
     mockCreateZip.mockReturnValue(Buffer.from("mock zip"));
+
+    mockUserFindById.mockReturnValue({
+      lean: vi.fn().mockResolvedValue(null),
+    });
   });
 
   describe("exportPetData", () => {
@@ -130,7 +144,7 @@ describe("ExportService", () => {
       );
     });
 
-    it("should create a ZIP containing pets.csv even when the user has no pets", async () => {
+    it("should create a ZIP containing profile.csv and pets.csv even when the user has no pets", async () => {
       setupQueries([], []);
 
       const result = await service.exportPetData(userId);
@@ -139,7 +153,13 @@ describe("ExportService", () => {
         petId: { $in: [] },
       });
       expect(mockCreateZip).toHaveBeenCalledOnce();
-      expect(getEntries().map((entry) => entry.name)).toEqual(["pets.csv"]);
+
+      const names = getEntries().map((entry) => entry.name);
+
+      expect(names).toContain("profile.csv");
+      expect(names).toContain("pets.csv");
+      expect(names).toHaveLength(2);
+
       expect(result).toEqual(Buffer.from("mock zip"));
     });
 
@@ -453,6 +473,7 @@ describe("ExportService", () => {
 
     it("should propagate ZIP creation errors", async () => {
       setupQueries([], []);
+
       mockCreateZip.mockImplementation(() => {
         throw new Error("ZIP creation failed");
       });

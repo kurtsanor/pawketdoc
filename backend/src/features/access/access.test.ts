@@ -115,6 +115,8 @@ describe("AccessService", () => {
         enabled: true,
       });
 
+      expect(mocks.vetFindById).toHaveBeenCalledWith(vetId);
+
       expect(mocks.accessFindOneAndUpdate).toHaveBeenCalledWith(
         {
           petId,
@@ -215,10 +217,12 @@ describe("AccessService", () => {
         },
       });
 
+      const revokedAt = new Date();
+
       mocks.accessFindOneAndUpdate.mockResolvedValue({
         _id: "access123",
         status: "revoked",
-        revokedAt: new Date(),
+        revokedAt,
       });
 
       await expect(
@@ -236,14 +240,35 @@ describe("AccessService", () => {
         {
           userId: vetId,
           petId,
+          status: "active",
         },
-        expect.objectContaining({
-          status: "revoked",
-          revokedAt: expect.any(Date),
-        }),
+        {
+          $set: {
+            status: "revoked",
+            revokedAt: expect.any(Date),
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        },
       );
 
-      expect(mocks.writeAuditLog).toHaveBeenCalled();
+      expect(mocks.writeAuditLog).toHaveBeenCalledWith(
+        expect.anything(),
+        actor,
+        "REVOKE_ACCESS",
+        "Access",
+        "access123",
+        {
+          petId,
+          userId: vetId,
+          revokedBy: {
+            userId: actor.userId,
+            role: actor.role,
+          },
+        },
+      );
     });
 
     it("should throw an error if the pet does not exist", async () => {
@@ -261,6 +286,7 @@ describe("AccessService", () => {
       ).rejects.toThrow("Pet not found");
 
       expect(mocks.accessFindOneAndUpdate).not.toHaveBeenCalled();
+      expect(mocks.writeAuditLog).not.toHaveBeenCalled();
     });
 
     it("should reject revocation by a non-owner", async () => {
@@ -282,9 +308,10 @@ describe("AccessService", () => {
       ).rejects.toThrow("User is not the owner of the pet");
 
       expect(mocks.accessFindOneAndUpdate).not.toHaveBeenCalled();
+      expect(mocks.writeAuditLog).not.toHaveBeenCalled();
     });
 
-    it("should complete without throwing if no access record exists", async () => {
+    it("should throw a 404 error if no active access record exists", async () => {
       mocks.petFindById.mockResolvedValue({
         userId: {
           toString: () => ownerId,
@@ -302,9 +329,30 @@ describe("AccessService", () => {
           } as any,
           actor,
         ),
-      ).resolves.toBeUndefined();
+      ).rejects.toMatchObject({
+        message: "Active access grant not found",
+        status: 404,
+      });
 
-      expect(mocks.writeAuditLog).toHaveBeenCalled();
+      expect(mocks.accessFindOneAndUpdate).toHaveBeenCalledWith(
+        {
+          userId: vetId,
+          petId,
+          status: "active",
+        },
+        {
+          $set: {
+            status: "revoked",
+            revokedAt: expect.any(Date),
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        },
+      );
+
+      expect(mocks.writeAuditLog).not.toHaveBeenCalled();
     });
   });
 
@@ -348,7 +396,7 @@ describe("AccessService", () => {
 
       expect(populate).toHaveBeenCalledWith(
         "userId",
-        "firstName lastName clinicName location email",
+        "firstName lastName clinicName",
       );
 
       expect(lean).toHaveBeenCalled();

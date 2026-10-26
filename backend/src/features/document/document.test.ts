@@ -402,17 +402,33 @@ describe("DocumentService", () => {
   describe("findAllByPetForSharing", () => {
     it("should return all documents for a pet sorted by creation date", async () => {
       const documents = [createDocument()];
+      const mockLean = vi.fn().mockResolvedValue(documents);
+      const mockPopulate = vi.fn().mockReturnValue({ lean: mockLean });
       const mockSort = vi.fn().mockReturnValue({
-        lean: vi.fn().mockResolvedValue(documents),
+        populate: mockPopulate,
       });
-      mockDocumentFind.mockReturnValue({ sort: mockSort });
+      const mockSelect = vi.fn().mockReturnValue({
+        sort: mockSort,
+      });
+
+      mockDocumentFind.mockReturnValue({
+        select: mockSelect,
+      });
 
       const { service } = createService();
 
       const result = await service.findAllByPetForSharing(validPetId);
 
       expect(mockDocumentFind).toHaveBeenCalledWith({ petId: validPetId });
+      expect(mockSelect).toHaveBeenCalledWith(
+        "petId userId fileName mimeType createdAt",
+      );
       expect(mockSort).toHaveBeenCalledWith({ createdAt: -1 });
+      expect(mockPopulate).toHaveBeenCalledWith(
+        "userId",
+        "firstName lastName role",
+      );
+      expect(mockLean).toHaveBeenCalledOnce();
       expect(result).toBe(documents);
     });
   });

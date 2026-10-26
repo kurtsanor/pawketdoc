@@ -1,10 +1,43 @@
-import { describe, expect, it, vi } from "vitest";
-import { AppointmentService } from "./appointment.service.js";
-import { beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Types } from "mongoose";
-
+import { AppointmentService } from "./appointment.service.js";
 import { PetService } from "../pet/pet.service.js";
 import { AuditLogService } from "../audit-log/audit-log.service.js";
+
+const mocks = vi.hoisted(() => ({
+  appointmentSave: vi.fn(),
+  appointmentToObject: vi.fn(),
+  appointmentFind: vi.fn(),
+  appointmentAggregate: vi.fn(),
+  petFindById: vi.fn(),
+  writeAuditLog: vi.fn(),
+  auditAction: vi.fn((action: string) => action),
+}));
+
+vi.mock("./appointment.model.js", () => ({
+  AppointmentModel: Object.assign(
+    vi.fn(function (this: any, data: Record<string, unknown>) {
+      Object.assign(this, data);
+      this.save = mocks.appointmentSave;
+      this.toObject = mocks.appointmentToObject;
+    }),
+    {
+      find: mocks.appointmentFind,
+      aggregate: mocks.appointmentAggregate,
+    },
+  ),
+}));
+
+vi.mock("../pet/pet.model.js", () => ({
+  PetModel: {
+    findById: mocks.petFindById,
+  },
+}));
+
+vi.mock("../audit-log/audit-log.helper.js", () => ({
+  auditAction: mocks.auditAction,
+  writeAuditLog: mocks.writeAuditLog,
+}));
 
 describe("appointment feature", () => {
   it("rejects creating an appointment for a missing pet", async () => {
@@ -12,6 +45,7 @@ describe("appointment feature", () => {
       { findById: vi.fn().mockResolvedValue(null) } as never,
       {} as never,
     );
+
     await expect(
       service.create(
         {
@@ -34,48 +68,10 @@ describe("appointment feature", () => {
       } as never,
       {} as never,
     );
+
     await expect(service.findAllByPetId("pet", "other")).rejects.toThrow();
   });
 });
-
-const mocks = vi.hoisted(() => ({
-  appointmentSave: vi.fn(),
-  appointmentToObject: vi.fn(),
-  appointmentFind: vi.fn(),
-  appointmentAggregate: vi.fn(),
-  petFindById: vi.fn(),
-  writeAuditLog: vi.fn(),
-  auditAction: vi.fn((action: string) => action),
-}));
-
-// Mock AppointmentModel.
-// The constructor is mocked because create() uses `new AppointmentModel()`.
-vi.mock("./appointment.model.js", () => ({
-  AppointmentModel: Object.assign(
-    vi.fn(function (this: any, data: Record<string, unknown>) {
-      Object.assign(this, data);
-      this.save = mocks.appointmentSave;
-      this.toObject = mocks.appointmentToObject;
-    }),
-    {
-      find: mocks.appointmentFind,
-      aggregate: mocks.appointmentAggregate,
-    },
-  ),
-}));
-
-// Mock PetService's underlying model.
-vi.mock("../pet/pet.model.js", () => ({
-  PetModel: {
-    findById: mocks.petFindById,
-  },
-}));
-
-// Mock audit logging helpers.
-vi.mock("../audit-log/audit-log.helper.js", () => ({
-  auditAction: mocks.auditAction,
-  writeAuditLog: mocks.writeAuditLog,
-}));
 
 describe("AppointmentService", () => {
   let service: AppointmentService;
@@ -92,8 +88,6 @@ describe("AppointmentService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // PetService is mocked through its model dependency.
-    // Its findById method is configured in the constructor below.
     service = new AppointmentService(
       {
         findById: mocks.petFindById,
@@ -101,10 +95,6 @@ describe("AppointmentService", () => {
       {} as AuditLogService,
     );
   });
-
-  // ==========================================
-  // CREATE APPOINTMENT
-  // ==========================================
 
   describe("create()", () => {
     const payload = {
@@ -136,21 +126,15 @@ describe("AppointmentService", () => {
     it("should create an appointment for the pet owner", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentSave.mockResolvedValue(savedAppointment);
 
-      mocks.appointmentToObject.mockReturnValue(savedAppointment.toObject());
-
       const result = await service.create(payload as any, actor);
 
       expect(result).toEqual(savedAppointment);
-
       expect(mocks.petFindById).toHaveBeenCalledWith(petId);
-
       expect(mocks.appointmentSave).toHaveBeenCalled();
 
       expect(mocks.writeAuditLog).toHaveBeenCalledWith(
@@ -160,7 +144,8 @@ describe("AppointmentService", () => {
         "Appointment",
         appointmentId,
         {
-          newValues: savedAppointment.toObject(),
+          petId,
+          dateTime: new Date("2026-11-15T01:30:00.000Z"),
         },
       );
     });
@@ -168,9 +153,7 @@ describe("AppointmentService", () => {
     it("should convert the Philippine date and time to the correct UTC date", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentSave.mockResolvedValue(savedAppointment);
@@ -196,9 +179,7 @@ describe("AppointmentService", () => {
     it("should reject appointment creation by a non-owner", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => "507f1f77bcf86cd799439099",
-        },
+        userId: { toString: () => "507f1f77bcf86cd799439099" },
       });
 
       await expect(service.create(payload as any, actor)).rejects.toThrow(
@@ -212,28 +193,21 @@ describe("AppointmentService", () => {
     it("should write an audit log after successfully saving the appointment", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentSave.mockResolvedValue(savedAppointment);
 
-      mocks.appointmentToObject.mockReturnValue(savedAppointment.toObject());
-
       await service.create(payload as any, actor);
 
       expect(mocks.auditAction).toHaveBeenCalledWith("CREATE");
-
       expect(mocks.writeAuditLog).toHaveBeenCalledTimes(1);
     });
 
     it("should propagate an error if saving the appointment fails", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentSave.mockRejectedValue(new Error("Database error"));
@@ -245,10 +219,6 @@ describe("AppointmentService", () => {
       expect(mocks.writeAuditLog).not.toHaveBeenCalled();
     });
   });
-
-  // ==========================================
-  // FIND ALL APPOINTMENTS BY PET ID
-  // ==========================================
 
   describe("findAllByPetId()", () => {
     const appointments = [
@@ -269,9 +239,7 @@ describe("AppointmentService", () => {
     it("should return all appointments belonging to the pet owner", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentFind.mockResolvedValue(appointments);
@@ -279,12 +247,8 @@ describe("AppointmentService", () => {
       const result = await service.findAllByPetId(petId, ownerId);
 
       expect(result).toEqual(appointments);
-
       expect(mocks.petFindById).toHaveBeenCalledWith(petId);
-
-      expect(mocks.appointmentFind).toHaveBeenCalledWith({
-        petId,
-      });
+      expect(mocks.appointmentFind).toHaveBeenCalledWith({ petId });
     });
 
     it("should throw an error if the pet does not exist", async () => {
@@ -300,9 +264,7 @@ describe("AppointmentService", () => {
     it("should reject access by a non-owner", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => "507f1f77bcf86cd799439099",
-        },
+        userId: { toString: () => "507f1f77bcf86cd799439099" },
       });
 
       await expect(service.findAllByPetId(petId, ownerId)).rejects.toThrow(
@@ -315,9 +277,7 @@ describe("AppointmentService", () => {
     it("should return an empty array if the pet has no appointments", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentFind.mockResolvedValue([]);
@@ -330,9 +290,7 @@ describe("AppointmentService", () => {
     it("should propagate errors from the appointment model", async () => {
       mocks.petFindById.mockResolvedValue({
         _id: petId,
-        userId: {
-          toString: () => ownerId,
-        },
+        userId: { toString: () => ownerId },
       });
 
       mocks.appointmentFind.mockRejectedValue(new Error("Database error"));
@@ -342,10 +300,6 @@ describe("AppointmentService", () => {
       );
     });
   });
-
-  // ==========================================
-  // FIND INCOMING APPOINTMENTS BY USER ID
-  // ==========================================
 
   describe("findIncomingByUserId()", () => {
     const userId = ownerId;
@@ -369,7 +323,6 @@ describe("AppointmentService", () => {
       const result = await service.findIncomingByUserId(userId);
 
       expect(result).toEqual(incomingAppointments);
-
       expect(mocks.appointmentAggregate).toHaveBeenCalledTimes(1);
 
       const pipeline = mocks.appointmentAggregate.mock.calls[0]![0];
@@ -385,9 +338,7 @@ describe("AppointmentService", () => {
         },
       });
 
-      expect(pipeline[1]).toEqual({
-        $unwind: "$pet",
-      });
+      expect(pipeline[1]).toEqual({ $unwind: "$pet" });
 
       expect(pipeline[2].$match["pet.userId"]).toEqual(
         new Types.ObjectId(userId),
@@ -396,9 +347,7 @@ describe("AppointmentService", () => {
       expect(pipeline[2].$match.dateTime.$gte).toBeInstanceOf(Date);
 
       expect(pipeline[3]).toEqual({
-        $sort: {
-          dateTime: -1,
-        },
+        $sort: { dateTime: -1 },
       });
 
       expect(pipeline[4]).toEqual({

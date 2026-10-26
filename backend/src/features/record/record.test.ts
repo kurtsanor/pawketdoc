@@ -227,6 +227,7 @@ const defaultFilters = (overrides: Record<string, any> = {}) => ({
 
 const setupRecordFind = (records: unknown[], total = records.length) => {
   const query = {
+    select: vi.fn(),
     sort: vi.fn(),
     skip: vi.fn(),
     limit: vi.fn(),
@@ -234,6 +235,7 @@ const setupRecordFind = (records: unknown[], total = records.length) => {
     lean: vi.fn(),
   };
 
+  query.select.mockReturnValue(query);
   query.sort.mockReturnValue(query);
   query.skip.mockReturnValue(query);
   query.limit.mockReturnValue(query);
@@ -298,10 +300,7 @@ describe("RecordService", () => {
 
     mockRecordAggregate.mockResolvedValue([]);
 
-    // syncPetWeight() always calls findOne().sort().
-    // Default to no latest record so the pet weight remains unchanged.
     setupRecordFindOne(null);
-
     setupPetAccess();
   });
 
@@ -326,7 +325,6 @@ describe("RecordService", () => {
       const result = await service.create(payload, owner);
 
       expect(mockPetFindById).toHaveBeenCalledWith(petId);
-
       expect(mockRecordCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           ...payload,
@@ -342,10 +340,10 @@ describe("RecordService", () => {
         "CREATE",
         "Record",
         record._id.toString(),
-        expect.objectContaining({
+        {
           recordType: "Observation",
           petId,
-        }),
+        },
       );
     });
 
@@ -430,9 +428,9 @@ describe("RecordService", () => {
 
       await service.create(vaccinePayload, owner);
 
-      const savedPayload = mockRecordCreate.mock.calls[0]![0];
-
-      expect(savedPayload).not.toHaveProperty("newVaccine");
+      expect(mockRecordCreate.mock.calls[0]![0]).not.toHaveProperty(
+        "newVaccine",
+      );
 
       expect(mockAssertSelection).toHaveBeenCalledWith(
         "Cat",
@@ -514,10 +512,7 @@ describe("RecordService", () => {
       ).rejects.toThrow("Request save failed");
 
       expect(vaccineRequest.deleteOne).toHaveBeenCalledOnce();
-
-      expect(mockRecordDeleteOne).toHaveBeenCalledWith({
-        _id: record._id,
-      });
+      expect(mockRecordDeleteOne).toHaveBeenCalledWith({ _id: record._id });
     });
 
     it("should propagate record creation errors", async () => {
@@ -559,7 +554,10 @@ describe("RecordService", () => {
         "DELETE",
         "Record",
         recordId,
-        expect.objectContaining({ recordType: record.type }),
+        {
+          recordType: record.type,
+          petId,
+        },
       );
     });
 
@@ -640,7 +638,6 @@ describe("RecordService", () => {
       expect(query.sort).toHaveBeenCalledWith({ recordDate: -1 });
       expect(query.skip).toHaveBeenCalledWith(10);
       expect(query.limit).toHaveBeenCalledWith(10);
-
       expect(query.populate).toHaveBeenCalledWith(
         "userId",
         "firstName lastName role isVerified",
@@ -721,7 +718,7 @@ describe("RecordService", () => {
   describe("findByPetWithoutOwnershipCheck", () => {
     it("should return records without checking pet ownership", async () => {
       const records = [createRecord()];
-      setupRecordFind(records, 1);
+      const query = setupRecordFind(records, 1);
 
       const { service } = createService();
 
@@ -730,6 +727,15 @@ describe("RecordService", () => {
         defaultFilters() as any,
       );
 
+      expect(mockRecordFind).toHaveBeenCalledWith({ petId });
+      expect(query.select).toHaveBeenCalledWith(
+        "-attachments.publicId -attachments.resourceType -attachments.format -__v",
+      );
+      expect(query.sort).toHaveBeenCalledWith({ recordDate: -1 });
+      expect(query.populate).toHaveBeenCalledWith(
+        "userId",
+        "firstName lastName role",
+      );
       expect(mockPetFindById).not.toHaveBeenCalled();
       expect(result.records).toBe(records);
       expect(result.pagination.total).toBe(1);
@@ -757,9 +763,16 @@ describe("RecordService", () => {
           type: "Observation",
           userId: ownerId,
           recordDate: { $gte: recordDate },
+          $or: [
+            { title: { $regex: "checkup", $options: "i" } },
+            { notes: { $regex: "checkup", $options: "i" } },
+          ],
         }),
       );
 
+      expect(query.select).toHaveBeenCalledWith(
+        "-attachments.publicId -attachments.resourceType -attachments.format -__v",
+      );
       expect(query.sort).toHaveBeenCalledWith({ recordDate: 1 });
     });
   });
@@ -952,9 +965,11 @@ describe("RecordService", () => {
         "UPDATE",
         "Record",
         recordId,
-        expect.objectContaining({
-          previousValues: { title: "Follow-up checkup" },
-        }),
+        {
+          recordType: "Observation",
+          petId,
+          changedFields: ["title"],
+        },
       );
     });
 
@@ -981,8 +996,6 @@ describe("RecordService", () => {
         userId: new Types.ObjectId(otherOwnerId),
       });
 
-      expect(record.userId.toString()).toBe(otherOwnerId);
-
       setupRecordFindById(record);
 
       const { service } = createService();
@@ -997,21 +1010,6 @@ describe("RecordService", () => {
       expect(record.set).not.toHaveBeenCalled();
       expect(record.save).not.toHaveBeenCalled();
     });
-
-    // it("should reject fields that are invalid for the record type", async () => {
-    //   setupRecordFindById(validObservationRecord());
-
-    //   const { service } = createService();
-
-    //   await expect(
-    //     service.update(recordId, { vaccineName: "Rabies" } as any, owner),
-    //   ).rejects.toMatchObject({
-    //     status: 400,
-    //     message: "Field 'vaccineName' is not valid for this record type",
-    //   });
-
-    //   expect(mockWriteAuditLog).not.toHaveBeenCalled();
-    // });
 
     it("should not write an audit log when the update makes no changes", async () => {
       const record = validObservationRecord();
@@ -1320,7 +1318,10 @@ describe("RecordService", () => {
         "DELETE",
         "Record",
         recordId,
-        expect.objectContaining({ recordType: record.type }),
+        {
+          recordType: record.type,
+          petId,
+        },
       );
     });
 
@@ -1389,11 +1390,9 @@ describe("RecordService", () => {
       const pipeline = mockRecordAggregate.mock.calls[0]![0];
 
       expect(pipeline[0].$lookup.from).toBe("pets");
-
       expect(pipeline[2].$match["pet.userId"]).toEqual(
         new Types.ObjectId(ownerId),
       );
-
       expect(pipeline[3].$sort).toEqual({ recordDate: -1 });
       expect(pipeline[4].$limit).toBe(5);
     });

@@ -267,7 +267,7 @@ describe("AuditLogService", () => {
 
       expect(chain.populate).toHaveBeenCalledWith(
         "actorId",
-        "firstName lastName email role",
+        "firstName lastName role",
       );
       expect(chain.sort).toHaveBeenCalledWith({
         createdAt: -1,

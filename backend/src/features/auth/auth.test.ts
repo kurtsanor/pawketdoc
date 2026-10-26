@@ -40,6 +40,11 @@ const {
   mockAuditAction: vi.fn((action: string) => action),
 }));
 
+vi.mock("tsyringe", () => ({
+  inject: () => () => undefined,
+  injectable: () => (target: unknown) => target,
+}));
+
 vi.mock("../user/user.service.js", () => ({
   UserService: class UserService {},
 }));
@@ -175,7 +180,7 @@ describe("AuthService", () => {
         password: "Password123!",
         firstName: "Alex",
         lastName: "Smith",
-        location: "Bacolod City",
+        location: "Test City",
         role: "VETERINARIAN",
         veterinaryLicenseNumber: "PRC1234567890",
       } as any;
@@ -428,6 +433,7 @@ describe("AuthService", () => {
       mockUserService.findByEmail.mockResolvedValue({
         ...ownerUser,
         enabled: false,
+        emailVerificationTokenHash: "verification-token-hash",
       });
 
       await expect(
@@ -487,7 +493,7 @@ describe("AuthService", () => {
 
       mockSetupUserQuery(user);
 
-      await service.setupAccount(rawSetupToken, "NewPassword123!");
+      await service.setupAccount(rawSetupToken, "NewPassword123!", true);
 
       expect(mockUserModel.findOne).toHaveBeenCalledWith({
         setupTokenHash,
@@ -511,6 +517,8 @@ describe("AuthService", () => {
         {
           $set: {
             password: "new-hashed-password",
+            consentAcceptedAt: expect.any(Date),
+            consentVersion: "2026-10",
           },
           $unset: {
             setupTokenHash: 1,
@@ -524,7 +532,7 @@ describe("AuthService", () => {
       mockSetupUserQuery(null);
 
       await expect(
-        service.setupAccount(rawSetupToken, "NewPassword123!"),
+        service.setupAccount(rawSetupToken, "NewPassword123!", true),
       ).rejects.toThrow("This account setup link is invalid or has expired.");
 
       expect(mockPasswordService.hashPassword).not.toHaveBeenCalled();
@@ -538,7 +546,7 @@ describe("AuthService", () => {
       });
 
       await expect(
-        service.setupAccount(rawSetupToken, "NewPassword123!"),
+        service.setupAccount(rawSetupToken, "NewPassword123!", true),
       ).rejects.toThrow("This account setup link is invalid or has expired.");
     });
 
@@ -550,10 +558,22 @@ describe("AuthService", () => {
       );
 
       await expect(
-        service.setupAccount(rawSetupToken, "NewPassword123!"),
+        service.setupAccount(rawSetupToken, "NewPassword123!", true),
       ).rejects.toThrow("Hashing failed");
 
       expect(mockUserModel.updateOne).not.toHaveBeenCalled();
+    });
+
+    it("should reject when consent is not accepted", async () => {
+      await expect(
+        service.setupAccount(rawSetupToken, "NewPassword123!", false),
+      ).rejects.toMatchObject({
+        status: 400,
+        message: "You must accept the Privacy Policy and Terms to continue.",
+      });
+
+      expect(mockUserModel.findOne).not.toHaveBeenCalled();
+      expect(mockPasswordService.hashPassword).not.toHaveBeenCalled();
     });
   });
 
