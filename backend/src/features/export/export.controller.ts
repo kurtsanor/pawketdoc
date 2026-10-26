@@ -1,11 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { ExportService } from "./export.service.js";
+import { AuditLogService } from "../audit-log/audit-log.service.js";
+import { auditAction, writeAuditLog } from "../audit-log/audit-log.helper.js";
 
 @injectable()
 export class ExportController {
   constructor(
     @inject(ExportService) private exportService: ExportService,
+    @inject(AuditLogService) private auditLogService: AuditLogService,
   ) {}
 
   /** Downloads the authenticated owner's pet and record data as CSV files in a ZIP. */
@@ -16,6 +19,14 @@ export class ExportController {
   ) => {
     try {
       const archive = await this.exportService.exportPetData(req.user!.userId);
+      await writeAuditLog(
+        this.auditLogService,
+        req.user!,
+        auditAction("EXPORT"),
+        "User",
+        req.user!.userId,
+        { type: "DATA_EXPORT" },
+      );
       const date = new Date().toISOString().slice(0, 10);
 
       res

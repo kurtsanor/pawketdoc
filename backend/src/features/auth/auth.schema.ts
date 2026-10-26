@@ -1,5 +1,10 @@
 import z from "zod";
 
+// Multipart forms send booleans as strings, so accept both.
+const consentField = z.union([z.literal(true), z.literal("true")], {
+  error: "You must accept the Privacy Policy and Terms to continue",
+});
+
 const MemoryFileSchema = z.object({
   originalname: z.string({ error: "Filename is required" }),
   mimetype: z
@@ -23,6 +28,7 @@ const registerBodySchema = z.discriminatedUnion("role", [
     firstName: z.string(),
     lastName: z.string(),
     location: z.string(),
+    consent: consentField,
   }),
   z.object({
     role: z.literal("VETERINARIAN"),
@@ -31,6 +37,7 @@ const registerBodySchema = z.discriminatedUnion("role", [
     firstName: z.string(),
     lastName: z.string(),
     location: z.string(),
+    consent: consentField,
     clinicName: z.string(),
     veterinaryLicenseNumber: z.string(),
   }),
@@ -41,6 +48,7 @@ const registerBodySchema = z.discriminatedUnion("role", [
     firstName: z.string(),
     lastName: z.string(),
     location: z.string(),
+    consent: consentField,
   }),
 ]);
 
@@ -90,6 +98,7 @@ export const setupAccountSchema = z
     token: z.string().min(1),
     password: z.string().min(8),
     confirmPassword: z.string().min(8),
+    consent: consentField,
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ["confirmPassword"],

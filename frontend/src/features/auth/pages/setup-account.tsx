@@ -10,6 +10,7 @@ export const SetupAccountPage = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
   const token = searchParams.get("token") ?? "";
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -23,12 +24,18 @@ export const SetupAccountPage = () => {
       return;
     }
 
+    if (!consent) {
+      toast("Please accept the Privacy Policy and Terms to continue.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await axiosInstance.post("/api/auth/setup-account", {
         token,
         password,
         confirmPassword,
+        consent,
       });
       toast("Account setup completed. You can now log in.");
       navigate("/login");
@@ -85,6 +92,25 @@ export const SetupAccountPage = () => {
               required
               minLength={8}
             />
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+            />
+            <span>
+              I agree to the{" "}
+              <a href="/privacy" target="_blank" rel="noreferrer" className="underline">
+                Privacy Policy
+              </a>{" "}
+              and{" "}
+              <a href="/terms" target="_blank" rel="noreferrer" className="underline">
+                Terms
+              </a>
+              .
+            </span>
           </label>
           <Button
             type="submit"

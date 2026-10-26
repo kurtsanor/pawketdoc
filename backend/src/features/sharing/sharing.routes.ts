@@ -50,6 +50,14 @@ router.get(
   sharingController.findDocumentDownloadUrlByIdAndToken,
 );
 
+router.delete(
+  "/pets/:petId",
+  authenticate,
+  authorizeRoles("OWNER"),
+  validateRequest(sharingPetParamsSchema, "params"),
+  sharingController.stopSharing,
+);
+
 router.post(
   "/pets/:petId",
   authenticate,

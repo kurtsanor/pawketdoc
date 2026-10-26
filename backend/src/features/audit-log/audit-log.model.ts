@@ -22,7 +22,13 @@ const auditLogSchema = new Schema<AuditLog>(
   { timestamps: true },
 );
 
-auditLogSchema.index({ createdAt: -1 });
+// Audit logs expire after AUDIT_LOG_RETENTION_DAYS (default 365) via a TTL index.
+// NOTE: if an old non-TTL createdAt index exists, drop it once: db.auditlogs.dropIndex("createdAt_-1")
+const retentionDays = Number(process.env.AUDIT_LOG_RETENTION_DAYS) || 365;
+auditLogSchema.index(
+  { createdAt: -1 },
+  { expireAfterSeconds: retentionDays * 24 * 60 * 60 },
+);
 
 export const AuditLogModel = mongoose.model<AuditLog>(
   "AuditLog",

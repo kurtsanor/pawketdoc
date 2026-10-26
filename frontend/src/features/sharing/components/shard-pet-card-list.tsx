@@ -15,10 +15,8 @@ const backgroundColors = ["0D8ABC", "FF6B6B", "FFD93D", "6BCB77", "4D96FF"];
  * @returns The rendered SharedPetCardList component.
  */
 export const SharedPetCardList = ({ pet }: SharedPetCardListProps) => {
-  const owner = pet.petId.userId;
-  const ownerName = owner
-    ? `${owner.firstName} ${owner.lastName}`
-    : "Unknown User";
+  // Privacy (RA 10173 data minimization): owner names are not shown in shared views.
+  const ownerName = "Pet owner";
   const backgroundColor =
     backgroundColors[Math.floor(Math.random() * backgroundColors.length)];
 

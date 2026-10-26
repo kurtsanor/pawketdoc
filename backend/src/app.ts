@@ -31,8 +31,28 @@ app.use(
   }),
 );
 
+// Basic security hardening (no extra dependency needed)
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-site",
+    "Cache-Control": "no-store",
+  });
+  if (process.env.NODE_ENV === "production") {
+    res.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains",
+    );
+  }
+  next();
+});
+
 // Standard middleware
-app.use(express.json());
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
 // Base health check route

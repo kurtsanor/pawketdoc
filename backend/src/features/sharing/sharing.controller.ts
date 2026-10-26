@@ -29,6 +29,20 @@ export class SharingController {
     }
   };
 
+  /** Stops all sharing (links and user access) for a pet. */
+  stopSharing = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await this.sharingService.stopSharing(
+        req.params.petId as string,
+        req.user!.userId,
+        req.user!,
+      );
+      res.json({ message: "Sharing stopped", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   /**
    * Retrieves shared pet records using a temporary token.
    * @returns a success response if successful, otherwise forwards the error to middleware

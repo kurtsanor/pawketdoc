@@ -39,3 +39,12 @@ export const userQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
   role: z.enum(["OWNER", "VETERINARIAN", "LGU", "ADMIN", "ALL"]).optional(),
 });
+
+/** Owners may edit only their name and location (email changes need re-verification, so excluded). */
+export const updateMyProfileSchema = z
+  .object({
+    firstName: z.string().trim().min(1).max(100),
+    lastName: z.string().trim().min(1).max(100),
+    location: z.string().trim().min(1).max(200),
+  })
+  .strict();
