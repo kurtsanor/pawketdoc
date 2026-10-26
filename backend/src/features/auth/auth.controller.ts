@@ -31,9 +31,17 @@ export class AuthController {
     };
     try {
       const response = await this.authService.register(payload);
-      res
-        .status(201)
-        .json({ message: "User registered successfully", data: response });
+      res.status(201).json({
+        message: "User registered successfully",
+        data: {
+          _id: response._id,
+          email: response.email,
+          firstName: response.firstName,
+          lastName: response.lastName,
+          role: response.role,
+          enabled: response.enabled,
+        },
+      });
     } catch (error) {
       next(error);
     }
@@ -56,7 +64,7 @@ export class AuthController {
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
       });
 
-      res.json({ message: "User logged in successfully", data: response });
+      res.json({ message: "User logged in successfully", });
     } catch (error) {
       next(error);
     }
@@ -91,7 +99,11 @@ export class AuthController {
 
   setupAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await this.authService.setupAccount(req.body.token, req.body.password);
+      await this.authService.setupAccount(
+        req.body.token,
+        req.body.password,
+        req.body.consent === true || req.body.consent === "true",
+      );
       res.json({
         message: "Account setup completed successfully. You can now log in.",
       });
@@ -126,7 +138,7 @@ export class AuthController {
        * Exclude the password field from the returned user data for security.
        */
       const user = await UserModel.findById(req.user?.userId).select(
-        "-password",
+        "_id email firstName lastName role location",
       );
       res.json({ message: "User retrieved successfully", data: user });
     } catch (error) {

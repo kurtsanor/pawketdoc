@@ -57,8 +57,28 @@ export class UserController {
    */
   deleteMyAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await this.userService.deleteMyAccount(req.user!.userId);
+      await this.userService.deleteMyAccount(req.user!.userId, req.user!);
       res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /** Updates the authenticated owner's profile. */
+  updateMyProfile = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user = await this.userService.updateMyProfile(
+        req.user!.userId,
+        req.body,
+        req.user!,
+      );
+      res.json({
+        id: user._id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        location: user.location,
+      });
     } catch (error) {
       next(error);
     }

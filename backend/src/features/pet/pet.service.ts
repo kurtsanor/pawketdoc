@@ -9,7 +9,10 @@ import {
   SharedPet,
   PaginatedSharedPets,
 } from "./pet.types.js";
-import { UploadService } from "../../lib/upload.service.js";
+import {
+  UploadService,
+  type CloudinaryResourceType,
+} from "../../lib/upload.service.js";
 import { Types } from "mongoose";
 import { AccessService } from "../access/access.service.js";
 import { AccessModel } from "../access/access.model.js";
@@ -20,6 +23,8 @@ import {
   writeAuditLog,
 } from "../audit-log/audit-log.helper.js";
 import { RecordService } from "../record/record.service.js";
+import { ShareModel } from "../sharing/sharing.model.js";
+import { DocumentService } from "../document/document.service.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class PetService {
@@ -28,6 +33,7 @@ export class PetService {
     @inject(AccessService) private accessService: AccessService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
     @inject(RecordService) private recordService: RecordService,
+    @inject(DocumentService) private documentService: DocumentService,
   ) {}
 
   /**
@@ -58,6 +64,8 @@ export class PetService {
       species: payload.species,
       breed: payload.breed,
       photoUrl: url?.secure_url,
+      photoPublicId: url?.public_id,
+      photoResourceType: url?.resource_type,
       isNeutered: payload.isNeutered,
       weight: payload.weight,
       weightUpdatedAt: payload.weight !== undefined ? new Date() : undefined,
@@ -98,13 +106,25 @@ export class PetService {
      * Otherwise, retain the existing photoUrl.
      */
     let updatedPhoto;
+    let updatedPhotoMeta: { publicId: string; resourceType: string } | undefined;
     if (payload.photo) {
-      // Upload the new photo and get the URL
+      // Upload the new photo (the old one is deleted so it is not orphaned)
       const url = await this.uploadService.uploadFile(
         payload.photo,
         "pawketdoc/pet_profiles",
+        existingPet.photoPublicId
+          ? {
+              publicId: existingPet.photoPublicId,
+              resourceType: (existingPet.photoResourceType ??
+                "image") as CloudinaryResourceType,
+            }
+          : undefined,
       );
       updatedPhoto = url.secure_url;
+      updatedPhotoMeta = {
+        publicId: url.public_id,
+        resourceType: url.resource_type,
+      };
     }
 
     /**
@@ -114,6 +134,8 @@ export class PetService {
     Object.assign(existingPet, payload);
     if (updatedPhoto !== undefined) {
       existingPet.photoUrl = updatedPhoto;
+      existingPet.photoPublicId = updatedPhotoMeta?.publicId;
+      existingPet.photoResourceType = updatedPhotoMeta?.resourceType;
     }
 
     /**
@@ -146,10 +168,25 @@ export class PetService {
      * someone's pet.
      */
     const petForRemoval = await this.findPetElsePanic(petId, userId);
+
+    await this.documentService.deleteAllByPetId(petId);
+
+    if (petForRemoval.photoPublicId) {
+      try {
+        await this.uploadService.deleteFileByPublicId(
+          petForRemoval.photoPublicId,
+          (petForRemoval.photoResourceType ?? "image") as CloudinaryResourceType,
+        );
+      } catch (error) {
+        console.error("Failed to delete pet photo file", error);
+      }
+    }
+
     const acknowledgement = await petForRemoval.deleteOne();
 
     await this.accessService.deleteAllByPetId(petId);
-    await this.recordService.deleteAllByUserId(userId);
+    await ShareModel.deleteMany({ petId });
+    await this.recordService.deleteAllByPetId(petId);
 
     if (acknowledgement.acknowledged) {
       if (acknowledgement.deletedCount > 1) {
@@ -316,11 +353,7 @@ export class PetService {
         .select("petId")
         .populate({
           path: "petId",
-          select: "name species breed photoUrl userId",
-          populate: {
-            path: "userId",
-            select: "firstName lastName",
-          },
+          select: "name species breed photoUrl",
         })
         .skip(limit * (page - 1))
         .limit(limit)

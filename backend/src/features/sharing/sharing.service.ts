@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { ShareModel } from "./sharing.model.js";
 import { assertOwner, httpError } from "./sharing.policy.js";
+import { AccessModel } from "../access/access.model.js";
 import { PetModel } from "../pet/pet.model.js";
 import {
   UploadService,
@@ -41,6 +42,35 @@ export class SharingService {
     @inject(DocumentService) private documentService: DocumentService,
     @inject(AuditLogService) private auditLogService: AuditLogService,
   ) {}
+
+  /**
+   * "Stop sharing": removes every share link for the pet and revokes all active
+   * user access to it. Owner only.
+   */
+  async stopSharing(petId: string, requesterId: string, actor: AuditActor) {
+    await assertOwner(petId, requesterId);
+    const links = await ShareModel.deleteMany({ petId, ownerId: requesterId });
+    const access = await AccessModel.updateMany(
+      { petId, status: "active" },
+      { $set: { status: "revoked", revokedAt: new Date() } },
+    );
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("REVOKE_ACCESS"),
+      "Pet",
+      petId,
+      {
+        type: "STOP_SHARING",
+        linksRemoved: links.deletedCount,
+        accessRevoked: access.modifiedCount,
+      },
+    );
+    return {
+      linksRemoved: links.deletedCount,
+      accessRevoked: access.modifiedCount,
+    };
+  }
 
   /**
    * Creates a sharing link for a pet after verifying that the requester is its owner.
@@ -124,6 +154,17 @@ export class SharingService {
       throw httpError(410, "This sharing link is invalid or expired");
     }
 
+    const pet = await PetModel.findOne({
+      _id: share.petId,
+      userId: share.ownerId,
+    })
+      .select("_id")
+      .lean();
+
+    if (!pet) {
+      throw httpError(410, "This sharing link is no longer available");
+    }
+
     const response = await this.recordService.findByPetWithoutOwnershipCheck(
       share.petId.toString(),
       filters,
@@ -182,6 +223,17 @@ export class SharingService {
       throw httpError(410, "This sharing link is invalid or expired");
     }
 
+    const pet = await PetModel.findOne({
+      _id: share.petId,
+      userId: share.ownerId,
+    })
+      .select("_id")
+      .lean();
+
+    if (!pet) {
+      throw httpError(410, "This sharing link is no longer available");
+    }
+
     return this.documentService.findAllByPetForSharing(share.petId.toString());
   }
 
@@ -201,6 +253,17 @@ export class SharingService {
       throw httpError(410, "This sharing link is invalid or expired");
     }
 
+    const pet = await PetModel.findOne({
+      _id: share.petId,
+      userId: share.ownerId,
+    })
+      .select("_id")
+      .lean();
+
+    if (!pet) {
+      throw httpError(410, "This sharing link is no longer available");
+    }
+
     const document = await this.documentService.findById(documentId);
 
     if (!document) {
@@ -214,6 +277,16 @@ export class SharingService {
       );
     }
 
+    const remainingSeconds = Math.floor(
+      (share.expiresAt.getTime() - Date.now()) / 1000,
+    );
+
+    if (remainingSeconds <= 0) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
+    const expiresIn = Math.min(300, remainingSeconds);
+
     return {
       fileName: document.fileName,
       mimeType: document.mimeType,
@@ -221,8 +294,9 @@ export class SharingService {
         document.publicId,
         document.format,
         document.resourceType as CloudinaryResourceType,
+        expiresIn,
       ),
-      expiresIn: 300,
+      expiresIn,
     };
   }
 
@@ -243,9 +317,17 @@ export class SharingService {
       expiresAt: { $gt: new Date() },
     });
 
+    if (!share) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
     const record = await this.recordService.findByIdForSharing(recordId);
 
-    if (record.petId.toString() !== share?.petId.toString()) {
+    if (!record) {
+      throw httpError(404, "Record not found");
+    }
+
+    if (record.petId.toString() !== share.petId.toString()) {
       throw httpError(
         403,
         "Access denied. This record does not belong to the shared pet",
@@ -260,16 +342,26 @@ export class SharingService {
       throw httpError(404, "Attachment not found");
     }
 
-    const resourceType = attachment.resourceType as CloudinaryResourceType;
+    const remainingSeconds = Math.floor(
+      (share.expiresAt.getTime() - Date.now()) / 1000,
+    );
+
+    if (remainingSeconds <= 0) {
+      throw httpError(410, "This sharing link is invalid or expired");
+    }
+
+    const expiresIn = Math.min(300, remainingSeconds);
+
     return {
       fileName: attachment.fileName,
       mimeType: attachment.mimeType,
       url: this.uploadService.createPrivateDownloadUrl(
         attachment.publicId,
         attachment.format,
-        resourceType,
+        attachment.resourceType as CloudinaryResourceType,
+        expiresIn,
       ),
-      expiresIn: 300,
+      expiresIn,
     };
   }
 

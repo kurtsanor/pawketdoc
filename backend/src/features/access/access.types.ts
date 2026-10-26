@@ -7,7 +7,8 @@ export type Access = Document & {
   userId: Types.ObjectId;
   petId: Types.ObjectId;
   status: "active" | "revoked";
-  grantedAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
   revokedAt?: Date;
 };
 

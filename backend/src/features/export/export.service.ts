@@ -1,4 +1,5 @@
 import { injectable } from "tsyringe";
+import { UserModel } from "../user/user.model.js";
 import { PetModel } from "../pet/pet.model.js";
 import { RecordModel } from "../record/record.model.js";
 import { createZip } from "../../lib/zip.js";
@@ -147,6 +148,21 @@ export class ExportService {
       .populate("petId", "name")
       .populate("userId", "firstName lastName")
       .lean();
+    const profile = await UserModel.findById(userId).lean();
+    const profileRows = profile
+      ? [
+          {
+            first_name: profile.firstName,
+            last_name: profile.lastName,
+            email: profile.email,
+            location: profile.location,
+            role: profile.role,
+            consent_accepted_at: profile.consentAcceptedAt,
+            consent_version: profile.consentVersion,
+            account_created_at: profile.createdAt,
+          },
+        ]
+      : [];
     const pets = petDocuments as unknown as Record<string, unknown>[];
     const records = recordDocuments as unknown as Record<string, unknown>[];
 
@@ -164,6 +180,22 @@ export class ExportService {
     }));
 
     const entries = [
+      {
+        name: "profile.csv",
+        data: csv(
+          [
+            "first_name",
+            "last_name",
+            "email",
+            "location",
+            "role",
+            "consent_accepted_at",
+            "consent_version",
+            "account_created_at",
+          ],
+          profileRows,
+        ),
+      },
       {
         name: "pets.csv",
         data: csv(

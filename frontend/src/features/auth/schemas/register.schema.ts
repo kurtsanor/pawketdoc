@@ -29,6 +29,11 @@ const baseRegisterSchema = z.object({
 
     // Confirm Password Validation
     confirmPassword: z.string().min(1, "Please re-type your password"),
+
+    // RA 10173: explicit consent, never pre-checked
+    consent: z.boolean().refine((v) => v === true, {
+      message: "You must accept the Privacy Policy and Terms to register",
+    }),
 });
 
 // File validation helper for LGU/Vet uploads (Max 5MB, specific formats)

@@ -19,7 +19,9 @@ const accessController = container.resolve(AccessController);
 router.post(
   "/pets/:petId",
   authenticate,
+  authorizeRoles("OWNER"),
   validateRequest(grantAccessSchema),
+  validateRequest(sharingPetParamsSchema, "params"),
   accessController.grant,
 );
 
@@ -31,7 +33,9 @@ router.post(
 router.delete(
   "/pets/:petId",
   authenticate,
+  authorizeRoles("OWNER"),
   validateRequest(revokeAccessSchema),
+  validateRequest(sharingPetParamsSchema, "params"),
   accessController.revoke,
 );
 

@@ -20,6 +20,8 @@ const petSchema = new Schema<Pet>(
     weightUpdatedAt: { type: Date, required: false },
     biography: { type: String, required: false }, // Optional field for the pet's biography
     photoUrl: { type: String, required: false }, // Optional field for the pet's photo URL
+    photoPublicId: { type: String, required: false },
+    photoResourceType: { type: String, required: false },
   },
   {
     timestamps: true, // Automatically adds createdAt and updatedAt fields

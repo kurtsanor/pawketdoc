@@ -31,8 +31,28 @@ app.use(
   }),
 );
 
+// Basic security hardening (no extra dependency needed)
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-site",
+    "Cache-Control": "no-store",
+  });
+  if (process.env.NODE_ENV === "production") {
+    res.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains",
+    );
+  }
+  next();
+});
+
 // Standard middleware
-app.use(express.json());
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
 // Base health check route
@@ -63,11 +83,24 @@ app.use(
     res: express.Response,
     next: express.NextFunction,
   ) => {
-    console.error(err.stack); // Logs error details for debugging.
+    console.error(err);
+
     const statusCode =
-      err instanceof multer.MulterError ? 400 : err.status || 500;
-    const message = err.message || "Internal Server Error"; // Sets a generic error message.
-    res.status(statusCode).json({ message: message }); // Sends the error response to the client.
+      err instanceof multer.MulterError
+        ? 400
+        : typeof err.status === "number" &&
+            err.status >= 400 &&
+            err.status < 500
+          ? err.status
+          : 500;
+
+    // Only expose messages for expected client errors.
+    const message =
+      statusCode < 500
+        ? err.message || "Request failed"
+        : "Internal Server Error";
+
+    res.status(statusCode).json({ message });
   },
 );
 

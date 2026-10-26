@@ -178,11 +178,17 @@ The PawketDoc Team`,
     }
 
     if (!user.enabled) {
-      throw new Error(
-        user.role === "OWNER"
-          ? "Please verify your email address before logging in."
-          : "User account is disabled.",
-      );
+      const isEmailUnverified =
+        user.role === "OWNER" &&
+        !!user.emailVerificationTokenHash;
+
+      if (isEmailUnverified) {
+        throw new Error(
+          "Please verify your email address before logging in.",
+        );
+      }
+
+      throw new Error("User account is disabled.");
     }
 
     const token = this.tokenService.generateToken({
@@ -201,7 +207,17 @@ The PawketDoc Team`,
     return { accessToken: token };
   }
 
-  async setupAccount(token: string, password: string): Promise<void> {
+  async setupAccount(
+    token: string,
+    password: string,
+    consent = false,
+  ): Promise<void> {
+    if (!consent) {
+      throw Object.assign(
+        new Error("You must accept the Privacy Policy and Terms to continue."),
+        { status: 400 },
+      );
+    }
     const tokenHash = this.hashVerificationToken(token);
     const user = await UserModel.findOne({
       setupTokenHash: tokenHash,
@@ -220,7 +236,11 @@ The PawketDoc Team`,
         setupTokenExpiresAt: { $gt: new Date() },
       },
       {
-        $set: { password: passwordHash },
+        $set: {
+          password: passwordHash,
+          consentAcceptedAt: new Date(),
+          consentVersion: "2026-10",
+        },
         $unset: { setupTokenHash: 1, setupTokenExpiresAt: 1 },
       },
     );

@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { useExportPetData } from "../../features/export/hooks/useExportPetData";
 import { deleteMyAccount } from "../../features/user/api/delete-my-account";
+import { EditProfileForm } from "../../features/user/components/edit-profile-form";
 import { Header } from "../components/header";
 import { userImages } from "../constants/user-images";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ export const UserProfilePage = () => {
   const { data: authResponse, isLoading } = useAuth();
   const queryClient = useQueryClient();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [userImage] = useState(
     () => userImages[Math.floor(Math.random() * userImages.length)],
   );
@@ -157,11 +159,27 @@ export const UserProfilePage = () => {
                     </h3>
                     <p className="text-zinc-500 leading-snug">{user.role}</p>
                   </div>
-                  {/* <button className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50">
-                  <IconPencil size={16} />
-                  Edit profile
-                </button> */}
+                  {isPetOwner && !isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                    >
+                      Edit profile
+                    </button>
+                  )}
                 </div>
+
+                {isPetOwner && isEditing && (
+                  <EditProfileForm
+                    initial={{
+                      firstName: userData.firstName,
+                      lastName: userData.lastName,
+                      location: userData.location,
+                    }}
+                    onDone={() => setIsEditing(false)}
+                  />
+                )}
 
                 <dl className="divide-y divide-neutral-200">
                   {details.slice(0, 3).map((item) => {

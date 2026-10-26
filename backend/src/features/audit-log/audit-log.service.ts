@@ -32,9 +32,10 @@ export class AuditLogService {
    */
   async findPaginated(filters: AuditLogFilters) {
     const query: Record<string, unknown> = {};
+    const search = filters.search?.trim();
 
-    if (filters.search) {
-      const escapedSearch = filters.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const searchWords = escapedSearch.split(/\s+/).filter(Boolean);
       const actorIds = await UserModel.find({
         $and: searchWords.map((word) => ({
@@ -50,8 +51,8 @@ export class AuditLogService {
         { actorId: { $in: actorIds.map(({ _id }) => _id) } },
       ];
 
-      if (Types.ObjectId.isValid(filters.search)) {
-        searchConditions.push({ entityId: new Types.ObjectId(filters.search) });
+      if (Types.ObjectId.isValid(search)) {
+        searchConditions.push({ entityId: new Types.ObjectId(search) });
       }
 
       query.$or = searchConditions;
@@ -69,7 +70,7 @@ export class AuditLogService {
     const skip = (filters.page - 1) * filters.limit;
     const [data, total] = await Promise.all([
       AuditLogModel.find(query)
-        .populate("actorId", "firstName lastName email role")
+        .populate("actorId", "firstName lastName role")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(filters.limit)

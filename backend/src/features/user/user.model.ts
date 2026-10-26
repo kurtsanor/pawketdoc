@@ -15,7 +15,7 @@ import {
 const BaseUserSchema = new Schema<BaseUser>(
   {
     email: { type: String, required: true, unique: true },
-    password: { type: String },
+    password: { type: String, select: false },
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
     location: { type: String, required: true },
@@ -25,6 +25,9 @@ const BaseUserSchema = new Schema<BaseUser>(
     emailVerificationLastSentAt: { type: Date, select: false },
     setupTokenHash: { type: String, select: false },
     setupTokenExpiresAt: { type: Date, select: false },
+    // RA 10173: proof the user accepted the Privacy Policy / Terms
+    consentAcceptedAt: { type: Date },
+    consentVersion: { type: String },
   },
   {
     timestamps: true,

@@ -61,6 +61,7 @@ export const RegisterForm = () => {
       email: "",
       password: "",
       confirmPassword: "",
+      consent: false,
     },
   });
 
@@ -77,6 +78,7 @@ export const RegisterForm = () => {
     formData.append("location", data.location);
     formData.append("email", data.email);
     formData.append("password", data.password);
+    formData.append("consent", String(data.consent));
 
     if (data.role === "VETERINARIAN") {
       formData.append("veterinaryLicenseNumber", data.prcLicense);
@@ -447,6 +449,26 @@ export const RegisterForm = () => {
           )}
         </StepSection>
       )}
+
+      <div className="mb-4">
+        <label className="flex items-start gap-2 text-sm text-zinc-600">
+          <input type="checkbox" className="mt-1" {...register("consent")} />
+          <span>
+            I have read and agree to the{" "}
+            <a href="/privacy" target="_blank" rel="noreferrer" className="underline">
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href="/terms" target="_blank" rel="noreferrer" className="underline">
+              Terms
+            </a>
+            , and consent to PawketDoc processing my personal data as described.
+          </span>
+        </label>
+        {errors.consent && (
+          <p className="mt-1 text-sm text-red-600">{errors.consent.message}</p>
+        )}
+      </div>
 
       <Button isLoading={isPending} className="w-full mt-0">
         Register

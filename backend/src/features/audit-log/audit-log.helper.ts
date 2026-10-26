@@ -14,6 +14,41 @@ export const auditAction = (action: string): AuditAction => {
   return action as AuditAction;
 };
 
+const SENSITIVE_AUDIT_KEYS = new Set([
+  "password",
+  "token",
+  "accesstoken",
+  "refreshtoken",
+  "setuptokenhash",
+  "emailverificationtokenhash",
+  "emailverificationtokenexpiresat",
+  "email",
+]);
+
+const sanitizeAuditMetadata = (
+  value: unknown,
+): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(sanitizeAuditMetadata);
+  }
+
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+
+  const sanitized: Record<string, unknown> = {};
+
+  for (const [key, nestedValue] of Object.entries(value)) {
+    if (SENSITIVE_AUDIT_KEYS.has(key.toLowerCase())) {
+      continue;
+    }
+
+    sanitized[key] = sanitizeAuditMetadata(nestedValue);
+  }
+
+  return sanitized;
+};
+
 export const writeAuditLog = async (
   auditLogService: AuditLogService,
   actor: AuditActor,
@@ -29,7 +64,14 @@ export const writeAuditLog = async (
       action,
       entity,
       ...(entityId ? { entityId } : {}),
-      ...(metadata ? { metadata } : {}),
+      ...(metadata
+        ? {
+            metadata: sanitizeAuditMetadata(metadata) as Record<
+              string,
+              unknown
+            >,
+          }
+        : {}),
     });
   } catch (error) {
     console.error("Failed to write audit log", error);
