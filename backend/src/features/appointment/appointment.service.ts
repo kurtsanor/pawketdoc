@@ -56,7 +56,8 @@ export class AppointmentService {
       "Appointment",
       savedAppointment._id.toString(),
       {
-        newValues: savedAppointment.toObject(),
+        petId: savedAppointment.petId.toString(),
+        dateTime: savedAppointment.dateTime,
       },
     );
     return savedAppointment;

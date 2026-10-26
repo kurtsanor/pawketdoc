@@ -128,7 +128,15 @@ export class DocumentService {
    * @returns the pet's documents with basic details
    */
   async findAllByPetForSharing(petId: string) {
-    return PetDocumentModel.find({ petId }).sort({ createdAt: -1 }).lean();
+    if (!Types.ObjectId.isValid(petId)) {
+      throw httpError(400, "Invalid pet ID");
+    }
+
+    return PetDocumentModel.find({ petId })
+      .select("petId userId fileName mimeType createdAt")
+      .sort({ createdAt: -1 })
+      .populate("userId", "firstName lastName role")
+      .lean();
   }
 
   /**
@@ -194,5 +202,28 @@ export class DocumentService {
       "Document",
       documentId,
     );
+  }
+
+  /**
+   * Deletes all documents and their stored files associated with a specific pet.
+   * @param petId the ID of the pet whose documents are to be deleted
+   * @returns the number of document records deleted
+   */
+  async deleteAllByPetId(petId: string): Promise<number> {
+    if (!Types.ObjectId.isValid(petId)) {
+      throw httpError(400, "Invalid pet ID");
+    }
+
+    const documents = await PetDocumentModel.find({ petId }).lean();
+
+    for (const document of documents) {
+      await this.uploadService.deleteFileByPublicId(
+        document.publicId,
+        document.resourceType,
+      );
+    }
+
+    const result = await PetDocumentModel.deleteMany({ petId });
+    return result.deletedCount;
   }
 }

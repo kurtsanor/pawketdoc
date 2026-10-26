@@ -15,7 +15,7 @@ import {
 const BaseUserSchema = new Schema<BaseUser>(
   {
     email: { type: String, required: true, unique: true },
-    password: { type: String },
+    password: { type: String, select: false },
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
     location: { type: String, required: true },

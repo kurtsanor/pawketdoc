@@ -1,6 +1,7 @@
 import { inject, injectable } from "tsyringe";
 import { AppointmentService } from "./appointment.service.js";
 import { NextFunction, Request, Response } from "express";
+import { CreateAppointmentDto } from "./appointment.types.js";
 
 @injectable()
 export class AppointmentController {
@@ -14,7 +15,7 @@ export class AppointmentController {
    */
   create = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const payload = req.body;
+      const payload: CreateAppointmentDto = req.body as CreateAppointmentDto;
       const appointment = await this.appointmentService.create(
         payload,
         req.user!,

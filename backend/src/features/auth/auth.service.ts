@@ -178,11 +178,17 @@ The PawketDoc Team`,
     }
 
     if (!user.enabled) {
-      throw new Error(
-        user.role === "OWNER"
-          ? "Please verify your email address before logging in."
-          : "User account is disabled.",
-      );
+      const isEmailUnverified =
+        user.role === "OWNER" &&
+        !!user.emailVerificationTokenHash;
+
+      if (isEmailUnverified) {
+        throw new Error(
+          "Please verify your email address before logging in.",
+        );
+      }
+
+      throw new Error("User account is disabled.");
     }
 
     const token = this.tokenService.generateToken({

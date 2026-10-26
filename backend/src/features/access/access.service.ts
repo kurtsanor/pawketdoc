@@ -71,7 +71,9 @@ export class AccessService {
         petId: payload.petId,
         userId: payload.toGrantUserId,
         sharedBy: { userId: actor.userId, role: actor.role },
-        sharedWith: recipient,
+        sharedWith: {
+          userId: payload.toGrantUserId,
+        },
       },
     );
     return access!;
@@ -94,9 +96,22 @@ export class AccessService {
 
     // Update the Access document to set its status to "revoked" and record the revocation time.
     const access = await AccessModel.findOneAndUpdate(
-      { userId: payload.toRevokeUserId, petId: payload.petId },
-      { status: "revoked", revokedAt: new Date() },
+      {
+        userId: payload.toRevokeUserId,
+        petId: payload.petId,
+        status: "active",
+      },
+      {
+        $set: {
+          status: "revoked",
+          revokedAt: new Date(),
+        },
+      },
+      { new: true, runValidators: true },
     );
+    if (!access) {
+      throw httpError(404, "Active access grant not found");
+    }
     await writeAuditLog(
       this.auditLogService,
       actor,
@@ -107,9 +122,6 @@ export class AccessService {
         petId: payload.petId,
         userId: payload.toRevokeUserId,
         revokedBy: { userId: actor.userId, role: actor.role },
-        previousValues: access
-          ? { status: access.status, revokedAt: access.revokedAt }
-          : undefined,
       },
     );
   }
@@ -131,7 +143,7 @@ export class AccessService {
     }
 
     return await AccessModel.find({ petId: payload.petId, status: "active" })
-      .populate("userId", "firstName lastName clinicName location email")
+      .populate("userId", "firstName lastName clinicName")
       .lean();
   }
 

@@ -1,5 +1,6 @@
 import { injectable } from "tsyringe";
 import jwt from "jsonwebtoken";
+import { requireEnv } from "../config/env.js";
 
 @injectable()
 export class TokenService {
@@ -16,7 +17,7 @@ export class TokenService {
         userId: payload._id,
         role: payload.role,
       },
-      process.env.JWT_SECRET || "your_jwt_secret_key",
+      requireEnv("JWT_SECRET"),
       {
         expiresIn: "1h",
       },
@@ -31,7 +32,7 @@ export class TokenService {
   verifyToken(token: string) {
     return jwt.verify(
       token,
-      process.env.JWT_SECRET || "your_jwt_secret_key",
+      requireEnv("JWT_SECRET"),
     ) as {
       userId: string;
       role: string;

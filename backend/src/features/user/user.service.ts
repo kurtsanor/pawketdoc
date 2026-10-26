@@ -31,6 +31,9 @@ import {
   AuditActor,
   writeAuditLog,
 } from "../audit-log/audit-log.helper.js";
+import { AccessModel } from "../access/access.model.js";
+import { ShareModel } from "../sharing/sharing.model.js";
+import { PetModel } from "../pet/pet.model.js";
 
 @injectable() // Marks the class as a singleton to be managed by the engine
 export class UserService {
@@ -142,10 +145,18 @@ export class UserService {
 
     let createdUser;
 
+    const accountDetails = {
+      email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      location: payload.location,
+    };
+
     switch (payload.role) {
       case "VETERINARIAN":
         createdUser = await VetModel.create({
-          ...payload,
+          ...accountDetails,
+          role: "VETERINARIAN",
           setupTokenHash,
           setupTokenExpiresAt,
           isVerified: true,
@@ -155,7 +166,8 @@ export class UserService {
 
       case "LGU":
         createdUser = await LguModel.create({
-          ...payload,
+          ...accountDetails,
+          role: "LGU",
           setupTokenHash,
           setupTokenExpiresAt,
           isVerified: true,
@@ -165,8 +177,9 @@ export class UserService {
 
       case "OWNER":
         createdUser = await OwnerModel.create({
+          ...accountDetails,
+          role: "OWNER",
           enabled: true,
-          ...payload,
           setupTokenHash,
           setupTokenExpiresAt,
         });
@@ -385,23 +398,44 @@ The PawketDoc Team`,
    * @param userId the id of the user
    * @returns the updated user model
    */
-  async enable(userId: string, actor: AuditActor): Promise<BaseUser | null> {
-    const enabledUser = await UserModel.findByIdAndUpdate(
+  async enable(userId: string, actor: AuditActor): Promise<void> {
+    const targetUser = await UserModel.findById(userId).select("role");
+
+    if (!targetUser) {
+      throw new Error("User not found");
+    }
+
+    if (targetUser.role === "VETERINARIAN") {
+      const vet = await VetModel.findById(userId).select("isVerified");
+
+      if (!vet || !vet.isVerified) {
+        throw new Error(
+          "Cannot enable an account that has not been verified",
+        );
+      }
+    } else if (targetUser.role === "LGU") {
+      const lgu = await LguModel.findById(userId).select("isVerified");
+
+      if (!lgu || !lgu.isVerified) {
+        throw new Error(
+          "Cannot enable an account that has not been verified",
+        );
+      }
+    }
+
+    await UserModel.updateOne(
       { _id: userId },
-      { enabled: true },
+      { $set: { enabled: true } },
     );
-    if (enabledUser)
-      await writeAuditLog(
-        this.auditLogService,
-        actor,
-        auditAction("ENABLE"),
-        "User",
-        userId,
-        {
-          enabledUserId: userId,
-        },
-      );
-    return enabledUser;
+
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("ENABLE"),
+      "User",
+      userId,
+      { enabledUserId: userId },
+    );
   }
 
   /**
@@ -410,42 +444,100 @@ The PawketDoc Team`,
    * @param actor the actor performing the action
    * @returns the updated user model
    */
-  async disable(userId: string, actor: AuditActor): Promise<BaseUser | null> {
+  async disable(userId: string, actor: AuditActor): Promise<void> {
     if (actor.userId === userId) {
       throw new Error("You cannot disable your own account");
     }
 
     const targetUser = await UserModel.findById(userId).select("role");
-    if (targetUser?.role === "ADMIN") {
+
+    if (!targetUser) {
+      throw new Error("User not found");
+    }
+
+    if (targetUser.role === "ADMIN") {
       throw new Error("You cannot disable another admin account");
     }
 
-    const disabledUser = await UserModel.findByIdAndUpdate(
+    await UserModel.updateOne(
       { _id: userId },
-      { enabled: false },
+      { $set: { enabled: false } },
     );
-    if (disabledUser)
-      await writeAuditLog(
-        this.auditLogService,
-        actor,
-        auditAction("DISABLE"),
-        "User",
-        userId,
-        {
-          disabledUserId: userId,
-        },
-      );
-    return disabledUser;
+
+    await writeAuditLog(
+      this.auditLogService,
+      actor,
+      auditAction("DISABLE"),
+      "User",
+      userId,
+      { disabledUserId: userId },
+    );
   }
 
   /**
-   * Deletes only the authenticated user's account. Related pets, records,
-   * documents, and access entries are intentionally left untouched.
-   */
+ * Anonymizes the authenticated owner's account while preserving
+ * pet profiles and associated health records.
+ */
   async deleteMyAccount(userId: string): Promise<void> {
-    const result = await UserModel.deleteOne({ _id: userId });
+    const user = await UserModel.findOne({
+      _id: userId,
+      role: "OWNER",
+    }).select("_id");
 
-    if (result.deletedCount === 0) {
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    // Find the owner's pets without deleting their profiles.
+    const petIds = await PetModel.distinct("_id", {
+      userId: user._id,
+    });
+
+    // Revoke active access to these pets.
+    await AccessModel.updateMany(
+      {
+        petId: { $in: petIds },
+        status: "active",
+      },
+      {
+        $set: {
+          status: "revoked",
+          revokedAt: new Date(),
+        },
+      },
+    );
+
+    // Invalidate all sharing links created by this owner.
+    await ShareModel.deleteMany({
+      ownerId: user._id,
+    });
+
+    // Replace identifying information and disable the account.
+    const result = await UserModel.updateOne(
+      {
+        _id: user._id,
+        role: "OWNER",
+      },
+      {
+        $set: {
+          email: `deleted-${user._id.toString()}@anonymized.invalid`,
+          firstName: "Deleted",
+          lastName: "Account",
+          location: "Unavailable",
+          enabled: false,
+        },
+        $unset: {
+          password: 1,
+          emailVerificationTokenHash: 1,
+          emailVerificationTokenExpiresAt: 1,
+          emailVerificationLastSentAt: 1,
+          setupTokenHash: 1,
+          setupTokenExpiresAt: 1,
+        },
+      },
+    );
+
+    if (result.matchedCount === 0) {
       throw new Error("User not found");
     }
   }
@@ -455,7 +547,9 @@ The PawketDoc Team`,
    * @returns a list of unverified veterinarians/lgu
    */
   async findAllUnverified(): Promise<(VetUser | LguUser)[]> {
-    return await UserModel.find({ isVerified: false }).select("-password");
+    return await UserModel.find({ isVerified: false }).select(
+      "-password -setupTokenHash -setupTokenExpiresAt -emailVerificationTokenHash -emailVerificationTokenExpiresAt -emailVerificationLastSentAt",
+    );
   }
 
   /**
@@ -468,7 +562,9 @@ The PawketDoc Team`,
     attachments: RegistrationAttachment[];
     downloadableUrl: string;
   }> {
-    const user = await UserModel.findById(userId).select("-password");
+    const user = await UserModel.findById(userId).select(
+      "firstName lastName email role location isVerified enabled",
+    );
     if (!user) {
       throw new Error("User not found");
     }
@@ -476,6 +572,9 @@ The PawketDoc Team`,
     const attachments = await RegistrationAttachmentModel.find({
       userId: user._id,
     });
+    if (attachments.length === 0) {
+      throw new Error("No registration attachments found");
+    }
 
     const downloadableUrl = this.uploadService.createPrivateDownloadUrl(
       attachments[0]!.publicId,
@@ -530,17 +629,19 @@ The PawketDoc Team`,
     }
 
     const user = await UserModel.findById(userId).select(
-      "firstName lastName email role",
+    "firstName lastName email role isVerified enabled",
     );
 
-    if (!user) {
-      throw new Error("User not found");
-    }
+    if (!user) throw new Error("User not found");
 
     if (user.role !== "VETERINARIAN" && user.role !== "LGU") {
       throw new Error(
         "Only veterinarian or LGU accounts can be rejected through verification",
       );
+    }
+
+    if (user.enabled) {
+      throw new Error("Only pending accounts can be rejected");
     }
 
     try {
@@ -550,7 +651,21 @@ The PawketDoc Team`,
       console.error("Failed to send verification rejection email:", error);
     }
 
-    await UserModel.findByIdAndDelete(userId);
+    const attachments = await RegistrationAttachmentModel.find({ userId });
+
+    for (const attachment of attachments) {
+      await this.uploadService.deleteFileByPublicId(
+        attachment.publicId,
+        attachment.resourceType as CloudinaryResourceType,
+      );
+    }
+
+    const deletedUser = await UserModel.findByIdAndDelete(userId);
+
+    if (!deletedUser) {
+      throw new Error("User not found");
+    }
+
     await RegistrationAttachmentModel.deleteMany({ userId });
     await writeAuditLog(
       this.auditLogService,
@@ -558,7 +673,7 @@ The PawketDoc Team`,
       auditAction("REJECT"),
       "User",
       userId,
-      { rejectionReason: reason },
+      { rejectionProvided: true },
     );
   }
 
@@ -648,17 +763,24 @@ The PawketDoc Team`,
       query.role = role;
     }
 
-    if (search.trim()) {
+    const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    if (escapedSearch) {
       query.$or = [
-        { firstName: { $regex: search, $options: "i" } },
-        { lastName: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
+        { firstName: { $regex: escapedSearch, $options: "i" } },
+        { lastName: { $regex: escapedSearch, $options: "i" } },
+        { email: { $regex: escapedSearch, $options: "i" } },
       ];
     }
 
     const skip = (page - 1) * limit;
     const [users, totalItems] = await Promise.all([
-      UserModel.find(query).skip(skip).limit(limit).select("-password"),
+      UserModel.find(query)
+        .skip(skip)
+        .limit(limit)
+        .select(
+          "-password -setupTokenHash -setupTokenExpiresAt -emailVerificationTokenHash -emailVerificationTokenExpiresAt -emailVerificationLastSentAt",
+        ),
       UserModel.countDocuments(query),
     ]);
 
