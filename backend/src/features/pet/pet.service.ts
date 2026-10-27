@@ -179,7 +179,7 @@ export class PetService {
     if (hasVetRecords && !keepVetRecords) {
       throw Object.assign(
         new Error(
-          "This pet has veterinarian-written records. Confirm that those records will be kept to delete this pet.",
+          "This pet has veterinarian-written records. As stated in the Privacy Policy, those records are kept when the pet is deleted. Please confirm to continue.",
         ),
         { status: 409 },
       );
