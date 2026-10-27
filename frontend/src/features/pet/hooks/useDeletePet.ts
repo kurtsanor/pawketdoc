@@ -14,7 +14,7 @@ export const useDeletePet = () => {
                 if (
                     error?.response?.status === 409 &&
                     window.confirm(
-                        "This pet has records written by a veterinarian. If you delete this pet, those records will be KEPT (without the pet's name or photo, and no longer linked to your account), and everything else is deleted. Do you agree and want to continue?",
+                        "Reminder: as stated in the Privacy Policy (section 5, How long we keep data), records written by a veterinarian are kept when you delete a pet. They will no longer show the pet's name or photo and will not be linked to your account. Everything else is deleted. Continue?",
                     )
                 ) {
                     return await removePet(petId, true);
