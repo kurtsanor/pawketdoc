@@ -42,10 +42,7 @@ app.use((req, res, next) => {
     "Cache-Control": "no-store",
   });
   if (process.env.NODE_ENV === "production") {
-    res.set(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains",
-    );
+    res.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
   next();
 });
@@ -95,10 +92,7 @@ app.use(
           : 500;
 
     // Only expose messages for expected client errors.
-    const message =
-      statusCode < 500
-        ? err.message || "Request failed"
-        : "Internal Server Error";
+    const message = err.message || "Internal Server Error";
 
     res.status(statusCode).json({ message });
   },
