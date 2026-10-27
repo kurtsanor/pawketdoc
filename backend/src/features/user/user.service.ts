@@ -165,6 +165,8 @@ export class UserService {
         createdUser = await VetModel.create({
           ...accountDetails,
           role: "VETERINARIAN",
+          clinicName: payload.clinicName,
+          veterinaryLicenseNumber: payload.veterinaryLicenseNumber,
           setupTokenHash,
           setupTokenExpiresAt,
           isVerified: true,
