@@ -161,13 +161,29 @@ export class PetService {
     return pet;
   }
 
-  async remove(petId: string, userId: string, actor: AuditActor) {
+  async remove(
+    petId: string,
+    userId: string,
+    actor: AuditActor,
+    keepVetRecords = false,
+  ) {
     /**
      * Check if the pet document exists and if the requester is the owner of the pet.
      * Avoid other owners from being able to accidentally or intentionally vandalising
      * someone's pet.
      */
     const petForRemoval = await this.findPetElsePanic(petId, userId);
+
+    // Veterinarian-authored records must be kept. The owner has to agree to that first.
+    const hasVetRecords = await this.recordService.hasVetAuthoredRecords(petId);
+    if (hasVetRecords && !keepVetRecords) {
+      throw Object.assign(
+        new Error(
+          "This pet has veterinarian-written records. Confirm that those records will be kept to delete this pet.",
+        ),
+        { status: 409 },
+      );
+    }
 
     await this.documentService.deleteAllByPetId(petId);
 
@@ -180,6 +196,31 @@ export class PetService {
       } catch (error) {
         console.error("Failed to delete pet photo file", error);
       }
+    }
+
+    if (hasVetRecords) {
+      // Owner consented: remove the owner's data, keep the vet-written records.
+      await this.accessService.deleteAllByPetId(petId);
+      await ShareModel.deleteMany({ petId });
+      const holderId = await this.recordService.retainVetAuthoredRecords(petId);
+      petForRemoval.userId = new Types.ObjectId(holderId) as any;
+      petForRemoval.name = "Deleted pet";
+      petForRemoval.photoUrl = undefined;
+      petForRemoval.photoPublicId = undefined;
+      petForRemoval.photoResourceType = undefined;
+      await petForRemoval.save();
+      await writeAuditLog(
+        this.auditLogService,
+        actor,
+        auditAction("DELETE"),
+        "Pet",
+        petId,
+        { type: "PET_DELETION", vetRecordsRetained: true },
+      );
+      return {
+        acknowledgement: { acknowledged: true, deletedCount: 1 } as any,
+        petForRemoval,
+      };
     }
 
     const acknowledgement = await petForRemoval.deleteOne();

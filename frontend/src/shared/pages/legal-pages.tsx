@@ -99,7 +99,7 @@ const privacySections: LegalSection[] = [
     id: "retention",
     title: "5. How long we keep data",
     paragraphs: [
-      "We keep your data while your account is active. When you delete your account, your personal details are anonymized and your sharing links and access grants are removed. Audit logs are automatically deleted after 12 months.",
+      "We keep your data while your account is active. When you delete your account, your personal details are anonymized and your sharing links and access grants are removed. Pet profiles and veterinarian-written records are kept, because they document professional veterinary services; if you delete a pet that has veterinarian-written records, you must agree that those records are kept, without the pet’s name or photo and no longer linked to your account. Audit logs are automatically deleted after 12 months.",
     ],
   },
   {
