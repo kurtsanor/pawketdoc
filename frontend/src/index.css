@@ -146,6 +146,40 @@
   color: #a1a1aa !important; /* Tailwind zinc-400 */
 }
 
+/* Appointment calendar tile hover */
+@media (hover: hover) {
+  .appointments-calendar .rbc-month-view .rbc-day-bg {
+    position: relative;
+    transition: box-shadow 150ms ease;
+  }
+
+  .appointments-calendar .rbc-month-view .rbc-day-bg.appointment-day-hovered {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+    cursor: pointer;
+  }
+
+  .appointments-calendar .rbc-month-view .rbc-day-bg.appointment-day-hovered::after {
+    content: "+ Add Reminder";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appointments-calendar .rbc-month-view .rbc-day-bg {
+    transition: none;
+  }
+}
+
 /* Custom React Big Calendar toolbar */
 .custom-toolbar {
   display: flex;

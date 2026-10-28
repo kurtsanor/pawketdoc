@@ -68,6 +68,7 @@ export const PetAppointmentsPage = () => {
 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<View>(Views.MONTH);
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment | null>(null);
@@ -112,12 +113,34 @@ export const PetAppointmentsPage = () => {
         subtitle="Heres an overview of your upcoming events."
       />
 
-      <div className="h-[min(600px,calc(100vh-220px))] min-h-[480px] w-full min-w-0 overflow-hidden bg-white sm:h-[600px]">
+      <div
+        className="appointments-calendar h-[min(600px,calc(100vh-220px))] min-h-[480px] w-full min-w-0 overflow-hidden bg-white sm:h-[600px]"
+        onMouseMove={(event) => {
+
+          const row = (event.target as Element).closest(".rbc-month-row");
+          const tile = Array.from(
+            row?.querySelectorAll<HTMLElement>(".rbc-day-bg") ?? [],
+          ).find((day) => {
+            const bounds = day.getBoundingClientRect();
+            return event.clientX >= bounds.left && event.clientX < bounds.right;
+          });
+          const dateClass = Array.from(tile?.classList ?? []).find((name) =>
+            name.startsWith("appointment-date-"),
+          );
+          setHoveredDate(dateClass?.replace("appointment-date-", "") ?? null);
+        }}
+        onMouseLeave={() => setHoveredDate(null)}
+      >
         <Calendar
           localizer={localizer}
           events={calendarEvents}
           date={selectedDate}
           view={currentView}
+          dayPropGetter={(date) => ({
+            className: `appointment-date-${toISODate(date)}${
+              toISODate(date) === hoveredDate ? " appointment-day-hovered" : ""
+            }`,
+          })}
           onNavigate={(newDate) => setSelectedDate(newDate)}
           onView={(newView) => setCurrentView(newView)}
           selectable
