@@ -29,6 +29,8 @@ export type ConfirmationBoxProps = {
   // Injected only if choiceTitles
   whenAccepted?: () => void;
   whenDeclined?: () => void;
+
+  isAcceptDisabled?: boolean;
 };
 
 const COMMON_CHOICES: { [key in FixedChoices]: ChoiceInfo[] } = {
@@ -101,15 +103,21 @@ const COMMON_CHOICES: { [key in FixedChoices]: ChoiceInfo[] } = {
 const mapChoicesToButtons = (
   choices: ChoiceInfo[],
   setDialogVisibility: (arg0: boolean) => void,
+  isAcceptDisabled = false,
 ) => {
   return (
     <>
-      {choices.map((choicePair) => (
+      {choices.map((choicePair, index) => (
         <Button
+          key={choicePair.name}
           type={choicePair.type ?? "submit"}
           className={choicePair.styleclass}
+          disabled={index === 0 && isAcceptDisabled}
           onClick={() => {
+            if (index === 0 && isAcceptDisabled) return;
+
             setDialogVisibility(false);
+
             if (choicePair.callback) {
               choicePair.callback();
             }
@@ -127,63 +135,59 @@ const injectCallbacksToFixedChoices = (
   setDialogVisibility: (arg0: boolean) => void,
   whenAccepted?: () => void,
   whenDenied?: () => void,
+  isAcceptDisabled = false,
 ) => {
   const choiceBag = [...COMMON_CHOICES[fixedChoices]];
 
   choiceBag[0].callback = whenAccepted;
   choiceBag[1].callback = whenDenied;
 
-  return mapChoicesToButtons(choiceBag, setDialogVisibility);
+  return mapChoicesToButtons(
+    choiceBag,
+    setDialogVisibility,
+    isAcceptDisabled,
+  );
 };
 
 export const ConfirmationBox = ({
   title = "Default Title",
   content = "Default Content",
   choiceTitles = "okCancel",
-
   setDialogVisibility = () => {},
-
   whenAccepted = () => {},
   whenDeclined = () => {},
+  isAcceptDisabled = false,
 }: ConfirmationBoxProps) => {
   const displayableContent =
     typeof content === "string" ? <p>{content}</p> : content;
 
   return createPortal(
-    <div
-      className="
-        z-50
-            fixed inset-0
-            w-full h-full
-            bg-black/20
-            flex items-center justify-center
-            transition-opacity
-        "
-    >
-      <div
-        className="
-                dialog
-                flex flex-col p-6 gap-1 flex-shrink
-                bg-white
-                text-black font-medium
-                shadow-lg rounded-md
-                transition-colors"
-      >
+    <div className="z-50 fixed inset-0 w-full h-full bg-black/20 flex items-center justify-center transition-opacity">
+      <div className="dialog flex flex-col p-6 gap-1 flex-shrink bg-white text-black font-medium shadow-lg rounded-md transition-colors">
         <h1 className="text-2xl text-left">{title}</h1>
+
         <div className="flex-grow py-3 text-left w-full">
           {displayableContent}
         </div>
+
         <hr className="border-gray-200 pb-4" />
+
         <div className="flex-shrink flex flex-row gap-x-2">
-          <div className="flex-grow"></div>
-          {typeof choiceTitles == "string"
+          <div className="flex-grow" />
+
+          {typeof choiceTitles === "string"
             ? injectCallbacksToFixedChoices(
                 choiceTitles,
                 setDialogVisibility,
                 whenAccepted,
                 whenDeclined,
+                isAcceptDisabled,
               )
-            : mapChoicesToButtons(choiceTitles, setDialogVisibility)}
+            : mapChoicesToButtons(
+                choiceTitles,
+                setDialogVisibility,
+                isAcceptDisabled,
+              )}
         </div>
       </div>
     </div>,

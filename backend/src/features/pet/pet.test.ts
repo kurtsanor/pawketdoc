@@ -7,6 +7,8 @@ const {
   mockDeleteAllByPetId,
   mockDeleteDocumentsByPetId,
   mockDeleteRecordsByPetId,
+  mockHasVetAuthoredRecords,
+  mockRetainVetAuthoredRecords,
   mockDeleteSharesByPetId,
   mockExistsByUserIdAndPetId,
   mockPetCreate,
@@ -24,6 +26,8 @@ const {
   mockDeleteAllByPetId: vi.fn(),
   mockDeleteDocumentsByPetId: vi.fn(),
   mockDeleteRecordsByPetId: vi.fn(),
+  mockHasVetAuthoredRecords: vi.fn(),
+  mockRetainVetAuthoredRecords: vi.fn(),
   mockDeleteSharesByPetId: vi.fn(),
   mockExistsByUserIdAndPetId: vi.fn(),
   mockPetCreate: vi.fn(),
@@ -141,6 +145,8 @@ const createService = () => {
 
   const recordService = {
     deleteAllByPetId: mockDeleteRecordsByPetId,
+    hasVetAuthoredRecords: mockHasVetAuthoredRecords,
+    retainVetAuthoredRecords: mockRetainVetAuthoredRecords,
   };
 
   const documentService = {
@@ -180,6 +186,7 @@ const setupPetFind = (pets: unknown[], total = pets.length) => {
 describe("PetService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockHasVetAuthoredRecords.mockResolvedValue(false);
 
     mockUploadFile.mockResolvedValue({
       secure_url: "https://example.com/uploaded-pet.jpg",
@@ -519,6 +526,40 @@ describe("PetService", () => {
   });
 
   describe("remove", () => {
+    it("should keep vet-written records and anonymize the pet when the owner consents", async () => {
+      const pet: any = createPet();
+      pet.save = vi.fn();
+      mockPetFindOne.mockResolvedValue(pet);
+      mockHasVetAuthoredRecords.mockResolvedValueOnce(true);
+      mockRetainVetAuthoredRecords.mockResolvedValueOnce(
+        "64b7f0c2a1b2c3d4e5f60789",
+      );
+
+      const { service } = createService();
+      const result = await service.remove(petId, ownerId, owner as any, true);
+
+      expect(mockRetainVetAuthoredRecords).toHaveBeenCalledWith(petId);
+      expect(pet.save).toHaveBeenCalledOnce();
+      expect(pet.name).toBe("Deleted pet");
+      expect(pet.deleteOne).not.toHaveBeenCalled();
+      expect(mockDeleteRecordsByPetId).not.toHaveBeenCalled();
+      expect(result.acknowledgement.deletedCount).toBe(1);
+    });
+
+    it("should refuse to remove a pet that has veterinarian-authored records", async () => {
+      const pet = createPet();
+      mockPetFindOne.mockResolvedValue(pet);
+      mockHasVetAuthoredRecords.mockResolvedValueOnce(true);
+
+      const { service } = createService();
+
+      await expect(
+        service.remove(petId, ownerId, owner as any),
+      ).rejects.toMatchObject({ status: 409 });
+      expect(pet.deleteOne).not.toHaveBeenCalled();
+      expect(mockDeleteRecordsByPetId).not.toHaveBeenCalled();
+    });
+
     it("should remove a pet and its related access entries, documents, shares, and records", async () => {
       const pet = createPet();
       const acknowledgement = { acknowledged: true, deletedCount: 1 };

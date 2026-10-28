@@ -70,17 +70,60 @@ export const OverviewHeader = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const [hasAcknowledgedDeletion, setHasAcknowledgedDeletion] =
+  useState(false);
+
   return (
     <>
       {isDeleteConfirmationVisible && (
         <ConfirmationBox
           title={`You'll remove ${pet.name} from your list!`}
-          content={"Do you want to proceed?"}
+          content={
+            <>
+              <p>Do you want to proceed?</p>
+
+              <label className="mt-4 flex items-start gap-2 text-sm text-zinc-700">
+                <input
+                  type="checkbox"
+                  checked={hasAcknowledgedDeletion}
+                  onChange={(e) =>
+                    setHasAcknowledgedDeletion(e.target.checked)
+                  }
+                  className="mt-1"
+                />
+
+                <span>
+                  I understand that pets with vet-verified records will be
+                  deleted from my list, but their records will be retained.
+                  See Section 5 of our{" "}
+                  <a
+                    href="/privacy#retention"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent underline"
+                  >
+                    Privacy Policy
+                  </a>
+                  .
+                </span>
+              </label>
+            </>
+          }
           choiceTitles={"yesNoReverse"}
+          isAcceptDisabled={!hasAcknowledgedDeletion}
           whenAccepted={() => {
+            if (!hasAcknowledgedDeletion) return;
+
             deletePet(pet._id);
+            setHasAcknowledgedDeletion(false);
           }}
-          setDialogVisibility={setDelectConfirmationVisible}
+          setDialogVisibility={(visible) => {
+            setDelectConfirmationVisible(visible);
+
+            if (!visible) {
+              setHasAcknowledgedDeletion(false);
+            }
+          }}
         />
       )}
 

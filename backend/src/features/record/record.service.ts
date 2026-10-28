@@ -1,5 +1,6 @@
 import { inject, injectable } from "tsyringe";
 import { QueryFilter, Types } from "mongoose";
+import { OwnerModel, UserModel } from "../user/user.model.js";
 import { PetModel } from "../pet/pet.model.js";
 import type { Roles } from "../user/user.types.js";
 import {
@@ -791,6 +792,72 @@ export class RecordService {
    * @param petId the ID of the pet whose records are to be deleted
    * @returns the result of the delete operation, including the number of records deleted
    */
+  /**
+   * Checks whether any record of the pet was written by a veterinarian.
+   * Such records document professional services and must be kept.
+   * @param petId the ID of the pet
+   */
+  async hasVetAuthoredRecords(petId: string): Promise<boolean> {
+    const authorIds = await RecordModel.distinct("userId", { petId });
+    if (authorIds.length === 0) return false;
+    const vet = await UserModel.exists({
+      _id: { $in: authorIds },
+      role: "VETERINARIAN",
+    });
+    return Boolean(vet);
+  }
+
+  /**
+   * Used when an owner deletes a pet that has veterinarian-written records.
+   * Deletes every record NOT written by a veterinarian (and its stored files),
+   * and returns the id of a placeholder account that takes over the pet, so the
+   * veterinarian records are kept but no longer linked to the owner.
+   * @param petId the ID of the pet being deleted
+   */
+  async retainVetAuthoredRecords(petId: string): Promise<string> {
+    const records = await RecordModel.find({ petId })
+      .select("userId attachments")
+      .lean();
+    const authorIds = [...new Set(records.map((r) => String(r.userId)))];
+    const vets = await UserModel.find({
+      _id: { $in: authorIds },
+      role: "VETERINARIAN",
+    })
+      .select("_id")
+      .lean();
+    const vetIds = new Set(vets.map((v) => String(v._id)));
+
+    for (const record of records) {
+      if (vetIds.has(String(record.userId))) continue;
+      for (const attachment of record.attachments ?? []) {
+        try {
+          await this.uploadService.deleteFileByPublicId(
+            attachment.publicId,
+            attachment.resourceType as CloudinaryResourceType,
+          );
+        } catch (error) {
+          console.error("Failed to delete record attachment file", error);
+        }
+      }
+      await RecordModel.deleteOne({ _id: record._id });
+    }
+
+    const holder = await OwnerModel.findOneAndUpdate(
+      { email: "retained-records@pawketdoc.invalid" },
+      {
+        $setOnInsert: {
+          email: "retained-records@pawketdoc.invalid",
+          firstName: "Retained",
+          lastName: "Records",
+          location: "N/A",
+          enabled: false,
+        },
+      },
+      { upsert: true, new: true },
+    );
+    return holder!._id.toString();
+  }
+
   async deleteAllByPetId(petId: string) {
     if (!Types.ObjectId.isValid(petId)) {
       throw httpError(400, "Invalid pet ID");

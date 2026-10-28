@@ -116,6 +116,7 @@ export class PetController {
           petId,
           req.user?.userId as string,
           req.user!,
+          req.query.keepVetRecords === "true",
         );
 
       var message;

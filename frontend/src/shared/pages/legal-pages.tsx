@@ -1,5 +1,6 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 
 type LegalSection = {
   id: string;
@@ -99,7 +100,7 @@ const privacySections: LegalSection[] = [
     id: "retention",
     title: "5. How long we keep data",
     paragraphs: [
-      "We keep your data while your account is active. When you delete your account, your personal details are anonymized and your sharing links and access grants are removed. Audit logs are automatically deleted after 12 months.",
+      "We keep your data while your account is active. When you delete your account, your personal details are anonymized and your sharing links and access grants are removed. Pet profiles and veterinarian-written records are kept, because they document professional veterinary services; by accepting this policy you agree that if you delete a pet that has veterinarian-written records, those records are kept, without the pet’s name or photo and no longer linked to your account. We remind you of this before the pet is deleted. Audit logs are automatically deleted after 12 months.",
     ],
   },
   {
@@ -110,7 +111,7 @@ const privacySections: LegalSection[] = [
       "Be informed about how your data is processed.",
       "Access your data: use the data export, which includes a profile file.",
       "Correct your data: edit your profile in your account.",
-      "Erase or block your data: delete your account.",
+      "Erase or block your data: delete your account or a pet. Veterinarian-written records are kept (see section 5), but are no longer linked to you.",
       "Object to processing or withdraw consent, which may mean we can no longer provide the service.",
       "Data portability: the export is provided as CSV files.",
       "Be indemnified for damages caused by inaccurate, unlawfully obtained, or unauthorized use of your data.",
@@ -144,84 +145,101 @@ const privacySections: LegalSection[] = [
 ];
 
 const LegalPage = ({
-  title,
-  intro,
-  sections,
-}: {
-  title: string;
-  intro: string;
-  sections: LegalSection[];
-}) => (
-  <div className="min-h-screen bg-white text-black">
-    <header className="bg-white shadow-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-        <Link to="/login" aria-label="PawketDoc home">
-          <img src="/pawlogo.png" alt="PawketDoc" className="h-10 w-45" />
-        </Link>
-        <Link
-          to="/login"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-black transition-opacity hover:opacity-60"
-        >
-          <IconArrowLeft size={17} />
-          Back to sign in
-        </Link>
-      </div>
-    </header>
+    title,
+    intro,
+    sections,
+  }: {
+    title: string;
+    intro: string;
+    sections: LegalSection[];
+  }) => {
+    useEffect(() => {
+      const hash = window.location.hash;
 
-    <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-      <div className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight text-black sm:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-black">{intro}</p>
-      </div>
+      if (!hash) return;
 
-      <div className="grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-8 lg:self-start">
-          <h2 className="text-sm font-bold uppercase tracking-wide">
-            Contents
-          </h2>
-          <nav aria-label={`${title} contents`} className="mt-4">
-            <ol className="space-y-3 text-sm">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    className="text-black underline-offset-4 hover:underline"
-                    href={`#${section.id}`}
-                  >
-                    {section.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </aside>
+      const id = decodeURIComponent(hash.slice(1));
 
-        <div className="space-y-10">
-          {sections.map((section) => (
-            <section id={section.id} key={section.id} className="scroll-mt-8">
-              <h2 className="text-lg font-semibold text-black">
-                {section.title}
-              </h2>
-              <div className="mt-3 space-y-3 text-sm leading-7 text-black">
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {section.items && (
-                  <ul className="list-disc space-y-2 pl-5">
-                    {section.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </section>
-          ))}
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({
+          behavior: "auto",
+          block: "start",
+        });
+      });
+    }, []);
+
+    return (
+    <div className="min-h-screen bg-white text-black">
+      <header className="bg-white shadow-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+          <Link to="/login" aria-label="PawketDoc home">
+            <img src="/pawlogo.png" alt="PawketDoc" className="h-10 w-45" />
+          </Link>
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-black transition-opacity hover:opacity-60"
+          >
+            <IconArrowLeft size={17} />
+            Back to sign in
+          </Link>
         </div>
-      </div>
-    </main>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="mb-10">
+          <h1 className="text-3xl font-bold tracking-tight text-black sm:text-4xl">
+            {title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-black">{intro}</p>
+        </div>
+
+        <div className="grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-8 lg:self-start">
+            <h2 className="text-sm font-bold uppercase tracking-wide">
+              Contents
+            </h2>
+            <nav aria-label={`${title} contents`} className="mt-4">
+              <ol className="space-y-3 text-sm">
+                {sections.map((section) => (
+                  <li key={section.id}>
+                    <a
+                      className="text-black underline-offset-4 hover:underline"
+                      href={`#${section.id}`}
+                    >
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+
+          <div className="space-y-10">
+            {sections.map((section) => (
+              <section id={section.id} key={section.id} className="scroll-mt-8">
+                <h2 className="text-lg font-semibold text-black">
+                  {section.title}
+                </h2>
+                <div className="mt-3 space-y-3 text-sm leading-7 text-black">
+                  {section.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  {section.items && (
+                    <ul className="list-disc space-y-2 pl-5">
+                      {section.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      </main>
   </div>
-);
+    );
+  };
 
 export const TermsPage = () => (
   <LegalPage
